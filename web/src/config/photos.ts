@@ -1,0 +1,51 @@
+/**
+ * Stand-in photos from Unsplash (free under the Unsplash License:
+ * https://unsplash.com/license — commercial use allowed, credit appreciated).
+ * Replace with your own photos when you have them: put the file in
+ * public/images/ and change `src` here. Your own photos always beat stock.
+ */
+import type { StaticImageData } from "next/image";
+import heroSigiriya from "../../public/images/stock/hero-sigiriya.jpg";
+import sigiriya from "../../public/images/stock/sigiriya.jpg";
+import ella from "../../public/images/stock/ella.jpg";
+import kandy from "../../public/images/stock/kandy.jpg";
+import galle from "../../public/images/stock/galle.jpg";
+import yalaLeopard from "../../public/images/stock/yala-leopard.jpg";
+import safariElephant from "../../public/images/stock/safari-elephant.jpg";
+import mirissaBeach from "../../public/images/stock/mirissa-beach.jpg";
+import stiltFishermen from "../../public/images/stock/stilt-fishermen.jpg";
+import teaCountry from "../../public/images/stock/tea-country.jpg";
+
+export type Photo = { src: StaticImageData; alt: string; credit: string; url: string };
+
+const unsplash = (path: string) => `https://unsplash.com/photos/${path}`;
+
+export const photos = {
+  hero: { src: heroSigiriya, alt: "Sigiriya Lion Rock rising above the jungle, seen from the air", credit: "Dylan Shaw", url: unsplash("smUAKwMT8XA") },
+  sigiriya: { src: sigiriya, alt: "Sigiriya rock fortress above the forest", credit: "Kseniia Zapiatkina", url: unsplash("ntkcNdUSVb4") },
+  ella: { src: ella, alt: "Blue train crossing the Nine Arches Bridge in Ella", credit: "Hendrik Cornelissen", url: unsplash("jpTT_SAU034") },
+  kandy: { src: kandy, alt: "Temple of the Sacred Tooth Relic in Kandy", credit: "Chathura Anuradha Subasinghe", url: unsplash("40uQmE9Zq8g") },
+  galle: { src: galle, alt: "Galle Fort ramparts and lighthouse clock tower", credit: "Thilina Alagiyawanna", url: unsplash("rg9O3M_U9I8") },
+  leopard: { src: yalaLeopard, alt: "Sri Lankan leopard crossing a track in Yala National Park", credit: "Rohit Varma", url: unsplash("1abfbakHeno") },
+  elephant: { src: safariElephant, alt: "Wild elephant beside a safari jeep", credit: "Tom Paisley", url: unsplash("v2zEiziFb44") },
+  beach: { src: mirissaBeach, alt: "Palm trees over turquoise sea at Mirissa", credit: "Dinuka Lankaloka", url: unsplash("iduEaeBB_rQ") },
+  stiltFishermen: { src: stiltFishermen, alt: "Stilt fishermen on the southern coast", credit: "Daniel Klein", url: unsplash("Qx8_d5dGhrs") },
+  tea: { src: teaCountry, alt: "Tea plantations in the hill country", credit: "Jerry Kavan", url: unsplash("i9eaAR4dWi8") },
+} satisfies Record<string, Photo>;
+
+/** Photo per destination slug (used until destinations have uploaded hero photos). */
+export const destinationPhotos: Record<string, Photo> = {
+  sigiriya: photos.sigiriya,
+  ella: photos.ella,
+  kandy: photos.kandy,
+  galle: photos.galle,
+  yala: photos.leopard,
+  mirissa: photos.beach,
+};
+
+/** Photo per tour slug (used until tours have their own uploaded photos). */
+export const tourPhotos: Record<string, Photo> = {
+  "sigiriya-rock-sunrise-climb": photos.sigiriya,
+  "kandy-temple-and-tea-day-tour": photos.kandy,
+  "ella-nine-arch-bridge-and-little-adams-peak": photos.ella,
+};

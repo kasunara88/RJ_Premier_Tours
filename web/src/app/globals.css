@@ -1,29 +1,67 @@
 @import "tailwindcss";
 
-/* RJ Premier Tours brand tokens */
+/* RJ Premier Tours brand tokens (colours taken from the logo) */
 @theme {
   --color-brand-50: #e8f1f3;
   --color-brand-100: #c6dce1;
   --color-brand-500: #1a6a7e;
-  --color-brand-700: #0f4c5c; /* primary: deep teal */
+  --color-brand-700: #0f4c5c; /* primary: deep teal (logo) */
   --color-brand-900: #08303a;
+  --color-brand-950: #04212a;
 
-  --color-coral-400: #f5ad6b;
-  --color-coral-500: #f2994a; /* accent: Book now buttons */
-  --color-coral-600: #d97e2e;
+  /* Call-to-action: warm terracotta. White text on 500 meets WCAG AA (4.9:1). */
+  --color-coral-400: #e0824f;
+  --color-coral-500: #bf4e17;
+  --color-coral-600: #a3410f;
 
-  --color-gold-500: #c9a227; /* premium highlight */
+  --color-gold-300: #e9c96b;
+  --color-gold-500: #c9a227; /* logo gold: on dark backgrounds / decoration */
+  --color-gold-700: #87690f; /* gold for text on light backgrounds (AA) */
+
   --color-sand-50: #faf7f2; /* page background */
+  --color-sand-100: #f3ede3;
   --color-ink: #1f2933; /* body text */
-  --color-palm-600: #2e8b57; /* success / available */
+  --color-palm-600: #2e7d4f; /* success / available */
 
-  --font-sans: var(--font-inter);
-  --font-display: var(--font-playfair);
+  --font-sans: var(--font-jakarta);
+  --font-display: var(--font-jakarta);
+  --font-serif: var(--font-playfair); /* accent only, echoes the logo */
 
-  --radius-card: 1rem;
+  --radius-card: 1.25rem;
+
+  --animate-fade-up: fade-up 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: none; }
+  }
 }
 
-body {
-  background: var(--color-sand-50);
-  color: var(--color-ink);
+@layer base {
+  body {
+    background: var(--color-sand-50);
+    color: var(--color-ink);
+  }
+  h1, h2, h3 {
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+}
+
+/* Scroll reveal: elements start hidden only when JS has marked the page ready,
+   so content is never invisible without JavaScript. */
+.js-reveal [data-reveal] {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1), transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+.js-reveal [data-reveal].is-visible {
+  opacity: 1;
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .js-reveal [data-reveal] { opacity: 1; transform: none; transition: none; }
+  .animate-fade-up { animation: none; }
 }

@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { Compass, Landmark, Mountain, Trees, Waves, type LucideIcon } from "lucide-react";
+import { tourPhotos } from "@/config/photos";
 
 const icons: Record<string, LucideIcon> = { landmark: Landmark, trees: Trees, mountain: Mountain, waves: Waves };
 
@@ -9,25 +10,35 @@ export function imageUrl(key: string) {
 }
 
 /**
- * A tour photo from R2, or a branded placeholder until real photos are uploaded.
+ * A tour photo: the uploaded one (R2) if there is one, otherwise a stand-in
+ * stock photo for that tour, otherwise a branded placeholder.
  * The parent must be `relative` and sized.
  */
 export function TourImage({
   image,
+  slug,
   icon,
   title,
   sizes,
   priority,
+  className = "object-cover",
 }: {
   image: { key: string; alt: string } | null;
+  slug?: string;
   icon?: string | null;
   title: string;
   sizes: string;
   priority?: boolean;
+  className?: string;
 }) {
   const src = image ? imageUrl(image.key) : null;
   if (src && image) {
-    return <Image src={src} alt={image.alt} fill sizes={sizes} priority={priority} className="object-cover" />;
+    return <Image src={src} alt={image.alt} fill sizes={sizes} priority={priority} className={className} />;
+  }
+
+  const stock = slug ? tourPhotos[slug] : undefined;
+  if (stock) {
+    return <Image src={stock.src} alt={stock.alt} fill sizes={sizes} priority={priority} placeholder="blur" className={className} />;
   }
 
   const Icon = (icon && icons[icon]) || Compass;

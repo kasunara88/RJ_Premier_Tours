@@ -211,14 +211,14 @@ function Gallery({ tour }: { tour: TourDetail }) {
     // One photo (or none yet): a single wide banner instead of a half-empty grid.
     return (
       <div className="relative mt-6 h-64 overflow-hidden rounded-card sm:h-80">
-        <TourImage image={main ?? null} icon={icon} title={tour.title} priority sizes="(min-width: 1152px) 1152px, 100vw" />
+        <TourImage image={main ?? null} slug={tour.slug} icon={icon} title={tour.title} priority sizes="(min-width: 1152px) 1152px, 100vw" />
       </div>
     );
   }
   return (
     <div className="mt-6 grid h-72 gap-2 overflow-hidden rounded-card sm:h-96 sm:grid-cols-4 sm:grid-rows-2">
       <div className="relative sm:col-span-2 sm:row-span-2">
-        <TourImage image={main ?? null} icon={icon} title={tour.title} priority sizes="(min-width: 640px) 50vw, 100vw" />
+        <TourImage image={main ?? null} slug={tour.slug} icon={icon} title={tour.title} priority sizes="(min-width: 640px) 50vw, 100vw" />
       </div>
       {rest.slice(0, 4).map((img) => (
         <div key={img.key} className="relative hidden sm:block">

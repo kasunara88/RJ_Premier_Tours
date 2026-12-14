@@ -19,7 +19,7 @@ export function MeetYourGuide() {
   ].filter(Boolean) as { icon: typeof Award; value: string; label: string }[];
 
   return (
-    <section aria-labelledby="guide-heading" className="bg-white py-20">
+    <section id="guide" aria-labelledby="guide-heading" className="scroll-mt-20 bg-white py-24">
       <div className="mx-auto max-w-6xl px-6">
         <DraftFrame draft={!g.published}>
           <div className="grid items-center gap-12 p-2 lg:grid-cols-[400px_1fr]">
