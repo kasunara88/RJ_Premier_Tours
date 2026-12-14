@@ -1,0 +1,260 @@
+import "server-only";
+import { cacheLife, cacheTag } from "next/cache";
+import { connection } from "next/server";
+import { z } from "zod";
+import { db } from "@/lib/db";
+import type { Prisma } from "@/generated/prisma/client";
+
+/*
+ * Data access for tours.
+ * - Catalogue content (titles, itineraries, filter options) is cached ("use cache").
+ *   Call revalidateTag("tours") / revalidateTag(`tour:${slug}`) after admin edits.
+ * - Availability and spots left are always read live.
+ * All values returned are plain (Decimal → number) so they can cross into Client Components.
+ */
+
+// ─── Filters ─────────────────────────────────────────────
+
+export const SORTS = {
+  recommended: "Recommended",
+  "price-asc": "Price: low to high",
+  "price-desc": "Price: high to low",
+  duration: "Shortest first",
+} as const;
+
+export const DURATIONS = {
+  "half-day": { label: "Up to 4 hours", max: 240 },
+  "full-day": { label: "4 – 10 hours", min: 241, max: 600 },
+  "multi-day": { label: "Multi-day", min: 601 },
+} as const;
+
+const optionalText = z
+  .string()
+  .trim()
+  .max(80)
+  .optional()
+  .transform((v) => v || undefined);
+
+export const tourFiltersSchema = z.object({
+  q: optionalText,
+  destination: optionalText,
+  category: optionalText,
+  duration: z.enum(Object.keys(DURATIONS) as [keyof typeof DURATIONS]).optional().catch(undefined),
+  maxPrice: z.coerce.number().positive().max(100_000).optional().catch(undefined),
+  date: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/)
+    .optional()
+    .catch(undefined),
+  guests: z.coerce.number().int().min(1).max(50).optional().catch(undefined),
+  sort: z.enum(Object.keys(SORTS) as [keyof typeof SORTS]).catch("recommended").default("recommended"),
+});
+
+export type TourFilters = z.infer<typeof tourFiltersSchema>;
+
+export function parseTourFilters(params: Record<string, string | string[] | undefined>): TourFilters {
+  const flat = Object.fromEntries(
+    Object.entries(params).map(([k, v]) => [k, Array.isArray(v) ? v[0] : v]),
+  );
+  return tourFiltersSchema.parse(flat);
+}
+
+// ─── Listing ─────────────────────────────────────────────
+
+const cardSelect = {
+  id: true,
+  slug: true,
+  title: true,
+  summary: true,
+  durationMinutes: true,
+  basePrice: true,
+  currency: true,
+  isVerified: true,
+  freeCancelHours: true,
+  ratingAvg: true,
+  ratingCount: true,
+  destination: { select: { name: true, slug: true } },
+  images: { select: { key: true, alt: true }, orderBy: { position: "asc" }, take: 1 },
+  categories: { select: { slug: true, icon: true } },
+} satisfies Prisma.TourSelect;
+
+type CardRow = Prisma.TourGetPayload<{ select: typeof cardSelect }>;
+
+function toCard(t: CardRow) {
+  return {
+    ...t,
+    basePrice: t.basePrice.toNumber(),
+    image: t.images[0] ?? null,
+    icon: t.categories[0]?.icon ?? null,
+  };
+}
+
+export type TourCardData = ReturnType<typeof toCard>;
+
+/** Start/end of a calendar day in Sri Lanka time, padded so other zones still match. */
+function dayRange(date: string) {
+  const start = new Date(`${date}T00:00:00+05:30`);
+  return { gte: start, lt: new Date(start.getTime() + 86_400_000) };
+}
+
+export async function listTours(filters: TourFilters) {
+  await connection(); // results depend on live availability
+  const { q, destination, category, duration, maxPrice, date, guests, sort } = filters;
+  const durationRange = duration ? DURATIONS[duration] : undefined;
+  const minSpots = guests ?? 1;
+
+  const where: Prisma.TourWhereInput = {
+    status: "PUBLISHED",
+    ...(q && {
+      OR: [
+        { title: { contains: q, mode: "insensitive" } },
+        { summary: { contains: q, mode: "insensitive" } },
+        { destination: { name: { contains: q, mode: "insensitive" } } },
+      ],
+    }),
+    ...(destination && { destination: { slug: destination } }),
+    ...(category && { categories: { some: { slug: category } } }),
+    ...(maxPrice && { basePrice: { lte: maxPrice } }),
+    ...(durationRange && {
+      durationMinutes: {
+        ...("min" in durationRange && { gte: durationRange.min }),
+        ...("max" in durationRange && { lte: durationRange.max }),
+      },
+    }),
+    availability: {
+      some: {
+        isClosed: false,
+        startsAt: date ? dayRange(date) : { gt: new Date() },
+      },
+    },
+  };
+
+  const orders: Record<TourFilters["sort"], Prisma.TourOrderByWithRelationInput[]> = {
+    recommended: [{ isVerified: "desc" }, { ratingAvg: "desc" }, { ratingCount: "desc" }],
+    "price-asc": [{ basePrice: "asc" }],
+    "price-desc": [{ basePrice: "desc" }],
+    duration: [{ durationMinutes: "asc" }],
+  };
+  const orderBy = orders[sort];
+
+  const rows = await db.tour.findMany({
+    where,
+    orderBy,
+    take: 60,
+    select: {
+      ...cardSelect,
+      availability: {
+        where: { isClosed: false, startsAt: date ? dayRange(date) : { gt: new Date() } },
+        select: { capacity: true, booked: true },
+      },
+    },
+  });
+
+  // Keep only tours with enough seats left for the group on a matching departure.
+  return rows
+    .filter((t) => t.availability.some((a) => a.capacity - a.booked >= minSpots))
+    .map((t) => toCard(t));
+}
+
+export async function getFilterOptions() {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("tours");
+
+  const [destinations, categories, priceAgg] = await Promise.all([
+    db.destination.findMany({
+      where: { tours: { some: { status: "PUBLISHED" } } },
+      select: { slug: true, name: true },
+      orderBy: { name: "asc" },
+    }),
+    db.category.findMany({
+      where: { tours: { some: { status: "PUBLISHED" } } },
+      select: { slug: true, name: true, icon: true },
+      orderBy: { name: "asc" },
+    }),
+    db.tour.aggregate({ where: { status: "PUBLISHED" }, _max: { basePrice: true } }),
+  ]);
+
+  return { destinations, categories, maxPrice: Math.ceil(priceAgg._max.basePrice?.toNumber() ?? 0) };
+}
+
+export async function getFeaturedTours(limit = 3) {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("tours");
+
+  const rows = await db.tour.findMany({
+    where: { status: "PUBLISHED", isVerified: true },
+    orderBy: [{ ratingAvg: "desc" }, { createdAt: "desc" }],
+    take: limit,
+    select: cardSelect,
+  });
+  return rows.map(toCard);
+}
+
+// ─── Detail ──────────────────────────────────────────────
+
+export async function getTour(slug: string) {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("tours", `tour:${slug}`);
+
+  const t = await db.tour.findUnique({
+    where: { slug, status: "PUBLISHED" },
+    include: {
+      vendor: { select: { name: true, isHouse: true } },
+      destination: { select: { name: true, slug: true } },
+      categories: { select: { name: true, slug: true, icon: true } },
+      images: { orderBy: { position: "asc" }, select: { key: true, alt: true } },
+      itinerary: { orderBy: { position: "asc" } },
+      extras: { orderBy: { price: "asc" } },
+      reviews: {
+        where: { published: true },
+        orderBy: { createdAt: "desc" },
+        take: 6,
+        select: { id: true, rating: true, title: true, body: true, createdAt: true, user: { select: { name: true, country: true } } },
+      },
+    },
+  });
+  if (!t) return null;
+
+  return {
+    ...t,
+    basePrice: t.basePrice.toNumber(),
+    childPrice: t.childPrice?.toNumber() ?? null,
+    extras: t.extras.map((e) => ({ id: e.id, name: e.name, perGuest: e.perGuest, price: e.price.toNumber() })),
+  };
+}
+
+export type TourDetail = NonNullable<Awaited<ReturnType<typeof getTour>>>;
+
+export type Departure = {
+  id: string;
+  startsAt: string; // ISO
+  spotsLeft: number;
+  price: number;
+};
+
+/** Live: upcoming open departures for one tour (next ~4 months). */
+export async function getDepartures(tourId: string): Promise<Departure[]> {
+  await connection();
+  const now = new Date();
+  const rows = await db.tourAvailability.findMany({
+    where: {
+      tourId,
+      isClosed: false,
+      startsAt: { gt: now, lt: new Date(now.getTime() + 120 * 86_400_000) },
+    },
+    orderBy: { startsAt: "asc" },
+    select: { id: true, startsAt: true, capacity: true, booked: true, priceOverride: true, tour: { select: { basePrice: true } } },
+  });
+
+  return rows
+    .map((r) => ({
+      id: r.id,
+      startsAt: r.startsAt.toISOString(),
+      spotsLeft: Math.max(0, r.capacity - r.booked),
+      price: (r.priceOverride ?? r.tour.basePrice).toNumber(),
+    }))
+    .filter((d) => d.spotsLeft > 0);
+}

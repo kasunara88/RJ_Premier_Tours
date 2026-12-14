@@ -1,0 +1,375 @@
+// RJ Premier Tours — data model
+// Vendor-ready from day one: every Tour belongs to a Vendor.
+// In Phase 1, RJ Premier Tours itself is the only vendor (isHouse = true).
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ─── Enums ──────────────────────────────────────────────
+
+enum Role {
+  TOURIST
+  VENDOR
+  ADMIN
+}
+
+enum VendorStatus {
+  PENDING
+  APPROVED
+  SUSPENDED
+}
+
+enum TourStatus {
+  DRAFT
+  PENDING_REVIEW
+  PUBLISHED
+  ARCHIVED
+}
+
+enum BookingStatus {
+  PENDING // created, awaiting payment
+  CONFIRMED
+  CANCELLED
+  COMPLETED
+  REFUNDED
+}
+
+enum PaymentProvider {
+  STRIPE
+  PAYHERE
+  CASH_ON_ARRIVAL
+}
+
+enum PaymentStatus {
+  PENDING
+  SUCCEEDED
+  FAILED
+  REFUNDED
+  PARTIALLY_REFUNDED
+}
+
+enum PaymentType {
+  FULL
+  DEPOSIT
+  BALANCE
+}
+
+// ─── Users & vendors ────────────────────────────────────
+
+// Fields id/name/email/emailVerified/image are required by Auth.js.
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String?   @unique
+  emailVerified DateTime?
+  image         String?
+  phone         String? // WhatsApp number, E.164 format
+  country       String?
+  role          Role      @default(TOURIST)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  accounts          Account[]
+  sessions          Session[]
+  vendorMemberships VendorMember[]
+  bookings          Booking[]
+  reviews           Review[]
+  wishlist          WishlistItem[]
+}
+
+// ─── Auth.js tables (do not rename fields) ──────────────
+
+model Account {
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([provider, providerAccountId])
+}
+
+model Session {
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VerificationToken {
+  identifier String
+  token      String
+  expires    DateTime
+
+  @@id([identifier, token])
+}
+
+model Vendor {
+  id             String       @id @default(cuid())
+  name           String
+  slug           String       @unique
+  description    String?
+  logoKey        String? // R2 object key
+  email          String
+  phone          String?
+  isHouse        Boolean      @default(false) // true = RJ Premier Tours' own listings
+  status         VendorStatus @default(PENDING)
+  commissionRate Decimal      @default(0) @db.Decimal(5, 4) // e.g. 0.1500 = 15%
+  stripeAccountId String?     @unique // Stripe Connect (Phase 2)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  members VendorMember[]
+  tours   Tour[]
+  payouts Payout[]
+}
+
+model VendorMember {
+  id       String @id @default(cuid())
+  vendorId String
+  userId   String
+  vendor   Vendor @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+  user     User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([vendorId, userId])
+}
+
+// ─── Catalogue ──────────────────────────────────────────
+
+model Destination {
+  id          String  @id @default(cuid())
+  name        String
+  slug        String  @unique
+  country     String
+  description String?
+  heroKey     String? // R2 object key
+  tours       Tour[]
+}
+
+model Category {
+  id    String @id @default(cuid())
+  name  String
+  slug  String @unique
+  icon  String? // Lucide icon name, e.g. "mountain"
+  tours Tour[]
+}
+
+model Tour {
+  id                String     @id @default(cuid())
+  vendorId          String
+  destinationId     String
+  title             String
+  slug              String     @unique
+  summary           String
+  description       String
+  durationMinutes   Int
+  timezone          String     @default("Asia/Colombo") // IANA zone departures are shown in
+  meetingPoint      String?
+  latitude          Float?
+  longitude         Float?
+  maxGroupSize      Int        @default(15)
+  basePrice         Decimal    @db.Decimal(10, 2) // per adult, in `currency`
+  childPrice        Decimal?   @db.Decimal(10, 2)
+  currency          String     @default("USD") @db.Char(3)
+  depositPercent    Int?       // null = full payment only
+  freeCancelHours   Int        @default(24)
+  highlights        String[]
+  included          String[]
+  excluded          String[]
+  languages         String[]   @default(["en"])
+  isVerified        Boolean    @default(false) // "RJ Verified" badge
+  status            TourStatus @default(DRAFT)
+  ratingAvg         Float      @default(0)
+  ratingCount       Int        @default(0)
+  createdAt         DateTime   @default(now())
+  updatedAt         DateTime   @updatedAt
+
+  vendor       Vendor             @relation(fields: [vendorId], references: [id])
+  destination  Destination        @relation(fields: [destinationId], references: [id])
+  categories   Category[]
+  images       TourImage[]
+  itinerary    ItineraryStop[]
+  extras       TourExtra[]
+  availability TourAvailability[]
+  bookings     Booking[]
+  reviews      Review[]
+  wishlistedBy WishlistItem[]
+
+  @@index([status, destinationId])
+  @@index([vendorId])
+}
+
+model TourImage {
+  id       String @id @default(cuid())
+  tourId   String
+  key      String // R2 object key
+  alt      String
+  position Int    @default(0)
+  tour     Tour   @relation(fields: [tourId], references: [id], onDelete: Cascade)
+}
+
+model ItineraryStop {
+  id          String @id @default(cuid())
+  tourId      String
+  position    Int
+  title       String
+  description String?
+  durationMin Int?
+  tour        Tour   @relation(fields: [tourId], references: [id], onDelete: Cascade)
+}
+
+model TourExtra {
+  id       String         @id @default(cuid())
+  tourId   String
+  name     String // e.g. "Hotel pickup", "Lunch"
+  price    Decimal        @db.Decimal(10, 2)
+  perGuest Boolean        @default(true)
+  tour     Tour           @relation(fields: [tourId], references: [id], onDelete: Cascade)
+  bookings BookingExtra[]
+}
+
+// One row per departure (date + start time) with its own capacity.
+model TourAvailability {
+  id            String    @id @default(cuid())
+  tourId        String
+  startsAt      DateTime
+  capacity      Int
+  booked        Int       @default(0)
+  priceOverride Decimal?  @db.Decimal(10, 2) // seasonal pricing
+  isClosed      Boolean   @default(false)
+  tour          Tour      @relation(fields: [tourId], references: [id], onDelete: Cascade)
+  bookings      Booking[]
+
+  @@unique([tourId, startsAt])
+  @@index([startsAt])
+}
+
+// ─── Bookings & payments ────────────────────────────────
+
+model Booking {
+  id             String        @id @default(cuid())
+  reference      String        @unique // human-friendly, e.g. RJ-7K3D9Q
+  userId         String?       // null = guest checkout
+  tourId         String
+  availabilityId String
+  status         BookingStatus @default(PENDING)
+  adults         Int
+  children       Int           @default(0)
+  leadName       String
+  leadEmail      String
+  leadPhone      String
+  specialRequest String?
+  currency       String        @db.Char(3)
+  subtotal       Decimal       @db.Decimal(10, 2)
+  discount       Decimal       @default(0) @db.Decimal(10, 2)
+  total          Decimal       @db.Decimal(10, 2)
+  amountPaid     Decimal       @default(0) @db.Decimal(10, 2)
+  commission     Decimal       @default(0) @db.Decimal(10, 2) // platform cut (Phase 2)
+  couponId       String?
+  cancelledAt    DateTime?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  user         User?            @relation(fields: [userId], references: [id])
+  tour         Tour             @relation(fields: [tourId], references: [id])
+  availability TourAvailability @relation(fields: [availabilityId], references: [id])
+  coupon       Coupon?          @relation(fields: [couponId], references: [id])
+  extras       BookingExtra[]
+  payments     Payment[]
+  review       Review?
+
+  @@index([userId])
+  @@index([tourId, status])
+}
+
+model BookingExtra {
+  id        String    @id @default(cuid())
+  bookingId String
+  extraId   String
+  quantity  Int
+  unitPrice Decimal   @db.Decimal(10, 2)
+  booking   Booking   @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  extra     TourExtra @relation(fields: [extraId], references: [id])
+}
+
+model Payment {
+  id          String          @id @default(cuid())
+  bookingId   String
+  provider    PaymentProvider
+  type        PaymentType     @default(FULL)
+  status      PaymentStatus   @default(PENDING)
+  amount      Decimal         @db.Decimal(10, 2)
+  currency    String          @db.Char(3)
+  providerRef String?         @unique // Stripe PaymentIntent id / PayHere payment_id
+  rawEvent    Json?           // last webhook payload, for auditing
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+  booking     Booking         @relation(fields: [bookingId], references: [id])
+}
+
+model Coupon {
+  id            String    @id @default(cuid())
+  code          String    @unique
+  percentOff    Int?
+  amountOff     Decimal?  @db.Decimal(10, 2)
+  maxRedemptions Int?
+  redeemed      Int       @default(0)
+  expiresAt     DateTime?
+  active        Boolean   @default(true)
+  bookings      Booking[]
+}
+
+model Payout {
+  id        String   @id @default(cuid())
+  vendorId  String
+  amount    Decimal  @db.Decimal(10, 2)
+  currency  String   @db.Char(3)
+  stripeRef String?  @unique
+  paidAt    DateTime?
+  createdAt DateTime @default(now())
+  vendor    Vendor   @relation(fields: [vendorId], references: [id])
+}
+
+// ─── Social proof ───────────────────────────────────────
+
+model Review {
+  id        String   @id @default(cuid())
+  bookingId String   @unique // only real customers can review
+  tourId    String
+  userId    String
+  rating    Int // 1–5
+  title     String?
+  body      String
+  published Boolean  @default(true)
+  createdAt DateTime @default(now())
+  booking   Booking  @relation(fields: [bookingId], references: [id])
+  tour      Tour     @relation(fields: [tourId], references: [id])
+  user      User     @relation(fields: [userId], references: [id])
+}
+
+model WishlistItem {
+  userId    String
+  tourId    String
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tour      Tour     @relation(fields: [tourId], references: [id], onDelete: Cascade)
+
+  @@id([userId, tourId])
+}

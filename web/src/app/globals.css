@@ -1,0 +1,29 @@
+@import "tailwindcss";
+
+/* RJ Premier Tours brand tokens */
+@theme {
+  --color-brand-50: #e8f1f3;
+  --color-brand-100: #c6dce1;
+  --color-brand-500: #1a6a7e;
+  --color-brand-700: #0f4c5c; /* primary: deep teal */
+  --color-brand-900: #08303a;
+
+  --color-coral-400: #f5ad6b;
+  --color-coral-500: #f2994a; /* accent: Book now buttons */
+  --color-coral-600: #d97e2e;
+
+  --color-gold-500: #c9a227; /* premium highlight */
+  --color-sand-50: #faf7f2; /* page background */
+  --color-ink: #1f2933; /* body text */
+  --color-palm-600: #2e8b57; /* success / available */
+
+  --font-sans: var(--font-inter);
+  --font-display: var(--font-playfair);
+
+  --radius-card: 1rem;
+}
+
+body {
+  background: var(--color-sand-50);
+  color: var(--color-ink);
+}
