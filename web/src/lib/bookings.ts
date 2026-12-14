@@ -164,7 +164,13 @@ export async function getBookingForViewer(reference: string, opts: { token?: str
   const b = await db.booking.findUnique({
     where: { reference },
     include: {
-      tour: { select: { title: true, slug: true, timezone: true, durationMinutes: true, freeCancelHours: true, meetingPoint: true } },
+      tour: {
+        select: {
+          title: true, slug: true, timezone: true, durationMinutes: true, freeCancelHours: true, meetingPoint: true,
+          destination: { select: { name: true } },
+          images: { select: { key: true, alt: true }, orderBy: { position: "asc" }, take: 1 },
+        },
+      },
       availability: { select: { startsAt: true } },
       extras: { include: { extra: { select: { name: true } } } },
     },

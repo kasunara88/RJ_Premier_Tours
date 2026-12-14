@@ -3,7 +3,11 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
-import { BadgeCheck, CalendarDays, CircleX, Clock, Hourglass, MapPin, ShieldCheck, Users } from "lucide-react";
+import { AlertTriangle, BadgeCheck, Bookmark, CalendarDays, CircleX, Clock, Hourglass, MapPin, ShieldCheck, Users } from "lucide-react";
+import { BookingSteps } from "@/components/booking-steps";
+import { CopyButton } from "@/components/copy-button";
+import { TourImage } from "@/components/tour-image";
+import { cancellationLine, cancellationTerms } from "@/lib/cancellation";
 import { WhatsAppButton } from "@/components/whatsapp";
 import { getBookingForViewer } from "@/lib/bookings";
 import { formatDay, formatDuration, formatPrice, formatTime } from "@/lib/format";
@@ -20,7 +24,7 @@ export const metadata: Metadata = {
 export default function BookingPage(props: PageProps<"/bookings/[reference]">) {
   return (
     <main className="flex-1">
-      <Suspense fallback={<div className="mx-auto mt-10 h-96 max-w-3xl animate-pulse rounded-card bg-white" />}>
+      <Suspense fallback={<div className="mx-auto mt-10 h-96 max-w-4xl animate-pulse rounded-card bg-white" />}>
         <BookingView {...props} />
       </Suspense>
     </main>
@@ -54,7 +58,7 @@ async function BookingView({ params, searchParams }: PageProps<"/bookings/[refer
   const status = {
     PENDING: {
       icon: Hourglass,
-      tone: "bg-gold-500/10 text-ink ring-gold-500/40",
+      tone: "bg-gold-300/20 text-ink ring-gold-500/30",
       title: "Request received: your seats are held",
       text: whatsappEnabled
         ? `Send us your booking on WhatsApp to confirm it. We'll hold your seats until ${holdUntil} (Sri Lanka time).`
@@ -68,53 +72,88 @@ async function BookingView({ params, searchParams }: PageProps<"/bookings/[refer
   }[b.status];
   const StatusIcon = status.icon;
 
-  return (
-    <div className="mx-auto max-w-3xl px-6 py-10">
-      <p className="text-sm text-ink/50">Booking reference</p>
-      <h1 className="font-display text-4xl tracking-wide text-brand-700">{b.reference}</h1>
+  const active = b.status === "PENDING" || b.status === "CONFIRMED";
+  const cancel = active && startsAt > new Date() ? cancellationTerms(startsAt, b.tour.freeCancelHours, tz) : null;
+  const step = b.status === "PENDING" ? 1 : b.status === "CONFIRMED" || b.status === "COMPLETED" ? 2 : null;
 
-      <div className={`mt-6 rounded-card p-6 ring-1 ${status.tone}`}>
-        <p className="flex items-center gap-2 font-display text-xl"><StatusIcon className="size-6" /> {status.title}</p>
-        <p className="mt-2 text-ink/70">{status.text}</p>
+  return (
+    <div className="mx-auto max-w-4xl px-4 py-8 sm:px-8 sm:py-12">
+      {step !== null && <BookingSteps current={step} />}
+
+      <div className="mt-7 flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <p className="text-sm font-medium text-ink/55">Booking reference</p>
+          <h1 className="font-mono text-4xl font-bold tracking-wider text-brand-900 sm:text-5xl">{b.reference}</h1>
+        </div>
+        <CopyButton value={b.reference} label="Copy reference" />
+      </div>
+
+      <div className={`mt-6 rounded-card p-6 ring-1 sm:p-8 ${status.tone}`}>
+        <p className="flex items-center gap-2.5 text-xl font-bold text-brand-900"><StatusIcon className="size-6 shrink-0" /> {status.title}</p>
+        <p className="mt-2 text-ink/75">{status.text}</p>
         {b.status === "PENDING" && (
-          <WhatsAppButton message={confirmMessage} label="Confirm on WhatsApp" className="mt-5 w-full py-3.5 text-lg sm:w-auto sm:px-8" />
+          <WhatsAppButton message={confirmMessage} label="Confirm on WhatsApp"
+            className="mt-5 w-full rounded-full! py-4! text-lg shadow-lg shadow-[#25D366]/25 sm:w-auto sm:px-10!" />
         )}
         {(b.status === "EXPIRED" || b.status === "CANCELLED") && (
-          <Link href={`/tours/${b.tour.slug}`} className="mt-5 inline-block rounded-lg bg-coral-500 px-5 py-2.5 font-semibold text-white hover:bg-coral-600">
+          <Link href={`/tours/${b.tour.slug}`} className="mt-5 inline-block rounded-full bg-coral-500 px-6 py-3 font-semibold text-white transition hover:bg-coral-600">
             Book this tour again
           </Link>
         )}
       </div>
 
-      <section className="mt-8 rounded-card bg-white p-6 shadow-sm">
-        <h2 className="font-display text-2xl text-brand-700">{b.tour.title}</h2>
-        <ul className="mt-4 grid gap-3 text-sm sm:grid-cols-2">
-          <li className="flex items-center gap-2"><CalendarDays className="size-4 text-brand-500" /> {formatDay(startsAt, tz)}</li>
-          <li className="flex items-center gap-2"><Clock className="size-4 text-brand-500" /> {formatTime(startsAt, tz)} local time · {formatDuration(b.tour.durationMinutes)}</li>
-          <li className="flex items-center gap-2"><Users className="size-4 text-brand-500" /> {guests}</li>
-          <li className="flex items-center gap-2"><MapPin className="size-4 text-brand-500" /> {b.pickupLocation ?? b.tour.meetingPoint ?? "Pickup to be arranged on WhatsApp"}</li>
-        </ul>
-
-        <dl className="mt-6 space-y-2 border-t border-brand-100 pt-4 text-sm">
-          <div className="flex justify-between"><dt className="text-ink/60">Lead traveller</dt><dd>{b.leadName}</dd></div>
-          <div className="flex justify-between"><dt className="text-ink/60">WhatsApp</dt><dd>{b.leadPhone}</dd></div>
-          <div className="flex justify-between"><dt className="text-ink/60">Email</dt><dd>{b.leadEmail}</dd></div>
-          {b.extras.map((x) => (
-            <div key={x.name} className="flex justify-between"><dt className="text-ink/60">{x.name} × {x.quantity}</dt><dd>{formatPrice(x.unitPrice * x.quantity, b.currency)}</dd></div>
-          ))}
-          <div className="flex justify-between border-t border-brand-100 pt-3 text-base">
-            <dt className="font-semibold">Total</dt><dd className="font-semibold text-brand-700">{total}</dd>
+      <section className="mt-8 overflow-hidden rounded-card bg-white shadow-sm ring-1 ring-ink/5">
+        <Link href={`/tours/${b.tour.slug}`} className="group relative block aspect-[4/3] overflow-hidden sm:aspect-[21/9]">
+          <TourImage image={b.tour.images[0] ?? null} slug={b.tour.slug} title={b.tour.title} sizes="(min-width: 896px) 896px, 100vw"
+            className="object-cover transition duration-500 group-hover:scale-105" />
+          <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-brand-950/80 via-brand-950/20 to-transparent" />
+          <div className="absolute inset-x-0 bottom-0 p-5 text-white sm:p-6">
+            <p className="flex items-center gap-1.5 text-sm font-medium text-white/80"><MapPin className="size-4" /> {b.tour.destination.name}</p>
+            <h2 className="mt-1 text-2xl font-bold sm:text-3xl">{b.tour.title}</h2>
           </div>
-        </dl>
-        {b.specialRequest && <p className="mt-4 rounded-lg bg-sand-50 p-3 text-sm text-ink/70">“{b.specialRequest}”</p>}
+        </Link>
+
+        <div className="p-5 sm:p-8">
+          <ul className="grid gap-3 text-sm text-ink/80 sm:grid-cols-2">
+            <li className="flex items-center gap-2"><CalendarDays className="size-4 text-brand-500" /> {formatDay(startsAt, tz)}</li>
+            <li className="flex items-center gap-2"><Clock className="size-4 text-brand-500" /> {formatTime(startsAt, tz)} local time · {formatDuration(b.tour.durationMinutes)}</li>
+            <li className="flex items-center gap-2"><Users className="size-4 text-brand-500" /> {guests}</li>
+            <li className="flex items-center gap-2"><MapPin className="size-4 text-brand-500" /> {b.pickupLocation ?? b.tour.meetingPoint ?? "Pickup to be arranged on WhatsApp"}</li>
+          </ul>
+
+          {cancel && (
+            <p className={`mt-5 flex items-start gap-2 rounded-xl px-3 py-2 text-sm ${cancel.free ? "bg-palm-600/10 text-palm-600" : "bg-gold-500/15 text-gold-700"}`}>
+              {cancel.free ? <ShieldCheck className="mt-0.5 size-4 shrink-0" /> : <AlertTriangle className="mt-0.5 size-4 shrink-0" />}
+              {cancellationLine(cancel)}
+            </p>
+          )}
+
+          <dl className="mt-6 space-y-2.5 border-t border-ink/10 pt-5 text-sm">
+            <div className="flex justify-between gap-4"><dt className="text-ink/60">Lead traveller</dt><dd className="font-medium">{b.leadName}</dd></div>
+            <div className="flex justify-between gap-4"><dt className="text-ink/60">WhatsApp</dt><dd className="font-medium">{b.leadPhone}</dd></div>
+            <div className="flex justify-between gap-4"><dt className="text-ink/60">Email</dt><dd className="truncate font-medium">{b.leadEmail}</dd></div>
+            {b.extras.map((x) => (
+              <div key={x.name} className="flex justify-between gap-4"><dt className="text-ink/60">{x.name} × {x.quantity}</dt><dd className="font-medium">{formatPrice(x.unitPrice * x.quantity, b.currency)}</dd></div>
+            ))}
+            <div className="flex items-baseline justify-between gap-4 border-t border-ink/10 pt-4">
+              <dt className="font-semibold">Total</dt><dd className="text-2xl font-bold text-brand-900">{total}</dd>
+            </div>
+            {b.status === "PENDING" && <p className="text-right text-xs text-ink/50">Nothing to pay yet: we arrange payment when we confirm.</p>}
+          </dl>
+          {b.specialRequest && <p className="mt-5 rounded-xl bg-sand-50 p-4 text-sm italic text-ink/70">“{b.specialRequest}”</p>}
+        </div>
       </section>
 
-      <p className="mt-6 flex items-start gap-2 text-sm text-palm-600">
-        <ShieldCheck className="mt-0.5 size-4 shrink-0" /> Free cancellation up to {b.tour.freeCancelHours} hours before the tour.
-      </p>
-      <p className="mt-3 text-sm text-ink/50">
-        Bookmark this page: its link is your private key to this booking. Don&apos;t share it publicly.
-      </p>
+      <div className="mt-6 flex flex-col gap-4 rounded-card bg-white p-5 text-sm shadow-sm ring-1 ring-ink/5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+        <p className="flex items-start gap-2.5 text-ink/70">
+          <Bookmark className="mt-0.5 size-4 shrink-0 text-brand-500" />
+          {session?.user
+            ? <span>This booking is saved in <Link href="/account" className="font-semibold text-brand-700 hover:underline">My account</Link>.</span>
+            : <span>Bookmark this page: its link is your private key to this booking. Don&apos;t share it publicly.</span>}
+        </p>
+        <WhatsAppButton variant="outline" label="Need help?" className="shrink-0 rounded-full! text-sm"
+          message={`Hi RJ Premier Tours! I have a question about my booking ${b.reference}.`} />
+      </div>
     </div>
   );
 }
