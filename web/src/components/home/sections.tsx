@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, BadgeCheck, HandCoins, MessageCircle, ShieldCheck } from "lucide-react";
-import { destinationPhotos, photos, type Photo } from "@/config/photos";
+import { destinationPhotos, experiencePhotos, photos, type Photo } from "@/config/photos";
 import { WhatsAppButton } from "@/components/whatsapp";
 
 type Named = { slug: string; name: string };
@@ -65,13 +65,13 @@ export function Destinations({ destinations }: { destinations: Named[] }) {
           eyebrow="Where to go"
           title="Explore the island"
           text="Ancient cities, misty tea country and golden coast — all within a few hours of each other."
-          action={{ href: "/tours", label: "All tours" }}
+          action={{ href: "/destinations", label: "All destinations" }}
         />
         <div className="mt-12 grid auto-rows-[220px] gap-4 sm:grid-cols-4 lg:auto-rows-[250px]">
           {tiles.map((d, i) => (
             <Link
               key={d.slug}
-              href={`/tours?destination=${d.slug}`}
+              href={`/destinations/${d.slug}`}
               data-reveal
               style={{ "--reveal-delay": `${i * 70}ms` } as React.CSSProperties}
               className={`group relative overflow-hidden rounded-card bg-brand-900 ${span[i] ?? ""}`}
@@ -88,7 +88,7 @@ export function Destinations({ destinations }: { destinations: Named[] }) {
               <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-5 text-white">
                 <div>
                   <h3 className={i === 0 ? "text-3xl" : "text-xl"}>{d.name}</h3>
-                  <p className="mt-0.5 text-sm text-white/75">See tours</p>
+                  <p className="mt-0.5 text-sm text-white/75">Explore</p>
                 </div>
                 <span className="flex size-10 items-center justify-center rounded-full bg-white/15 backdrop-blur transition group-hover:bg-white group-hover:text-brand-900">
                   <ArrowUpRight className="size-5" />
@@ -102,17 +102,10 @@ export function Destinations({ destinations }: { destinations: Named[] }) {
   );
 }
 
-const categoryPhotos: Record<string, Photo> = {
-  "culture-heritage": photos.stiltFishermen,
-  "nature-wildlife": photos.leopard,
-  adventure: photos.tea,
-  "beach-coast": photos.beach,
-};
-
 /** Tall portrait cards per kind of experience. Scrolls sideways on phones. */
 export function Experiences({ categories }: { categories: Named[] }) {
   const cards = categories
-    .map((c) => ({ ...c, photo: categoryPhotos[c.slug] }))
+    .map((c) => ({ ...c, photo: experiencePhotos[c.slug] }))
     .filter((c): c is Named & { photo: Photo } => Boolean(c.photo));
   if (!cards.length) return null;
 
@@ -124,13 +117,14 @@ export function Experiences({ categories }: { categories: Named[] }) {
           eyebrow="Ways to travel"
           title="Find your kind of adventure"
           text="Leopards at dawn, temples at dusk, or a hammock by the sea — pick the trip that feels like you."
+          action={{ href: "/experiences", label: "All experiences" }}
         />
       </div>
       <div className="mx-auto mt-12 flex max-w-7xl snap-x snap-mandatory scroll-px-5 gap-4 overflow-x-auto px-5 pb-4 sm:scroll-px-8 [scrollbar-width:none] sm:px-8 lg:overflow-visible">
         {cards.map((c, i) => (
           <Link
             key={c.slug}
-            href={`/tours?category=${c.slug}`}
+            href={`/experiences/${c.slug}`}
             data-reveal
             style={{ "--reveal-delay": `${i * 80}ms` } as React.CSSProperties}
             className="group relative aspect-[3/4] w-[72%] shrink-0 snap-start overflow-hidden rounded-card bg-brand-900 sm:w-[42%] lg:aspect-[4/5] lg:w-auto lg:flex-1"

@@ -6,8 +6,8 @@ import { Logo } from "@/components/logo";
 
 const NAV = [
   { href: "/tours", label: "Tours" },
-  { href: "/#destinations", label: "Destinations" },
-  { href: "/#experiences", label: "Experiences" },
+  { href: "/destinations", label: "Destinations" },
+  { href: "/experiences", label: "Experiences" },
   { href: "/#guide", label: "Your guide" },
 ];
 

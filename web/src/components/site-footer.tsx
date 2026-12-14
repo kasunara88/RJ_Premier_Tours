@@ -5,9 +5,12 @@ import { photos } from "@/config/photos";
 
 const explore = [
   { href: "/tours", label: "All tours" },
-  { href: "/tours?destination=sigiriya", label: "Sigiriya" },
-  { href: "/tours?destination=kandy", label: "Kandy" },
-  { href: "/tours?destination=ella", label: "Ella" },
+  { href: "/destinations", label: "Destinations" },
+  { href: "/experiences", label: "Experiences" },
+  { href: "/destinations/sigiriya", label: "Sigiriya" },
+  { href: "/destinations/kandy", label: "Kandy" },
+  { href: "/destinations/ella", label: "Ella" },
+  { href: "/destinations/galle", label: "Galle" },
 ];
 
 const help = [

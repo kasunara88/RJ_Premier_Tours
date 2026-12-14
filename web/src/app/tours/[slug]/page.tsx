@@ -45,7 +45,7 @@ async function TourContent({ params }: { params: PageProps<"/tours/[slug]">["par
         <nav aria-label="Breadcrumb" className="flex items-center gap-1 text-sm text-ink/50">
           <Link href="/tours" className="hover:text-brand-700">Tours</Link>
           <ChevronRight className="size-4" />
-          <Link href={`/tours?destination=${tour.destination.slug}`} className="hover:text-brand-700">{tour.destination.name}</Link>
+          <Link href={`/destinations/${tour.destination.slug}`} className="hover:text-brand-700">{tour.destination.name}</Link>
         </nav>
 
         <h1 className="font-display mt-3 text-3xl leading-tight text-ink sm:text-4xl">{tour.title}</h1>

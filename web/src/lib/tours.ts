@@ -62,7 +62,7 @@ export function parseTourFilters(params: Record<string, string | string[] | unde
 
 // ─── Listing ─────────────────────────────────────────────
 
-const cardSelect = {
+export const cardSelect = {
   id: true,
   slug: true,
   title: true,
@@ -81,7 +81,7 @@ const cardSelect = {
 
 type CardRow = Prisma.TourGetPayload<{ select: typeof cardSelect }>;
 
-function toCard(t: CardRow) {
+export function toCard(t: CardRow) {
   return {
     ...t,
     basePrice: t.basePrice.toNumber(),

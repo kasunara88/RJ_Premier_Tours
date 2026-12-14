@@ -13,18 +13,160 @@ const db = new PrismaClient({
   adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL! }),
 });
 
+// STARTER guide text: check it and rewrite it in your own words before launch.
+// Local tips from your own experience are what make these pages worth reading.
 const categories = [
-  { slug: "culture-heritage", name: "Culture & Heritage", icon: "landmark" },
-  { slug: "nature-wildlife", name: "Nature & Wildlife", icon: "trees" },
-  { slug: "adventure", name: "Adventure", icon: "mountain" },
-  { slug: "beach-coast", name: "Beach & Coast", icon: "waves" },
+  {
+    slug: "culture-heritage",
+    name: "Culture & Heritage",
+    icon: "landmark",
+    sortOrder: 1,
+    tagline: "Ancient kingdoms, sacred temples and living traditions",
+    description:
+      "Sri Lanka has more than two thousand years of written history and eight UNESCO World Heritage Sites, from the rock fortress of Sigiriya to the colonial streets of Galle Fort.\n\nOur culture tours are led by local guides who bring the stories to life, and are timed to avoid the midday heat and the biggest crowds.",
+    bestTime: "All year. The Cultural Triangle is driest from January to April and in July and August.",
+    highlights: [
+      "Sigiriya Lion Rock and its 1,500-year-old frescoes",
+      "The Temple of the Sacred Tooth Relic in Kandy",
+      "The ancient cities of Anuradhapura and Polonnaruwa",
+      "Dambulla's painted cave temples",
+      "The ramparts and lanes of Galle Fort",
+    ],
+  },
+  {
+    slug: "nature-wildlife",
+    name: "Nature & Wildlife",
+    icon: "trees",
+    sortOrder: 2,
+    tagline: "Leopards, elephants, whales and misty mountains",
+    description:
+      "For a small island, Sri Lanka packs in an extraordinary amount of wildlife: leopards in Yala, herds of wild elephants, blue whales off the south coast and hundreds of bird species.\n\nWe use trusted safari drivers who respect the animals and the park rules, and we plan your timing around the best seasons.",
+    bestTime: "Yala: February to June. Whale watching off Mirissa: November to April. Elephants at Minneriya: July to October.",
+    highlights: [
+      "Leopard safaris in Yala National Park",
+      "The elephant gathering at Minneriya and Kaudulla",
+      "Whale and dolphin watching from Mirissa",
+      "Tea country walks and waterfalls",
+      "Birdwatching in Sinharaja rainforest",
+    ],
+  },
+  {
+    slug: "adventure",
+    name: "Adventure",
+    icon: "mountain",
+    sortOrder: 3,
+    tagline: "Sunrise hikes, scenic trains and white water",
+    description:
+      "Lace up for sunrise hikes above the clouds, ride one of the world's most scenic train lines through tea country, or raft the rapids at Kitulgala.\n\nEvery adventure tour is checked for safety, with experienced guides and the right gear.",
+    bestTime: "Hill Country hikes are clearest from January to April. The Adam's Peak pilgrimage season runs from December to May.",
+    highlights: [
+      "Little Adam's Peak and Ella Rock hikes",
+      "The Kandy to Ella train through tea country",
+      "Sunrise from Pidurangala Rock",
+      "White-water rafting in Kitulgala",
+      "Cycling through villages and rice fields",
+    ],
+  },
+  {
+    slug: "beach-coast",
+    name: "Beach & Coast",
+    icon: "waves",
+    sortOrder: 4,
+    tagline: "Palm-fringed bays on two sunny seasons",
+    description:
+      "Thanks to two monsoons, there is almost always a sunny coast in Sri Lanka: the south and west from December to April, and the east from May to September.\n\nCombine beach days with snorkelling, surfing, whale watching or a sunset walk on the Galle Fort walls.",
+    bestTime: "South and west coast: December to April. East coast: May to September.",
+    highlights: [
+      "Mirissa, Unawatuna and the south coast beaches",
+      "Stilt fishermen at Koggala",
+      "Surfing in Weligama and Arugam Bay",
+      "Snorkelling with turtles",
+      "Sunset on the Galle Fort ramparts",
+    ],
+  },
 ];
 
 const destinations = [
-  { slug: "sigiriya", name: "Sigiriya", country: "LK" },
-  { slug: "kandy", name: "Kandy", country: "LK" },
-  { slug: "ella", name: "Ella", country: "LK" },
-  { slug: "galle", name: "Galle", country: "LK" },
+  {
+    slug: "sigiriya",
+    name: "Sigiriya",
+    country: "LK",
+    region: "Cultural Triangle",
+    sortOrder: 1,
+    tagline: "The Lion Rock fortress of a 5th-century king",
+    description:
+      "Rising about 200 metres above the jungle, Sigiriya was the palace and fortress of King Kashyapa in the 5th century AD. Today it is a UNESCO World Heritage Site and Sri Lanka's most famous landmark.\n\nClimb past the Mirror Wall and the painted frescoes, through the giant Lion's Paw gateway, to the palace ruins and gardens on the summit. Go early: the first hours after opening are the coolest and quietest.",
+    bestTime: "January to April and July to September are driest. Start at opening time to beat the heat and the crowds.",
+    gettingThere: "About 4 hours by road from Colombo or the airport. Dambulla is 30 minutes away.",
+    idealStay: "1 to 2 nights, to combine Sigiriya with Dambulla and Polonnaruwa.",
+    highlights: [
+      "The climb to the summit palace",
+      "The 5th-century frescoes and Mirror Wall",
+      "Sunrise views of Sigiriya from Pidurangala Rock",
+      "Dambulla Cave Temple nearby",
+      "Village life and rice-field cycling",
+    ],
+  },
+  {
+    slug: "kandy",
+    name: "Kandy",
+    country: "LK",
+    region: "Hill Country",
+    sortOrder: 2,
+    tagline: "The last royal capital and home of the Sacred Tooth",
+    description:
+      "Set around a lake in the green hills, Kandy was the capital of Sri Lanka's last kingdom. The city is a UNESCO World Heritage Site and the island's cultural heart.\n\nVisit the Temple of the Sacred Tooth Relic, walk the Royal Botanical Gardens at Peradeniya, and catch a Kandyan dance show. In July or August, the Esala Perahera festival fills the streets with drummers, dancers and decorated elephants.",
+    bestTime: "January to April for dry weather. July or August for the Esala Perahera festival.",
+    gettingThere: "About 3 to 3.5 hours by road from Colombo, or a scenic train ride.",
+    idealStay: "1 to 2 nights. It is also the starting point for the train to Ella.",
+    highlights: [
+      "The Temple of the Sacred Tooth Relic",
+      "Royal Botanical Gardens, Peradeniya",
+      "Kandy Lake and the city viewpoint",
+      "Kandyan dance and drumming",
+      "Tea factories and spice gardens nearby",
+    ],
+  },
+  {
+    slug: "ella",
+    name: "Ella",
+    country: "LK",
+    region: "Hill Country",
+    sortOrder: 3,
+    tagline: "Tea hills, waterfalls and the Nine Arches Bridge",
+    description:
+      "Ella is a laid-back mountain village surrounded by tea estates, waterfalls and some of the best short hikes in Sri Lanka.\n\nWatch the blue train cross the Nine Arches Bridge, hike Little Adam's Peak at sunrise, and arrive or leave on the famous train through the hills from Kandy.",
+    bestTime: "January to April is driest. Mornings are the clearest time of day all year.",
+    gettingThere: "About 6 to 7 hours by the scenic train from Kandy, or roughly 5 hours by road.",
+    idealStay: "2 nights, so you can hike in the cool morning hours.",
+    highlights: [
+      "The Nine Arches Bridge as the train crosses",
+      "Sunrise on Little Adam's Peak",
+      "The Ella Rock hike",
+      "Ravana Falls",
+      "Tea plantation visits",
+    ],
+  },
+  {
+    slug: "galle",
+    name: "Galle",
+    country: "LK",
+    region: "South Coast",
+    sortOrder: 4,
+    tagline: "A walled colonial fort town by the Indian Ocean",
+    description:
+      "Galle Fort was first built by the Portuguese and later fortified by the Dutch in the 17th century. The whole fort is a UNESCO World Heritage Site, full of old churches, boutique cafés and galleries.\n\nWalk the ramparts at sunset, then head along the coast to Unawatuna's beach, the stilt fishermen and whale watching from Mirissa.",
+    bestTime: "December to April, the south coast's dry season.",
+    gettingThere: "About 2 hours from Colombo on the Southern Expressway.",
+    idealStay: "1 to 2 nights, or a base for exploring the south coast.",
+    highlights: [
+      "Sunset on the fort ramparts",
+      "The lighthouse and Dutch Reformed Church",
+      "Boutique shops and cafés in the fort",
+      "Unawatuna beach nearby",
+      "Stilt fishermen along the coast",
+    ],
+  },
 ];
 
 type SampleTour = {

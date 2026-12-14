@@ -155,21 +155,34 @@ model VendorMember {
 // ─── Catalogue ──────────────────────────────────────────
 
 model Destination {
-  id          String  @id @default(cuid())
-  name        String
-  slug        String  @unique
-  country     String
-  description String?
-  heroKey     String? // R2 object key
-  tours       Tour[]
+  id           String   @id @default(cuid())
+  name         String
+  slug         String   @unique
+  country      String
+  region       String? // e.g. "Hill Country"; used for "nearby" places
+  tagline      String? // one line under the name
+  description  String? // intro paragraph(s), blank line between paragraphs
+  bestTime     String?
+  gettingThere String?
+  idealStay    String?
+  highlights   String[] @default([])
+  heroKey      String? // R2 object key
+  sortOrder    Int      @default(0)
+  tours        Tour[]
 }
 
 model Category {
-  id    String @id @default(cuid())
-  name  String
-  slug  String @unique
-  icon  String? // Lucide icon name, e.g. "mountain"
-  tours Tour[]
+  id          String   @id @default(cuid())
+  name        String
+  slug        String   @unique
+  icon        String? // Lucide icon name, e.g. "mountain"
+  tagline     String?
+  description String? // intro paragraph(s), blank line between paragraphs
+  bestTime    String?
+  highlights  String[] @default([])
+  heroKey     String? // R2 object key
+  sortOrder   Int      @default(0)
+  tours       Tour[]
 }
 
 model Tour {

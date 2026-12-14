@@ -43,6 +43,14 @@ export const destinationPhotos: Record<string, Photo> = {
   mirissa: photos.beach,
 };
 
+/** Photo per experience (tour category) slug. */
+export const experiencePhotos: Record<string, Photo> = {
+  "culture-heritage": photos.stiltFishermen,
+  "nature-wildlife": photos.leopard,
+  adventure: photos.tea,
+  "beach-coast": photos.beach,
+};
+
 /** Photo per tour slug (used until tours have their own uploaded photos). */
 export const tourPhotos: Record<string, Photo> = {
   "sigiriya-rock-sunrise-climb": photos.sigiriya,
