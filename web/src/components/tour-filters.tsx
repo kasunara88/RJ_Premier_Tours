@@ -8,6 +8,7 @@ import type { TourFilters } from "@/lib/tours";
 import { Select as CustomSelect } from "@/components/ui/select";
 import { DatePicker } from "@/components/ui/date-picker";
 import { GuestStepper } from "@/components/ui/guest-stepper";
+import { PriceSlider } from "@/components/ui/price-slider";
 
 type Options = {
   destinations: { slug: string; name: string }[];
@@ -63,23 +64,7 @@ export function TourFiltersForm({ filters, options }: { filters: TourFilters; op
       <Select name="duration" label="Duration" value={filters.duration} anyLabel="Any length"
         options={Object.entries(options.durations)} />
 
-      <div>
-        <label htmlFor="maxPrice" className="flex justify-between text-sm font-semibold">
-          Max price <output htmlFor="maxPrice" className="font-normal text-ink/60">
-            {filters.maxPrice ? `$${filters.maxPrice}` : "Any"}
-          </output>
-        </label>
-        <input
-          id="maxPrice"
-          name="maxPrice"
-          type="range"
-          min={10}
-          max={priceCeil}
-          step={5}
-          defaultValue={filters.maxPrice ?? priceCeil}
-          className="mt-3 w-full accent-coral-500"
-        />
-      </div>
+      <PriceSlider name="maxPrice" label="Max price" min={10} max={priceCeil} step={5} defaultValue={filters.maxPrice} />
 
       <input type="hidden" name="sort" value={filters.sort} />
 

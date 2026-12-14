@@ -70,3 +70,48 @@
   .js-reveal [data-reveal] { opacity: 1; transform: none; transition: none; }
   .animate-fade-up { animation: none; }
 }
+
+/* Branded range slider (see components/ui/price-slider.tsx).
+   --fill is the filled share of the track, set inline. */
+.price-range {
+  appearance: none;
+  height: 28px;
+  background: transparent;
+  cursor: pointer;
+  --track: var(--color-brand-100);
+  --active: var(--color-brand-700);
+}
+.price-range:focus { outline: none; }
+.price-range::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 999px;
+  background: linear-gradient(to right, var(--active) var(--fill, 100%), var(--track) var(--fill, 100%));
+}
+.price-range::-moz-range-track { height: 6px; border-radius: 999px; background: var(--track); }
+.price-range::-moz-range-progress { height: 6px; border-radius: 999px; background: var(--active); }
+.price-range::-webkit-slider-thumb {
+  appearance: none;
+  margin-top: -9px;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  background: white;
+  border: 2px solid var(--active);
+  box-shadow: 0 2px 6px rgb(8 48 58 / 0.25);
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+.price-range::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  background: white;
+  border: 2px solid var(--active);
+  box-shadow: 0 2px 6px rgb(8 48 58 / 0.25);
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+.price-range:hover::-webkit-slider-thumb,
+.price-range:active::-webkit-slider-thumb { transform: scale(1.12); }
+.price-range:hover::-moz-range-thumb,
+.price-range:active::-moz-range-thumb { transform: scale(1.12); }
+.price-range:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 5px rgb(26 106 126 / 0.3); }
+.price-range:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 5px rgb(26 106 126 / 0.3); }
