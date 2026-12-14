@@ -1,7 +1,8 @@
 import Form from "next/form";
 import Image from "next/image";
-import { BadgeCheck, CalendarDays, MapPin, MessageCircle, Search, ShieldCheck, Users } from "lucide-react";
+import { BadgeCheck, MapPin, MessageCircle, Search, ShieldCheck, Users } from "lucide-react";
 import { photos } from "@/config/photos";
+import { DatePicker } from "@/components/ui/date-picker";
 
 /** Full-bleed photo hero with a floating search bar. */
 export function Hero() {
@@ -43,9 +44,7 @@ export function Hero() {
           <Field icon={MapPin} label="Where to?">
             <input name="q" placeholder="Sigiriya, Ella, safari…" className="w-full bg-transparent outline-none placeholder:text-ink/40" />
           </Field>
-          <Field icon={CalendarDays} label="When">
-            <input name="date" type="date" className="w-full bg-transparent outline-none" />
-          </Field>
+          <DatePicker name="date" label="When" variant="inline" />
           <Field icon={Users} label="Guests">
             <input name="guests" type="number" min={1} max={50} defaultValue={2} className="w-full bg-transparent outline-none" />
           </Field>

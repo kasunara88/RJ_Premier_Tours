@@ -101,7 +101,10 @@ function ActiveFilters({ filters, options }: {
     category: options.categories.find((c) => c.slug === filters.category)?.name,
     duration: filters.duration && DURATIONS[filters.duration].label,
     maxPrice: filters.maxPrice ? `Up to $${filters.maxPrice}` : undefined,
-    date: filters.date,
+    date: filters.date &&
+      new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" }).format(
+        new Date(`${filters.date}T00:00:00Z`),
+      ),
     guests: filters.guests ? `${filters.guests} guests` : undefined,
   };
   const active = Object.entries(label).filter(([, v]) => v) as [keyof TourFilters, string][];
