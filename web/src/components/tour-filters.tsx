@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { Search, SlidersHorizontal } from "lucide-react";
 import type { TourFilters } from "@/lib/tours";
+import { Select as CustomSelect } from "@/components/ui/select";
 
 type Options = {
   destinations: { slug: string; name: string }[];
@@ -31,6 +32,13 @@ export function TourFiltersForm({ filters, options }: { filters: TourFilters; op
     form.addEventListener("change", submit);
     return () => form.removeEventListener("change", submit);
   }, []);
+
+  // After navigation (e.g. "Clear"), show the new search in the text, date,
+  // number and range fields: reset() restores the defaults React just rendered.
+  const key = JSON.stringify(filters);
+  useEffect(() => {
+    formRef.current?.reset();
+  }, [key]);
 
   return (
     <Form ref={formRef} action="/tours" className="space-y-6">
@@ -115,20 +123,12 @@ function Select({ name, label, value, anyLabel, options }: {
   options: [string, string][];
 }) {
   return (
-    <div>
-      <label htmlFor={name} className="text-sm font-semibold">{label}</label>
-      <select
-        id={name}
-        name={name}
-        defaultValue={value ?? ""}
-        className="mt-2 w-full rounded-lg bg-white px-3 py-2.5 ring-1 ring-brand-100 outline-none"
-      >
-        <option value="">{anyLabel}</option>
-        {options.map(([v, l]) => (
-          <option key={v} value={v}>{l}</option>
-        ))}
-      </select>
-    </div>
+    <CustomSelect
+      name={name}
+      label={label}
+      defaultValue={value ?? ""}
+      options={[{ value: "", label: anyLabel }, ...options.map(([v, l]) => ({ value: v, label: l }))]}
+    />
   );
 }
 
@@ -140,18 +140,17 @@ export function SortSelect({ filters, sorts }: { filters: TourFilters; sorts: Re
       {Object.entries(filters).map(([k, v]) =>
         k !== "sort" && v !== undefined ? <input key={k} type="hidden" name={k} value={String(v)} /> : null,
       )}
-      <label htmlFor="sort" className="text-ink/60">Sort by</label>
-      <select
-        id="sort"
+      <span className="hidden text-ink/60 sm:inline" aria-hidden>Sort by</span>
+      <CustomSelect
         name="sort"
+        label="Sort by"
+        hideLabel
+        align="right"
         defaultValue={filters.sort}
-        onChange={() => formRef.current?.requestSubmit()}
-        className="rounded-lg bg-white px-3 py-2 ring-1 ring-brand-100 outline-none"
-      >
-        {Object.entries(sorts).map(([v, l]) => (
-          <option key={v} value={v}>{l}</option>
-        ))}
-      </select>
+        options={Object.entries(sorts).map(([v, l]) => ({ value: v, label: l }))}
+        onValueChange={() => formRef.current?.requestSubmit()}
+        buttonClassName="py-2! text-sm"
+      />
       <noscript><button type="submit" className="underline">Go</button></noscript>
     </Form>
   );
