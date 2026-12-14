@@ -33,9 +33,10 @@ enum TourStatus {
 }
 
 enum BookingStatus {
-  PENDING // created, awaiting payment
+  PENDING // request received, seats held until holdExpiresAt
   CONFIRMED
   CANCELLED
+  EXPIRED // hold ran out before it was confirmed; seats released
   COMPLETED
   REFUNDED
 }
@@ -275,7 +276,12 @@ model Booking {
   leadName       String
   leadEmail      String
   leadPhone      String
+  leadCountry    String?
+  pickupLocation String? // hotel name or address
   specialRequest String?
+  accessToken    String        @unique // secret for the guest booking link
+  holdExpiresAt  DateTime?     // PENDING only: seats are released after this
+  confirmedAt    DateTime?
   currency       String        @db.Char(3)
   subtotal       Decimal       @db.Decimal(10, 2)
   discount       Decimal       @default(0) @db.Decimal(10, 2)
@@ -297,6 +303,8 @@ model Booking {
 
   @@index([userId])
   @@index([tourId, status])
+  @@index([status, holdExpiresAt])
+  @@index([leadEmail, status])
 }
 
 model BookingExtra {

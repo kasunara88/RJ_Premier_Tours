@@ -3,6 +3,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import { connection } from "next/server";
 import { z } from "zod";
 import { db } from "@/lib/db";
+import { releaseExpiredHolds } from "@/lib/bookings";
 import type { Prisma } from "@/generated/prisma/client";
 
 /*
@@ -99,6 +100,7 @@ function dayRange(date: string) {
 
 export async function listTours(filters: TourFilters) {
   await connection(); // results depend on live availability
+  await releaseExpiredHolds();
   const { q, destination, category, duration, maxPrice, date, guests, sort } = filters;
   const durationRange = duration ? DURATIONS[duration] : undefined;
   const minSpots = guests ?? 1;
@@ -238,6 +240,7 @@ export type Departure = {
 /** Live: upcoming open departures for one tour (next ~4 months). */
 export async function getDepartures(tourId: string): Promise<Departure[]> {
   await connection();
+  await releaseExpiredHolds();
   const now = new Date();
   const rows = await db.tourAvailability.findMany({
     where: {
