@@ -2,15 +2,14 @@ import Link from "next/link";
 import { LogOut, UserRound } from "lucide-react";
 import { signOut } from "@/auth";
 import { getSession } from "@/lib/session";
+import { Logo } from "@/components/logo";
 
 /** Shown instantly while the signed-in state loads. */
 export function SiteHeaderSkeleton() {
   return (
     <header className="border-b border-brand-100 bg-white">
-      <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
-        <span className="font-display text-xl text-brand-700">
-          RJ Premier <span className="text-gold-500">Tours</span>
-        </span>
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-6 py-2.5">
+        <Logo />
         <span className="h-9 w-20 animate-pulse rounded-lg bg-brand-50" />
       </div>
     </header>
@@ -22,10 +21,8 @@ export async function SiteHeader() {
 
   return (
     <header className="border-b border-brand-100 bg-white">
-      <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
-        <Link href="/" className="font-display text-xl text-brand-700">
-          RJ Premier <span className="text-gold-500">Tours</span>
-        </Link>
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-6 py-2.5">
+        <Logo />
 
         {user ? (
           <div className="flex items-center gap-4 text-sm">

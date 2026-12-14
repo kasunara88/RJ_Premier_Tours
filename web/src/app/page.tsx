@@ -19,7 +19,7 @@ export default async function Home() {
     <main className="flex-1">
       <section className="bg-brand-700 text-white">
         <div className="mx-auto max-w-6xl px-6 pt-24 pb-28">
-          <p className="text-gold-500 font-medium tracking-wide uppercase text-sm">RJ Premier Tours</p>
+          <p className="text-gold-500 font-medium tracking-wide uppercase text-sm">Sri Lanka tours &amp; experiences</p>
           <h1 className="font-display mt-3 text-4xl sm:text-6xl leading-tight">
             Tours you can trust,
             <br />
