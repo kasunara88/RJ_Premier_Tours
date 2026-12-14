@@ -20,10 +20,10 @@ export function Hero() {
         className="-z-10 object-cover object-[50%_60%]"
       />
       {/* Readability: darker on the left/bottom where the text sits */}
-      <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-r from-brand-950/90 via-brand-950/55 to-brand-950/10" />
+      <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-r from-brand-950/90 via-brand-950/60 to-brand-950/15" />
       <div aria-hidden className="absolute inset-x-0 bottom-0 -z-10 h-1/2 bg-gradient-to-t from-brand-950/80 to-transparent" />
 
-      <div className="mx-auto flex min-h-[calc(100svh-4.5rem)] max-w-7xl flex-col justify-center px-5 pb-28 pt-16 sm:px-8 lg:min-h-[720px]">
+      <div className="mx-auto flex min-h-[calc(100svh-4.5rem)] max-w-7xl flex-col justify-center px-5 pb-28 pt-16 [text-shadow:0_2px_18px_rgb(4_33_42/0.55)] sm:px-8 lg:min-h-[720px]">
         <p className="animate-fade-up inline-flex w-fit items-center gap-2 rounded-full border border-white/25 bg-white/10 px-4 py-1.5 text-sm font-medium backdrop-blur">
           <BadgeCheck className="size-4 text-gold-300" /> Sri Lanka · hand-checked tours
         </p>
@@ -40,7 +40,7 @@ export function Hero() {
 
         <Form
           action="/tours"
-          className="animate-fade-up mt-10 grid max-w-4xl gap-2 rounded-3xl bg-white p-2 text-ink shadow-2xl shadow-brand-950/40 sm:grid-cols-[1.3fr_1fr_0.7fr_auto] sm:rounded-full [animation-delay:240ms]"
+          className="animate-fade-up mt-10 grid max-w-4xl gap-2 rounded-3xl bg-white p-2 text-ink [text-shadow:none] shadow-2xl shadow-brand-950/40 sm:grid-cols-[1.3fr_1fr_0.7fr_auto] sm:rounded-full [animation-delay:240ms]"
         >
           <Field icon={MapPin} label="Where to?">
             <input name="q" placeholder="Sigiriya, Ella, safari…" className="w-full bg-transparent outline-none placeholder:text-ink/40" />
