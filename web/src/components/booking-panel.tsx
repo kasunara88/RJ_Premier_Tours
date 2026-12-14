@@ -6,10 +6,13 @@ import { CalendarDays, ChevronLeft, ChevronRight, Minus, Plus, ShieldCheck, User
 import { formatPrice, formatTime, localDateKey } from "@/lib/format";
 import { calculatePrice } from "@/lib/pricing";
 import type { Departure } from "@/lib/tours";
+import { tourEnquiry } from "@/lib/whatsapp";
+import { WhatsAppButton } from "@/components/whatsapp";
 
 type Props = {
   tour: {
     slug: string;
+    title: string;
     currency: string;
     basePrice: number;
     childPrice: number | null;
@@ -81,6 +84,7 @@ export function BookingPanel({ tour, departures }: Props) {
       <Panel>
         <p className="font-display text-xl text-brand-700">No open dates right now</p>
         <p className="mt-2 text-sm text-ink/60">Message us on WhatsApp and we&apos;ll arrange a private date for you.</p>
+        <WhatsAppButton message={tourEnquiry(tour.title)} label="Ask for a date" className="mt-4 w-full" />
       </Panel>
     );
   }
@@ -188,6 +192,16 @@ export function BookingPanel({ tour, departures }: Props) {
       <p className="mt-3 flex items-center justify-center gap-1.5 text-xs text-palm-600">
         <ShieldCheck className="size-4" /> Free cancellation up to {tour.freeCancelHours} hours before
       </p>
+
+      <WhatsAppButton
+        variant="outline"
+        label="Prefer to chat? Ask on WhatsApp"
+        className="mt-4 w-full text-sm"
+        message={tourEnquiry(tour.title, {
+          date: departure ? `${dayKey} ${formatTime(new Date(departure.startsAt), tz)}` : (dayKey ?? undefined),
+          guests,
+        })}
+      />
     </Panel>
   );
 }

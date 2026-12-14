@@ -2,11 +2,17 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
 import { connection } from "next/server";
-import { CalendarDays, Clock, Lock, ShieldCheck, Users } from "lucide-react";
+import { CalendarDays, Clock, MessageCircle, ShieldCheck, Users } from "lucide-react";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { formatDay, formatDuration, formatPrice, formatTime } from "@/lib/format";
 import { calculatePrice } from "@/lib/pricing";
+import { tourEnquiry } from "@/lib/whatsapp";
+import { WhatsAppButton } from "@/components/whatsapp";
+import { TravellerDetailsForm } from "@/components/traveller-details-form";
+import { releaseExpiredHolds } from "@/lib/bookings";
+import { getSession } from "@/lib/session";
+import { bookingRules } from "@/config/booking";
 
 export const metadata: Metadata = { title: "Your booking", robots: { index: false } };
 
@@ -43,6 +49,7 @@ async function Checkout({ searchParams }: { searchParams: PageProps<"/checkout">
   if (!parsed.success) return <Problem message="That booking link is incomplete. Please pick your date again." />;
   const sel = parsed.data;
 
+  await releaseExpiredHolds();
   const departure = await db.tourAvailability.findUnique({
     where: { id: sel.departure },
     include: { tour: { include: { extras: true, destination: { select: { name: true } } } } },
@@ -70,19 +77,18 @@ async function Checkout({ searchParams }: { searchParams: PageProps<"/checkout">
     depositPercent: tour.depositPercent,
   });
   const cancelBy = new Date(departure.startsAt.getTime() - tour.freeCancelHours * 3_600_000);
+  const user = (await getSession())?.user;
 
   return (
     <div className="mx-auto grid max-w-5xl gap-8 px-6 py-10 lg:grid-cols-[1fr_360px]">
       <section>
         <ol className="flex items-center gap-2 text-sm" aria-label="Checkout steps">
-          <li className="rounded-full bg-brand-700 px-3 py-1 font-medium text-white">1. Review</li>
+          <li className="rounded-full bg-brand-700 px-3 py-1 font-medium text-white">1. Your details</li>
           <li className="text-ink/40">→</li>
-          <li className="rounded-full bg-brand-50 px-3 py-1 text-ink/50">2. Your details</li>
-          <li className="text-ink/40">→</li>
-          <li className="rounded-full bg-brand-50 px-3 py-1 text-ink/50">3. Pay</li>
+          <li className="rounded-full bg-brand-50 px-3 py-1 text-ink/50">2. Confirm on WhatsApp</li>
         </ol>
 
-        <h1 className="font-display mt-6 text-3xl text-brand-700">Review your booking</h1>
+        <h1 className="font-display mt-6 text-3xl text-brand-700">Your booking</h1>
 
         <div className="mt-6 rounded-card bg-white p-6 shadow-sm">
           <p className="text-sm text-brand-500">{tour.destination.name}</p>
@@ -95,13 +101,24 @@ async function Checkout({ searchParams }: { searchParams: PageProps<"/checkout">
           </ul>
         </div>
 
-        <div className="mt-6 rounded-card border-2 border-dashed border-brand-100 p-6 text-center text-ink/60">
-          <Lock className="mx-auto size-6 text-brand-500" />
-          <p className="mt-2 font-medium text-ink">Traveller details and secure payment come next</p>
-          <p className="text-sm">Stripe (cards, Apple Pay, Google Pay) and PayHere will plug in here.</p>
-        </div>
+        <TravellerDetailsForm
+          selection={sel}
+          defaults={{ name: user?.name, email: user?.email }}
+          freeCancelHours={tour.freeCancelHours}
+        />
 
-        <Link href={`/tours/${tour.slug}`} className="mt-6 inline-block text-sm text-brand-700 underline">← Change date or guests</Link>
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
+          <Link href={`/tours/${tour.slug}`} className="text-sm text-brand-700 underline">← Change date or guests</Link>
+          <WhatsAppButton
+            variant="outline"
+            label="Question about this booking?"
+            className="text-sm"
+            message={tourEnquiry(tour.title, {
+              date: `${formatDay(departure.startsAt, tour.timezone)} ${formatTime(departure.startsAt, tour.timezone)}`,
+              guests,
+            })}
+          />
+        </div>
       </section>
 
       <aside className="h-fit rounded-card bg-white p-6 shadow-lg ring-1 ring-brand-100/60 lg:sticky lg:top-6">
@@ -119,12 +136,15 @@ async function Checkout({ searchParams }: { searchParams: PageProps<"/checkout">
           <span className="text-2xl font-semibold text-brand-700">{formatPrice(price.total, tour.currency)}</span>
         </div>
         <p className="mt-1 text-right text-xs text-ink/50">All taxes and fees included</p>
-        {price.deposit && (
-          <div className="mt-4 rounded-lg bg-palm-600/10 p-3 text-sm text-palm-600">
-            <p>Pay today: <strong>{formatPrice(price.deposit, tour.currency)}</strong></p>
-            <p>Pay on the day: {formatPrice(price.payLater, tour.currency)}</p>
-          </div>
-        )}
+        <div className="mt-4 rounded-lg bg-palm-600/10 p-3 text-sm text-palm-600">
+          <p className="font-semibold">Pay nothing now</p>
+          <p>We hold your seats for up to {bookingRules.holdHours} hours. Payment is arranged when we confirm with you on WhatsApp.</p>
+        </div>
+        <ol className="mt-5 space-y-3 text-sm text-ink/70">
+          <li className="flex gap-2"><span className="font-semibold text-brand-700">1.</span> Send your request: your seats are held straight away.</li>
+          <li className="flex gap-2"><MessageCircle className="mt-0.5 size-4 shrink-0 text-palm-600" /> Message us your booking reference on WhatsApp.</li>
+          <li className="flex gap-2"><ShieldCheck className="mt-0.5 size-4 shrink-0 text-palm-600" /> We confirm your pickup and how you&apos;d like to pay.</li>
+        </ol>
       </aside>
     </div>
   );

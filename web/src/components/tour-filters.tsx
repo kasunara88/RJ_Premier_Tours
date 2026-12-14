@@ -5,6 +5,10 @@ import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { Search, SlidersHorizontal } from "lucide-react";
 import type { TourFilters } from "@/lib/tours";
+import { Select as CustomSelect } from "@/components/ui/select";
+import { DatePicker } from "@/components/ui/date-picker";
+import { GuestStepper } from "@/components/ui/guest-stepper";
+import { PriceSlider } from "@/components/ui/price-slider";
 
 type Options = {
   destinations: { slug: string; name: string }[];
@@ -32,6 +36,13 @@ export function TourFiltersForm({ filters, options }: { filters: TourFilters; op
     return () => form.removeEventListener("change", submit);
   }, []);
 
+  // After navigation (e.g. "Clear"), show the new search in the text, date,
+  // number and range fields: reset() restores the defaults React just rendered.
+  const key = JSON.stringify(filters);
+  useEffect(() => {
+    formRef.current?.reset();
+  }, [key]);
+
   return (
     <Form ref={formRef} action="/tours" className="space-y-6">
       <div>
@@ -42,31 +53,9 @@ export function TourFiltersForm({ filters, options }: { filters: TourFilters; op
         </div>
       </div>
 
-      <div className="grid grid-cols-2 gap-3">
-        <div>
-          <label htmlFor="date" className="text-sm font-semibold">Date</label>
-          <input
-            id="date"
-            name="date"
-            type="date"
-            defaultValue={filters.date}
-            className="mt-2 w-full rounded-lg bg-white px-3 py-2 ring-1 ring-brand-100 outline-none"
-          />
-        </div>
-        <div>
-          <label htmlFor="guests" className="text-sm font-semibold">Guests</label>
-          <input
-            id="guests"
-            name="guests"
-            type="number"
-            min={1}
-            max={50}
-            defaultValue={filters.guests}
-            placeholder="Any"
-            className="mt-2 w-full rounded-lg bg-white px-3 py-2 ring-1 ring-brand-100 outline-none"
-          />
-        </div>
-      </div>
+      <DatePicker name="date" label="Date" defaultValue={filters.date ?? ""} />
+
+      <GuestStepper name="guests" label="Guests" defaultValue={filters.guests} allowAny />
 
       <Select name="destination" label="Destination" value={filters.destination} anyLabel="All destinations"
         options={options.destinations.map((d) => [d.slug, d.name])} />
@@ -75,23 +64,7 @@ export function TourFiltersForm({ filters, options }: { filters: TourFilters; op
       <Select name="duration" label="Duration" value={filters.duration} anyLabel="Any length"
         options={Object.entries(options.durations)} />
 
-      <div>
-        <label htmlFor="maxPrice" className="flex justify-between text-sm font-semibold">
-          Max price <output htmlFor="maxPrice" className="font-normal text-ink/60">
-            {filters.maxPrice ? `$${filters.maxPrice}` : "Any"}
-          </output>
-        </label>
-        <input
-          id="maxPrice"
-          name="maxPrice"
-          type="range"
-          min={10}
-          max={priceCeil}
-          step={5}
-          defaultValue={filters.maxPrice ?? priceCeil}
-          className="mt-3 w-full accent-coral-500"
-        />
-      </div>
+      <PriceSlider name="maxPrice" label="Max price" min={10} max={priceCeil} step={5} defaultValue={filters.maxPrice} />
 
       <input type="hidden" name="sort" value={filters.sort} />
 
@@ -115,20 +88,12 @@ function Select({ name, label, value, anyLabel, options }: {
   options: [string, string][];
 }) {
   return (
-    <div>
-      <label htmlFor={name} className="text-sm font-semibold">{label}</label>
-      <select
-        id={name}
-        name={name}
-        defaultValue={value ?? ""}
-        className="mt-2 w-full rounded-lg bg-white px-3 py-2.5 ring-1 ring-brand-100 outline-none"
-      >
-        <option value="">{anyLabel}</option>
-        {options.map(([v, l]) => (
-          <option key={v} value={v}>{l}</option>
-        ))}
-      </select>
-    </div>
+    <CustomSelect
+      name={name}
+      label={label}
+      defaultValue={value ?? ""}
+      options={[{ value: "", label: anyLabel }, ...options.map(([v, l]) => ({ value: v, label: l }))]}
+    />
   );
 }
 
@@ -140,18 +105,17 @@ export function SortSelect({ filters, sorts }: { filters: TourFilters; sorts: Re
       {Object.entries(filters).map(([k, v]) =>
         k !== "sort" && v !== undefined ? <input key={k} type="hidden" name={k} value={String(v)} /> : null,
       )}
-      <label htmlFor="sort" className="text-ink/60">Sort by</label>
-      <select
-        id="sort"
+      <span className="hidden text-ink/60 sm:inline" aria-hidden>Sort by</span>
+      <CustomSelect
         name="sort"
+        label="Sort by"
+        hideLabel
+        align="right"
         defaultValue={filters.sort}
-        onChange={() => formRef.current?.requestSubmit()}
-        className="rounded-lg bg-white px-3 py-2 ring-1 ring-brand-100 outline-none"
-      >
-        {Object.entries(sorts).map(([v, l]) => (
-          <option key={v} value={v}>{l}</option>
-        ))}
-      </select>
+        options={Object.entries(sorts).map(([v, l]) => ({ value: v, label: l }))}
+        onValueChange={() => formRef.current?.requestSubmit()}
+        buttonClassName="py-2! text-sm"
+      />
       <noscript><button type="submit" className="underline">Go</button></noscript>
     </Form>
   );
