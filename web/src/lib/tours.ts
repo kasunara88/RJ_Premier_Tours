@@ -258,3 +258,10 @@ export async function getDepartures(tourId: string): Promise<Departure[]> {
     }))
     .filter((d) => d.spotsLeft > 0);
 }
+
+export async function getVerifiedTourCount() {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("tours");
+  return db.tour.count({ where: { status: "PUBLISHED", isVerified: true } });
+}

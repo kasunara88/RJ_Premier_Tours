@@ -2,7 +2,9 @@ import Form from "next/form";
 import Link from "next/link";
 import { ArrowRight, BadgeCheck, CalendarDays, MapPin, MessageCircle, Search, ShieldCheck, Users } from "lucide-react";
 import { TourCard } from "@/components/tour-card";
-import { getFeaturedTours } from "@/lib/tours";
+import { MeetYourGuide } from "@/components/meet-your-guide";
+import { TrustStrip } from "@/components/trust-strip";
+import { getFeaturedTours, getVerifiedTourCount } from "@/lib/tours";
 
 const promises = [
   { icon: BadgeCheck, title: "RJ Verified", text: "Every tour is hand-checked by our local team." },
@@ -11,12 +13,12 @@ const promises = [
 ];
 
 export default async function Home() {
-  const featured = await getFeaturedTours(3);
+  const [featured, verifiedTours] = await Promise.all([getFeaturedTours(3), getVerifiedTourCount()]);
 
   return (
     <main className="flex-1">
       <section className="bg-brand-700 text-white">
-        <div className="mx-auto max-w-6xl px-6 py-24">
+        <div className="mx-auto max-w-6xl px-6 pt-24 pb-28">
           <p className="text-gold-500 font-medium tracking-wide uppercase text-sm">RJ Premier Tours</p>
           <h1 className="font-display mt-3 text-4xl sm:text-6xl leading-tight">
             Tours you can trust,
@@ -53,6 +55,8 @@ export default async function Home() {
         </div>
       </section>
 
+      <TrustStrip verifiedTours={verifiedTours} />
+
       <section className="mx-auto grid max-w-6xl gap-6 px-6 py-16 sm:grid-cols-3">
         {promises.map(({ icon: Icon, title, text }) => (
           <div key={title} className="rounded-card bg-white p-6 shadow-sm">
@@ -81,6 +85,8 @@ export default async function Home() {
           </div>
         </section>
       )}
+
+      <MeetYourGuide />
     </main>
   );
 }
