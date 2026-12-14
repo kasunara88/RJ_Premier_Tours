@@ -162,8 +162,8 @@ async function TourContent({ params }: { params: PageProps<"/tours/[slug]">["par
           <p className="text-sm text-ink/50">Operated by {tour.vendor.name}</p>
         </article>
 
-        <aside id="book" className="scroll-mt-6">
-          <div className="lg:sticky lg:top-6">
+        <aside id="book" aria-label="Book this tour" className="scroll-mt-24 outline-none">
+          <div className="lg:sticky lg:top-24">
             <Suspense fallback={<div className="h-[560px] animate-pulse rounded-card bg-white" />}>
               <LiveBookingPanel tour={tour} />
             </Suspense>
