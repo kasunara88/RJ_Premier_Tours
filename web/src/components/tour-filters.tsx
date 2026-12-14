@@ -7,6 +7,7 @@ import { Search, SlidersHorizontal } from "lucide-react";
 import type { TourFilters } from "@/lib/tours";
 import { Select as CustomSelect } from "@/components/ui/select";
 import { DatePicker } from "@/components/ui/date-picker";
+import { GuestStepper } from "@/components/ui/guest-stepper";
 
 type Options = {
   destinations: { slug: string; name: string }[];
@@ -53,19 +54,7 @@ export function TourFiltersForm({ filters, options }: { filters: TourFilters; op
 
       <DatePicker name="date" label="Date" defaultValue={filters.date ?? ""} />
 
-      <div>
-        <label htmlFor="guests" className="text-sm font-semibold">Guests</label>
-        <input
-          id="guests"
-          name="guests"
-          type="number"
-          min={1}
-          max={50}
-          defaultValue={filters.guests}
-          placeholder="Any"
-          className="mt-2 w-full rounded-xl bg-white px-3.5 py-2.5 ring-1 ring-brand-100 outline-none focus:ring-2 focus:ring-brand-500"
-        />
-      </div>
+      <GuestStepper name="guests" label="Guests" defaultValue={filters.guests} allowAny />
 
       <Select name="destination" label="Destination" value={filters.destination} anyLabel="All destinations"
         options={options.destinations.map((d) => [d.slug, d.name])} />
