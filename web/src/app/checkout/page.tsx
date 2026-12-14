@@ -7,6 +7,8 @@ import { z } from "zod";
 import { db } from "@/lib/db";
 import { formatDay, formatDuration, formatPrice, formatTime } from "@/lib/format";
 import { calculatePrice } from "@/lib/pricing";
+import { tourEnquiry } from "@/lib/whatsapp";
+import { WhatsAppButton } from "@/components/whatsapp";
 
 export const metadata: Metadata = { title: "Your booking", robots: { index: false } };
 
@@ -101,7 +103,18 @@ async function Checkout({ searchParams }: { searchParams: PageProps<"/checkout">
           <p className="text-sm">Stripe (cards, Apple Pay, Google Pay) and PayHere will plug in here.</p>
         </div>
 
-        <Link href={`/tours/${tour.slug}`} className="mt-6 inline-block text-sm text-brand-700 underline">← Change date or guests</Link>
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
+          <Link href={`/tours/${tour.slug}`} className="text-sm text-brand-700 underline">← Change date or guests</Link>
+          <WhatsAppButton
+            variant="outline"
+            label="Question about this booking?"
+            className="text-sm"
+            message={tourEnquiry(tour.title, {
+              date: `${formatDay(departure.startsAt, tour.timezone)} ${formatTime(departure.startsAt, tour.timezone)}`,
+              guests,
+            })}
+          />
+        </div>
       </section>
 
       <aside className="h-fit rounded-card bg-white p-6 shadow-lg ring-1 ring-brand-100/60 lg:sticky lg:top-6">

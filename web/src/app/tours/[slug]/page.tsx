@@ -3,8 +3,10 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
-  BadgeCheck, Check, ChevronRight, Clock, Globe, MapPin, MessageCircle, ShieldCheck, Star, Users, X,
+  BadgeCheck, Check, ChevronRight, Clock, Globe, MapPin, ShieldCheck, Star, Users, X,
 } from "lucide-react";
+import { WhatsAppButton } from "@/components/whatsapp";
+import { tourEnquiry, whatsappEnabled } from "@/lib/whatsapp";
 import { BookingPanel } from "@/components/booking-panel";
 import { TourImage } from "@/components/tour-image";
 import { formatDuration, formatPrice } from "@/lib/format";
@@ -147,15 +149,15 @@ async function TourContent({ params }: { params: PageProps<"/tours/[slug]">["par
             )}
           </Section>
 
-          <div className="flex flex-wrap items-center justify-between gap-4 rounded-card bg-brand-700 p-6 text-white">
-            <div>
-              <p className="font-display text-xl">Questions before you book?</p>
-              <p className="text-white/75">Chat with a real person on our local team, any time.</p>
+          {whatsappEnabled && (
+            <div className="flex flex-wrap items-center justify-between gap-4 rounded-card bg-brand-700 p-6 text-white">
+              <div>
+                <p className="font-display text-xl">Questions before you book?</p>
+                <p className="text-white/75">Chat with a real person on our local team, any time.</p>
+              </div>
+              <WhatsAppButton message={tourEnquiry(tour.title)} variant="light" />
             </div>
-            <span className="flex items-center gap-2 rounded-lg bg-white px-4 py-2.5 font-semibold text-brand-700">
-              <MessageCircle className="size-5" /> WhatsApp us
-            </span>
-          </div>
+          )}
 
           <p className="text-sm text-ink/50">Operated by {tour.vendor.name}</p>
         </article>
@@ -188,6 +190,7 @@ async function LiveBookingPanel({ tour }: { tour: TourDetail }) {
       departures={departures}
       tour={{
         slug: tour.slug,
+        title: tour.title,
         currency: tour.currency,
         basePrice: tour.basePrice,
         childPrice: tour.childPrice,

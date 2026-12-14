@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Inter, Playfair_Display } from "next/font/google";
 import { Suspense } from "react";
 import { SiteHeader, SiteHeaderSkeleton } from "@/components/site-header";
+import { FloatingWhatsApp } from "@/components/whatsapp";
 import "./globals.css";
 
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
@@ -30,6 +31,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <SiteHeader />
         </Suspense>
         {children}
+        <FloatingWhatsApp />
       </body>
     </html>
   );

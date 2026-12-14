@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Compass, X } from "lucide-react";
 import { TourCard, TourCardSkeleton } from "@/components/tour-card";
 import { SortSelect, TourFiltersForm } from "@/components/tour-filters";
+import { WhatsAppButton } from "@/components/whatsapp";
 import { DURATIONS, SORTS, getFilterOptions, listTours, parseTourFilters, type TourFilters } from "@/lib/tours";
 
 export const metadata: Metadata = {
@@ -73,9 +74,16 @@ async function ToursResults({ searchParams }: { searchParams: PageProps<"/tours"
             <Compass className="mx-auto size-12 text-brand-100" />
             <h2 className="font-display mt-4 text-2xl text-brand-700">No tours match those filters</h2>
             <p className="mt-2 text-ink/60">Try another date, fewer filters, or ask us on WhatsApp for a custom trip.</p>
-            <Link href="/tours" className="mt-6 inline-block rounded-lg bg-coral-500 px-5 py-2.5 font-semibold text-white hover:bg-coral-600">
-              Show all tours
-            </Link>
+            <div className="mt-6 flex flex-wrap justify-center gap-3">
+              <Link href="/tours" className="inline-block rounded-lg bg-coral-500 px-5 py-2.5 font-semibold text-white hover:bg-coral-600">
+                Show all tours
+              </Link>
+              <WhatsAppButton
+                variant="outline"
+                label="Plan a custom trip"
+                message={`Hi RJ Premier Tours! I couldn't find a tour that fits${filters.date ? ` on ${filters.date}` : ""}${filters.guests ? ` for ${filters.guests} guests` : ""}. Can you plan a custom trip for me?`}
+              />
+            </div>
           </div>
         )}
       </section>
