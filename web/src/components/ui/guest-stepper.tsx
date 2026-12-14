@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import { Minus, Plus, Users } from "lucide-react";
+import { Minus, Plus, Users, type LucideIcon } from "lucide-react";
 
 /**
  * Branded − / + counter that replaces the browser's number box.
@@ -20,6 +20,10 @@ export function GuestStepper({
   max = 50,
   allowAny = false,
   variant = "field",
+  unit = ["guest", "guests"],
+  sideText = "Travellers",
+  icon: Icon = Users,
+  onValueChange,
 }: {
   name: string;
   label: string;
@@ -29,6 +33,14 @@ export function GuestStepper({
   allowAny?: boolean;
   /** "field": bordered box. "inline": borderless, for the hero search bar. */
   variant?: "field" | "inline";
+  /** Words for one / many, used by screen readers and the − / + buttons. */
+  unit?: [string, string];
+  /** Text shown inside the "field" box, left of the counter. */
+  sideText?: string;
+  /** Icon shown next to the label. */
+  icon?: LucideIcon;
+  /** Called with the new number (null = "Any") after the user changes it. */
+  onValueChange?: (value: number | null) => void;
 }) {
   const id = useId();
   const labelId = `${id}-label`;
@@ -51,11 +63,12 @@ export function GuestStepper({
   useEffect(() => {
     if (!userChanged.current) return;
     userChanged.current = false;
+    onValueChange?.(value);
     clearTimeout(timer.current);
     timer.current = setTimeout(() => {
       inputRef.current?.dispatchEvent(new Event("change", { bubbles: true }));
     }, 450);
-  }, [value]);
+  }, [value, onValueChange]);
   useEffect(() => () => clearTimeout(timer.current), []);
 
   const floor = allowAny ? null : min;
@@ -97,7 +110,7 @@ export function GuestStepper({
   }
 
   const text = value === null ? "Any" : String(value);
-  const valueText = value === null ? "Any number of guests" : `${value} ${value === 1 ? "guest" : "guests"}`;
+  const valueText = value === null ? `Any number of ${unit[1]}` : `${value} ${value === 1 ? unit[0] : unit[1]}`;
   const canDown = value !== null && (allowAny || value > min);
   const canUp = value === null || value < max;
 
@@ -106,7 +119,7 @@ export function GuestStepper({
 
   const counter = (
     <div className="flex items-center gap-2">
-      <button type="button" tabIndex={-1} aria-label={`Fewer guests`} disabled={!canDown} onClick={() => step(-1)} className={roundBtn}>
+      <button type="button" tabIndex={-1} aria-label={`Fewer ${unit[1]}`} disabled={!canDown} onClick={() => step(-1)} className={roundBtn}>
         <Minus className="size-4" />
       </button>
       <span
@@ -124,7 +137,7 @@ export function GuestStepper({
       >
         {text}
       </span>
-      <button type="button" tabIndex={-1} aria-label={`More guests`} disabled={!canUp} onClick={() => step(1)} className={roundBtn}>
+      <button type="button" tabIndex={-1} aria-label={`More ${unit[1]}`} disabled={!canUp} onClick={() => step(1)} className={roundBtn}>
         <Plus className="size-4" />
       </button>
     </div>
@@ -135,7 +148,7 @@ export function GuestStepper({
       <input ref={inputRef} type="hidden" name={name} value={value ?? ""} />
       {variant === "inline" ? (
         <div className="flex items-center gap-3 rounded-2xl px-4 py-2.5 sm:rounded-full">
-          <Users className="size-5 shrink-0 text-brand-500" />
+          <Icon className="size-5 shrink-0 text-brand-500" />
           <span className="flex min-w-0 flex-1 flex-col">
             <span id={labelId} className="text-[11px] font-semibold uppercase tracking-wider text-ink/50">{label}</span>
             <span className="mt-0.5">{counter}</span>
@@ -146,8 +159,8 @@ export function GuestStepper({
           <span id={labelId} className="mb-2 block text-sm font-semibold">{label}</span>
           <div className="flex items-center justify-between gap-3 rounded-xl bg-white px-3.5 py-1.5 ring-1 ring-brand-100">
             <span className="flex items-center gap-2 text-sm text-ink/60">
-              <Users className="size-4 text-brand-500" />
-              Travellers
+              <Icon className="size-4 text-brand-500" />
+              {sideText}
             </span>
             {counter}
           </div>

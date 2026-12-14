@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { Compass, LayoutDashboard, LogIn, LogOut, Map, Menu, Mountain, Store, UserRound, Users, X } from "lucide-react";
+import { Compass, LayoutDashboard, LogIn, LogOut, Map, Menu, Mountain, Route, Store, UserRound, Users, X } from "lucide-react";
 import { Logo } from "@/components/logo";
 import { WhatsAppButton } from "@/components/whatsapp";
 
@@ -12,6 +12,7 @@ const LINKS = [
   { href: "/tours", label: "Tours", icon: Compass },
   { href: "/destinations", label: "Destinations", icon: Map },
   { href: "/experiences", label: "Experiences", icon: Mountain },
+  { href: "/plan-trip", label: "Plan a trip", icon: Route },
   { href: "/#guide", label: "Your guide", icon: Users },
 ];
 

@@ -209,13 +209,13 @@ export function PlanYourTrip() {
           Tell us your dates. <span className="font-serif font-medium italic text-gold-300">We&apos;ll plan the rest.</span>
         </h2>
         <p className="mx-auto mt-5 max-w-xl text-lg text-white/80">
-          Message a local on WhatsApp for a free, no-pressure itinerary built around you.
+          Answer a few quick questions and a local planner will send you a free, no-pressure itinerary built around you.
         </p>
         <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
-          <WhatsAppButton message="Hi RJ Premier Tours! I'd like help planning a trip to Sri Lanka." label="Plan my trip on WhatsApp" className="rounded-full! px-6! py-3!" />
-          <Link href="/tours" className="rounded-full border border-white/40 px-6 py-3 font-semibold transition hover:bg-white hover:text-brand-900">
-            Browse tours
+          <Link href="/plan-trip" className="inline-flex items-center gap-2 rounded-full bg-coral-500 px-7 py-3.5 font-semibold text-white shadow-lg shadow-black/20 transition hover:bg-coral-600">
+            Plan my trip <ArrowRight className="size-4" />
           </Link>
+          <WhatsAppButton message="Hi RJ Premier Tours! I'd like help planning a trip to Sri Lanka." label="Chat on WhatsApp" variant="outline" className="rounded-full! px-6! py-3! text-white! ring-white/40! hover:bg-white/10!" />
         </div>
       </div>
     </section>

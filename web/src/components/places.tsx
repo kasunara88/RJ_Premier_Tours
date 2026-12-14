@@ -203,11 +203,18 @@ export function PlaceTours({
           <p className="mx-auto mt-2 max-w-md text-ink/65">
             We can still plan a private trip here for you. Tell us your dates and we&apos;ll put together an itinerary.
           </p>
-          <WhatsAppButton
-            className="mt-5 rounded-full! px-6! py-3!"
-            label={`Plan a ${placeName} trip`}
-            message={`Hi RJ Premier Tours! I'd like help planning a trip to ${placeName}.`}
-          />
+          <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
+            <Link href={`/plan-trip?place=${encodeURIComponent(placeName)}`}
+              className="rounded-full bg-coral-500 px-6 py-3 font-semibold text-white transition hover:bg-coral-600">
+              Plan a {placeName} trip
+            </Link>
+            <WhatsAppButton
+              variant="outline"
+              className="rounded-full! px-6! py-3!"
+              label="Ask on WhatsApp"
+              message={`Hi RJ Premier Tours! I'd like help planning a trip to ${placeName}.`}
+            />
+          </div>
         </div>
       )}
     </section>

@@ -82,6 +82,7 @@ model User {
   bookings          Booking[]
   reviews           Review[]
   wishlist          WishlistItem[]
+  tripRequests      TripRequest[]
 }
 
 // ─── Auth.js tables (do not rename fields) ──────────────
@@ -123,19 +124,19 @@ model VerificationToken {
 }
 
 model Vendor {
-  id             String       @id @default(cuid())
-  name           String
-  slug           String       @unique
-  description    String?
-  logoKey        String? // R2 object key
-  email          String
-  phone          String?
-  isHouse        Boolean      @default(false) // true = RJ Premier Tours' own listings
-  status         VendorStatus @default(PENDING)
-  commissionRate Decimal      @default(0) @db.Decimal(5, 4) // e.g. 0.1500 = 15%
-  stripeAccountId String?     @unique // Stripe Connect (Phase 2)
-  createdAt      DateTime     @default(now())
-  updatedAt      DateTime     @updatedAt
+  id              String       @id @default(cuid())
+  name            String
+  slug            String       @unique
+  description     String?
+  logoKey         String? // R2 object key
+  email           String
+  phone           String?
+  isHouse         Boolean      @default(false) // true = RJ Premier Tours' own listings
+  status          VendorStatus @default(PENDING)
+  commissionRate  Decimal      @default(0) @db.Decimal(5, 4) // e.g. 0.1500 = 15%
+  stripeAccountId String?      @unique // Stripe Connect (Phase 2)
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
 
   members VendorMember[]
   tours   Tour[]
@@ -186,34 +187,34 @@ model Category {
 }
 
 model Tour {
-  id                String     @id @default(cuid())
-  vendorId          String
-  destinationId     String
-  title             String
-  slug              String     @unique
-  summary           String
-  description       String
-  durationMinutes   Int
-  timezone          String     @default("Asia/Colombo") // IANA zone departures are shown in
-  meetingPoint      String?
-  latitude          Float?
-  longitude         Float?
-  maxGroupSize      Int        @default(15)
-  basePrice         Decimal    @db.Decimal(10, 2) // per adult, in `currency`
-  childPrice        Decimal?   @db.Decimal(10, 2)
-  currency          String     @default("USD") @db.Char(3)
-  depositPercent    Int?       // null = full payment only
-  freeCancelHours   Int        @default(24)
-  highlights        String[]
-  included          String[]
-  excluded          String[]
-  languages         String[]   @default(["en"])
-  isVerified        Boolean    @default(false) // "RJ Verified" badge
-  status            TourStatus @default(DRAFT)
-  ratingAvg         Float      @default(0)
-  ratingCount       Int        @default(0)
-  createdAt         DateTime   @default(now())
-  updatedAt         DateTime   @updatedAt
+  id              String     @id @default(cuid())
+  vendorId        String
+  destinationId   String
+  title           String
+  slug            String     @unique
+  summary         String
+  description     String
+  durationMinutes Int
+  timezone        String     @default("Asia/Colombo") // IANA zone departures are shown in
+  meetingPoint    String?
+  latitude        Float?
+  longitude       Float?
+  maxGroupSize    Int        @default(15)
+  basePrice       Decimal    @db.Decimal(10, 2) // per adult, in `currency`
+  childPrice      Decimal?   @db.Decimal(10, 2)
+  currency        String     @default("USD") @db.Char(3)
+  depositPercent  Int? // null = full payment only
+  freeCancelHours Int        @default(24)
+  highlights      String[]
+  included        String[]
+  excluded        String[]
+  languages       String[]   @default(["en"])
+  isVerified      Boolean    @default(false) // "RJ Verified" badge
+  status          TourStatus @default(DRAFT)
+  ratingAvg       Float      @default(0)
+  ratingCount     Int        @default(0)
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
 
   vendor       Vendor             @relation(fields: [vendorId], references: [id])
   destination  Destination        @relation(fields: [destinationId], references: [id])
@@ -240,13 +241,13 @@ model TourImage {
 }
 
 model ItineraryStop {
-  id          String @id @default(cuid())
+  id          String  @id @default(cuid())
   tourId      String
   position    Int
   title       String
   description String?
   durationMin Int?
-  tour        Tour   @relation(fields: [tourId], references: [id], onDelete: Cascade)
+  tour        Tour    @relation(fields: [tourId], references: [id], onDelete: Cascade)
 }
 
 model TourExtra {
@@ -280,7 +281,7 @@ model TourAvailability {
 model Booking {
   id             String        @id @default(cuid())
   reference      String        @unique // human-friendly, e.g. RJ-7K3D9Q
-  userId         String?       // null = guest checkout
+  userId         String? // null = guest checkout
   tourId         String
   availabilityId String
   status         BookingStatus @default(PENDING)
@@ -293,7 +294,7 @@ model Booking {
   pickupLocation String? // hotel name or address
   specialRequest String?
   accessToken    String        @unique // secret for the guest booking link
-  holdExpiresAt  DateTime?     // PENDING only: seats are released after this
+  holdExpiresAt  DateTime? // PENDING only: seats are released after this
   confirmedAt    DateTime?
   currency       String        @db.Char(3)
   subtotal       Decimal       @db.Decimal(10, 2)
@@ -339,33 +340,33 @@ model Payment {
   amount      Decimal         @db.Decimal(10, 2)
   currency    String          @db.Char(3)
   providerRef String?         @unique // Stripe PaymentIntent id / PayHere payment_id
-  rawEvent    Json?           // last webhook payload, for auditing
+  rawEvent    Json? // last webhook payload, for auditing
   createdAt   DateTime        @default(now())
   updatedAt   DateTime        @updatedAt
   booking     Booking         @relation(fields: [bookingId], references: [id])
 }
 
 model Coupon {
-  id            String    @id @default(cuid())
-  code          String    @unique
-  percentOff    Int?
-  amountOff     Decimal?  @db.Decimal(10, 2)
+  id             String    @id @default(cuid())
+  code           String    @unique
+  percentOff     Int?
+  amountOff      Decimal?  @db.Decimal(10, 2)
   maxRedemptions Int?
-  redeemed      Int       @default(0)
-  expiresAt     DateTime?
-  active        Boolean   @default(true)
-  bookings      Booking[]
+  redeemed       Int       @default(0)
+  expiresAt      DateTime?
+  active         Boolean   @default(true)
+  bookings       Booking[]
 }
 
 model Payout {
-  id        String   @id @default(cuid())
+  id        String    @id @default(cuid())
   vendorId  String
-  amount    Decimal  @db.Decimal(10, 2)
-  currency  String   @db.Char(3)
-  stripeRef String?  @unique
+  amount    Decimal   @db.Decimal(10, 2)
+  currency  String    @db.Char(3)
+  stripeRef String?   @unique
   paidAt    DateTime?
-  createdAt DateTime @default(now())
-  vendor    Vendor   @relation(fields: [vendorId], references: [id])
+  createdAt DateTime  @default(now())
+  vendor    Vendor    @relation(fields: [vendorId], references: [id])
 }
 
 // ─── Social proof ───────────────────────────────────────
@@ -393,4 +394,58 @@ model WishlistItem {
   tour      Tour     @relation(fields: [tourId], references: [id], onDelete: Cascade)
 
   @@id([userId, tourId])
+}
+
+// ─── Trip planning requests ("Plan my trip" form) ─────────────────────
+
+enum TripRequestStatus {
+  NEW // just arrived, nobody has replied yet
+  IN_PROGRESS // we're talking to the traveller / preparing a plan
+  QUOTED // plan and price sent
+  BOOKED
+  CLOSED // not going ahead
+}
+
+model TripRequest {
+  id        String            @id @default(cuid())
+  reference String            @unique // e.g. TP-7K3D9Q
+  status    TripRequestStatus @default(NEW)
+  userId    String? // set when the traveller was signed in
+
+  // When: exact dates, or a month and a rough number of nights
+  startDate   DateTime? @db.Date
+  endDate     DateTime? @db.Date
+  travelMonth String? // "2027-03" when dates are flexible
+  nights      Int?
+
+  // Who
+  adults    Int
+  children  Int     @default(0)
+  childAges String?
+
+  // Where & what
+  places        String[] @default([]) // place names they ticked
+  suggestPlaces Boolean  @default(false) // "not sure, suggest for me"
+  interests     String[] @default([])
+
+  // Style
+  hotelLevel String // budget | comfort | luxury
+  pace       String // relaxed | balanced | packed
+  budget     String? // rough budget per person, e.g. "1000-2000"
+
+  // Contact
+  leadName    String
+  leadEmail   String
+  leadPhone   String
+  leadCountry String?
+  notes       String?
+
+  adminNotes String? // private notes for the RJ team
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  user User? @relation(fields: [userId], references: [id])
+
+  @@index([status, createdAt])
+  @@index([leadEmail, createdAt])
 }

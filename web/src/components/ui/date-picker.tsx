@@ -50,6 +50,10 @@ export function DatePicker({
   variant = "field",
   hideLabel = false,
   maxDaysAhead = 365,
+  minDate,
+  clearLabel = "Any date",
+  invalid = false,
+  onValueChange,
 }: {
   name: string;
   label: string;
@@ -59,6 +63,14 @@ export function DatePicker({
   variant?: "field" | "inline";
   hideLabel?: boolean;
   maxDaysAhead?: number;
+  /** Earliest day that can be picked ("YYYY-MM-DD"); today is always the minimum. */
+  minDate?: string;
+  /** Text of the button that clears the date. */
+  clearLabel?: string;
+  /** Show the field in its error state. */
+  invalid?: boolean;
+  /** Called with the new value after the user picks a day (or clears it). */
+  onValueChange?: (value: string) => void;
 }) {
   const id = useId();
   const labelId = `${id}-label`;
@@ -85,13 +97,16 @@ export function DatePicker({
   }
 
   const maxKey = today ? addDays(today, maxDaysAhead) : "";
+  // First day that can be picked: today, or a later minDate (e.g. the arrival date).
+  const floor = minDate && minDate > today ? minDate : today;
 
   // After the user's pick is rendered into the hidden input, tell the form.
   useEffect(() => {
     if (!userPicked.current) return;
     userPicked.current = false;
     inputRef.current?.dispatchEvent(new Event("change", { bubbles: true }));
-  }, [value]);
+    onValueChange?.(value);
+  }, [value, onValueChange]);
 
   // Place the calendar under the trigger (or above it if there is no room).
   useLayoutEffect(() => {
@@ -134,7 +149,8 @@ export function DatePicker({
   function openCalendar() {
     const t = todayInColombo(); // read the clock only on interaction, never while rendering
     setToday(t);
-    setFocusKey(clamp(value || t, t, addDays(t, maxDaysAhead)));
+    const min = minDate && minDate > t ? minDate : t;
+    setFocusKey(clamp(value || min, min, addDays(t, maxDaysAhead)));
     moveFocus.current = true;
     setPos(null);
     setOpen(true);
@@ -168,12 +184,12 @@ export function DatePicker({
     if (!move) return;
     e.preventDefault();
     moveFocus.current = true;
-    setFocusKey(clamp(move(), today, maxKey));
+    setFocusKey(clamp(move(), floor, maxKey));
   }
 
   function shiftMonth(n: number) {
     moveFocus.current = false; // keep focus on the arrow button
-    setFocusKey(clamp(addMonths(focusKey, n), today, maxKey));
+    setFocusKey(clamp(addMonths(focusKey, n), floor, maxKey));
   }
 
   /* ── Calendar for the month that contains focusKey ── */
@@ -222,7 +238,7 @@ export function DatePicker({
           aria-label={triggerAria}
           onClick={() => (open ? close(false) : openCalendar())}
           className={`flex w-full items-center justify-between gap-2 rounded-xl bg-white px-3.5 py-2.5 text-left ring-1 transition outline-none hover:ring-brand-500/50 focus-visible:ring-2 focus-visible:ring-brand-500 ${
-            open ? "ring-2 ring-brand-500" : "ring-brand-100"
+            open ? "ring-2 ring-brand-500" : invalid ? "ring-2 ring-coral-500" : "ring-brand-100"
           }`}
         >
           <span className={`flex min-w-0 items-center gap-2 ${value ? "text-ink" : "text-ink/60"}`}>
@@ -264,7 +280,7 @@ export function DatePicker({
               <button
                 type="button"
                 aria-label="Previous month"
-                disabled={month <= today.slice(0, 7)}
+                disabled={month <= floor.slice(0, 7)}
                 onClick={() => shiftMonth(-1)}
                 className="flex size-9 items-center justify-center rounded-full transition hover:bg-brand-50 disabled:opacity-25 disabled:hover:bg-transparent"
               >
@@ -297,7 +313,7 @@ export function DatePicker({
                   <tr key={w}>
                     {week.map((k, i) => {
                       if (!k) return <td key={`e-${w}-${i}`} />;
-                      const disabled = k < today || k > maxKey;
+                      const disabled = k < floor || k > maxKey;
                       const selected = k === value;
                       const isToday = k === today;
                       return (
@@ -332,10 +348,10 @@ export function DatePicker({
 
             <div className="mt-3 flex items-center justify-between border-t border-ink/5 pt-3 text-sm">
               <button type="button" onClick={() => pick("")} className="rounded-full px-3 py-1.5 font-medium text-ink/60 transition hover:bg-sand-50 hover:text-ink">
-                Any date
+                {clearLabel}
               </button>
-              <button type="button" onClick={() => pick(today)} className="rounded-full px-3 py-1.5 font-semibold text-brand-700 transition hover:bg-brand-50">
-                Today
+              <button type="button" onClick={() => pick(floor)} className="rounded-full px-3 py-1.5 font-semibold text-brand-700 transition hover:bg-brand-50">
+                {floor === today ? "Today" : "Earliest"}
               </button>
             </div>
           </div>,

@@ -7,6 +7,7 @@ const explore = [
   { href: "/tours", label: "All tours" },
   { href: "/destinations", label: "Destinations" },
   { href: "/experiences", label: "Experiences" },
+  { href: "/plan-trip", label: "Plan my trip" },
   { href: "/destinations/sigiriya", label: "Sigiriya" },
   { href: "/destinations/kandy", label: "Kandy" },
   { href: "/destinations/ella", label: "Ella" },

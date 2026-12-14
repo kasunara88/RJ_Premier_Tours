@@ -12,6 +12,13 @@ export default function AdminHome() {
         </span>
         <ArrowRight className="size-5 text-brand-500" />
       </Link>
+      <Link href="/admin/trip-requests" className="mt-4 flex max-w-sm items-center justify-between rounded-card bg-white p-5 shadow-sm hover:bg-sand-50">
+        <span>
+          <span className="block font-semibold">Trip requests</span>
+          <span className="text-sm text-ink/60">Tailor-made trips from the Plan my trip form</span>
+        </span>
+        <ArrowRight className="size-5 text-brand-500" />
+      </Link>
     </>
   );
 }

@@ -10,6 +10,7 @@ const NAV = [
   { href: "/tours", label: "Tours" },
   { href: "/destinations", label: "Destinations" },
   { href: "/experiences", label: "Experiences" },
+  { href: "/plan-trip", label: "Plan a trip" },
   { href: "/#guide", label: "Your guide" },
 ];
 
