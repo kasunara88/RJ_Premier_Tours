@@ -12,6 +12,7 @@
     "db:studio": "prisma studio",
     "db:seed": "prisma db seed",
     "make-admin": "tsx scripts/make-admin.ts",
+    "set-password": "tsx scripts/set-password.ts",
     "test:bookings": "tsx --conditions=react-server scripts/test-booking-holds.ts",
     "demo:review": "tsx scripts/demo-review.ts"
   },

@@ -73,6 +73,10 @@ model User {
   phone         String? // WhatsApp number, E.164 format
   country       String?
   role          Role      @default(TOURIST)
+  // Team password sign-in (admins only). Customers never get a password.
+  passwordHash  String? // scrypt, see src/lib/password.ts
+  failedLogins  Int       @default(0)
+  lockedUntil   DateTime?
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
 

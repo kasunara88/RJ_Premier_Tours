@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { Mail } from "lucide-react";
 import { signIn } from "@/auth";
 import { getSession } from "@/lib/session";
+import { TeamSignIn } from "@/components/team-sign-in";
 
 // Waits for the login check before rendering, so private content never flashes.
 export const instant = false;
@@ -17,7 +18,9 @@ const errorMessages: Record<string, string> = {
 
 export default async function SignInPage({ searchParams }: PageProps<"/sign-in">) {
   const params = await searchParams;
-  const callbackUrl = typeof params.callbackUrl === "string" ? params.callbackUrl : "/account";
+  // Same-site paths only, so a link can't use sign-in to send people to another website.
+  const raw = typeof params.callbackUrl === "string" ? params.callbackUrl : "";
+  const callbackUrl = raw.startsWith("/") && !raw.startsWith("//") && !raw.startsWith("/\\") ? raw : "/account";
   const error = typeof params.error === "string" ? params.error : undefined;
 
   if ((await getSession())?.user) redirect(callbackUrl);
@@ -82,6 +85,11 @@ export default async function SignInPage({ searchParams }: PageProps<"/sign-in">
         <p className="mt-6 text-center text-xs text-ink/50">
           No password needed. You can also book as a guest without an account.
         </p>
+
+        <TeamSignIn
+          callbackUrl={raw ? callbackUrl : undefined}
+          open={callbackUrl.startsWith("/admin")}
+        />
       </div>
     </main>
   );
