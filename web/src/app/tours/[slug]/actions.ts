@@ -37,6 +37,10 @@ export async function requestBooking(input: SheetBookingInput): Promise<SheetBoo
       const key = String(issue.path[0]);
       if (key === "leadName" || key === "leadPhone" || key === "leadEmail") errors[key] ??= issue.message;
     }
+    if (!Object.keys(errors).length) {
+      // Not something the guest can fix in the form: log which check failed so it's easy to trace.
+      console.warn("[requestBooking] rejected:", parsed.error.issues.map((i) => i.path.join(".") || "input").join(", "));
+    }
     return Object.keys(errors).length ? { ok: false, errors } : { ok: false, message: "Something went wrong. Please try again." };
   }
 

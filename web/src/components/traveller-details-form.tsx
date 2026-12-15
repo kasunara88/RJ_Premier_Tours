@@ -31,10 +31,9 @@ export function TravellerDetailsForm({ selection, defaults, freeCancelUntil }: P
       <input type="hidden" name="adults" value={selection.adults} />
       <input type="hidden" name="children" value={selection.children} />
       <input type="hidden" name="extras" value={selection.extras.join(",")} />
-      {/* Honeypot: hidden from people, filled in by spam bots */}
-      <div aria-hidden className="absolute -left-[9999px] h-0 overflow-hidden">
-        <label>Website <input name="website" tabIndex={-1} autoComplete="off" /></label>
-      </div>
+      {/* Honeypot for spam bots. display:none so browser autofill never fills it
+          (an off-screen "Website" box got autofilled and blocked real bookings). */}
+      <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden className="hidden" />
 
       <div className="mt-5 grid gap-4 sm:grid-cols-2">
         <Field name="leadName" label="Full name" error={err("leadName")} required

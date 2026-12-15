@@ -214,10 +214,9 @@ export function TripPlannerForm({ months, presetPlaces, defaults }: Props) {
           <input type="hidden" name="dateMode" value={dateMode} />
           <input type="hidden" name="places" value={places.join("|")} />
           <input type="hidden" name="interests" value={interests.join("|")} />
-          {/* Honeypot: hidden from people, filled in by spam bots */}
-          <div aria-hidden className="absolute -left-[9999px] h-0 overflow-hidden">
-            <label>Website <input name="website" tabIndex={-1} autoComplete="off" /></label>
-          </div>
+          {/* Honeypot for spam bots. display:none so browser autofill never fills it
+              (an off-screen "Website" box got autofilled and blocked real bookings). */}
+          <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden className="hidden" />
 
           {STEPS.map((s, i) => (
             <fieldset key={s.title} hidden={i !== step} className={`px-5 py-7 sm:px-8 ${i === step ? "animate-fade-up" : ""}`}>

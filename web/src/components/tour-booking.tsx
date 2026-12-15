@@ -387,10 +387,9 @@ export function TourBooking({ tour, departures, defaults }: Props) {
                     </div>
                   )}
 
-                  {/* Honeypot: hidden from people, filled in by spam bots */}
-                  <div aria-hidden className="absolute -left-[9999px] h-0 overflow-hidden">
-                    <label>Website <input name="website" tabIndex={-1} autoComplete="off" /></label>
-                  </div>
+                  {/* Honeypot for spam bots. display:none so browser autofill never fills it
+                      (an off-screen "Website" box got autofilled and blocked real bookings). */}
+                  <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden className="hidden" />
 
                   <Field id="leadName" label="Full name" value={contact.leadName} error={problem?.errors?.leadName}
                     onChange={(v) => setContact((c) => ({ ...c, leadName: v }))} input={{ autoComplete: "name" }} />
