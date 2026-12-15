@@ -12,7 +12,8 @@
     "db:studio": "prisma studio",
     "db:seed": "prisma db seed",
     "make-admin": "tsx scripts/make-admin.ts",
-    "test:bookings": "tsx --conditions=react-server scripts/test-booking-holds.ts"
+    "test:bookings": "tsx --conditions=react-server scripts/test-booking-holds.ts",
+    "demo:review": "tsx scripts/demo-review.ts"
   },
   "dependencies": {
     "@auth/prisma-adapter": "^2.11.3",
