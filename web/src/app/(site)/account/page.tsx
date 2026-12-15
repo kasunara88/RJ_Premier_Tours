@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -40,6 +41,8 @@ async function signOutAction() {
 
 export default async function AccountPage() {
   const user = await requireUser("/account");
+  // Team accounts don't book trips: their home is the admin panel.
+  if (user.role === "ADMIN") redirect("/admin");
 
   const [bookings, trips] = await Promise.all([
     db.booking.findMany({

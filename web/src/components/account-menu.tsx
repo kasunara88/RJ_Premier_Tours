@@ -44,9 +44,12 @@ export function AccountMenu({ user, signOutAction }: { user: NonNullable<HeaderU
           <p className="truncate px-3 pt-1.5 pb-2 text-xs text-ink/50">
             Signed in{user.name ? <> as <span className="font-semibold text-ink/80">{user.name}</span></> : null}
           </p>
-          <Link href="/account" role="menuitem" onClick={() => setOpen(false)} className={item}>
-            <UserRound className="size-4" /> My account
-          </Link>
+          {/* Admins have no customer dashboard: their home is the admin panel. */}
+          {user.role !== "ADMIN" && (
+            <Link href="/account" role="menuitem" onClick={() => setOpen(false)} className={item}>
+              <UserRound className="size-4" /> My account
+            </Link>
+          )}
           {user.role === "ADMIN" && (
             <Link href="/admin" role="menuitem" onClick={() => setOpen(false)} className={item}>
               <LayoutDashboard className="size-4" /> Admin panel

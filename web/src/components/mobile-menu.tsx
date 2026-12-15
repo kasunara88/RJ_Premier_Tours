@@ -98,15 +98,18 @@ export function MobileMenu({ user, signOutAction }: { user: HeaderUser; signOutA
             <ul className="space-y-1">
               {user ? (
                 <>
-                  <li>
-                    <Link href="/account" onClick={close} className={linkClass}>
-                      <UserRound className="size-5 text-brand-500" /> {user.name ?? "My account"}
-                    </Link>
-                  </li>
+                  {/* Admins have no customer dashboard: their home is the admin panel. */}
+                  {user.role !== "ADMIN" && (
+                    <li>
+                      <Link href="/account" onClick={close} className={linkClass}>
+                        <UserRound className="size-5 text-brand-500" /> {user.name ?? "My account"}
+                      </Link>
+                    </li>
+                  )}
                   {user.role === "ADMIN" && (
                     <li>
                       <Link href="/admin" onClick={close} className={linkClass}>
-                        <LayoutDashboard className="size-5 text-brand-500" /> Admin
+                        <LayoutDashboard className="size-5 text-brand-500" /> Admin panel
                       </Link>
                     </li>
                   )}
