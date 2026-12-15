@@ -90,7 +90,7 @@ export function TourFilterBar({ filters, options }: { filters: TourFilters; opti
       {filters.category && <input type="hidden" name="category" value={filters.category} />}
       {filters.sort !== "recommended" && <input type="hidden" name="sort" value={filters.sort} />}
 
-      <div className="grid grid-cols-2 gap-1 rounded-3xl bg-white p-1.5 shadow-lg shadow-brand-950/5 ring-1 ring-ink/5 lg:flex lg:items-center lg:rounded-full">
+      <div className="grid grid-cols-2 gap-1 rounded-3xl bg-white p-1.5 shadow-lg shadow-brand-950/5 ring-1 ring-ink/5 lg:flex lg:items-center lg:rounded-full lg:p-2">
         <label className="col-span-2 flex items-center gap-3 rounded-2xl px-4 py-2.5 transition hover:bg-sand-50 lg:min-w-0 lg:flex-[1.4] lg:rounded-full">
           <Search className="size-5 shrink-0 text-brand-500" />
           <span className="flex min-w-0 flex-1 flex-col">
@@ -108,7 +108,7 @@ export function TourFilterBar({ filters, options }: { filters: TourFilters; opti
           <GuestStepper name="guests" label="Guests" variant="inline" defaultValue={filters.guests} allowAny />
         </div>
         <button type="button" onClick={openPanel} aria-haspopup="dialog" aria-expanded={panelOpen}
-          className="col-span-2 flex items-center justify-center gap-2 rounded-2xl bg-brand-50 px-5 py-3 font-semibold text-brand-900 transition hover:bg-brand-100 lg:rounded-full lg:py-3.5">
+          className="col-span-2 flex shrink-0 items-center justify-center gap-2 rounded-2xl bg-brand-50 px-5 py-3 font-semibold text-brand-900 transition hover:bg-brand-100 lg:self-stretch lg:rounded-full lg:px-7 lg:py-0">
           <SlidersHorizontal className="size-4" /> Filters
           {moreCount > 0 && (
             <span className="flex size-5 items-center justify-center rounded-full bg-brand-700 text-xs text-white">{moreCount}</span>

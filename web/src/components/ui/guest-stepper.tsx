@@ -151,7 +151,7 @@ export function GuestStepper({
           <Icon className="size-5 shrink-0 text-brand-500" />
           <span className="flex min-w-0 flex-1 flex-col">
             <span id={labelId} className="text-[11px] font-semibold uppercase tracking-wider text-ink/50">{label}</span>
-            <span className="mt-0.5">{counter}</span>
+            <span className="-my-1">{counter}</span>
           </span>
         </div>
       ) : (
