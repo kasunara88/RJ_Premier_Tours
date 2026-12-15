@@ -173,6 +173,7 @@ export async function getBookingForViewer(reference: string, opts: { token?: str
       },
       availability: { select: { startsAt: true } },
       extras: { include: { extra: { select: { name: true } } } },
+      review: { select: { rating: true, title: true, body: true, published: true } },
     },
   });
   if (!b) return null;

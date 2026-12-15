@@ -388,18 +388,22 @@ model Payout {
 // ─── Social proof ───────────────────────────────────────
 
 model Review {
-  id        String   @id @default(cuid())
-  bookingId String   @unique // only real customers can review
-  tourId    String
-  userId    String
-  rating    Int // 1–5
-  title     String?
-  body      String
-  published Boolean  @default(true)
-  createdAt DateTime @default(now())
-  booking   Booking  @relation(fields: [bookingId], references: [id])
-  tour      Tour     @relation(fields: [tourId], references: [id])
-  user      User     @relation(fields: [userId], references: [id])
+  id         String   @id @default(cuid())
+  bookingId  String   @unique // only real customers can review, once per booking
+  tourId     String
+  userId     String? // null = guest who booked without an account
+  authorName String   @default("Verified traveller") // shown publicly, e.g. "Sarah"
+  country    String? // e.g. "United Kingdom"
+  rating     Int // 1–5
+  title      String?
+  body       String
+  published  Boolean  @default(true) // admin can hide abusive or off-topic reviews
+  createdAt  DateTime @default(now())
+  booking    Booking  @relation(fields: [bookingId], references: [id])
+  tour       Tour     @relation(fields: [tourId], references: [id])
+  user       User?    @relation(fields: [userId], references: [id])
+
+  @@index([tourId, published, createdAt])
 }
 
 model WishlistItem {

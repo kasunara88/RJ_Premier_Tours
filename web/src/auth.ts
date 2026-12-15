@@ -3,6 +3,7 @@ import { PrismaAdapter } from "@auth/prisma-adapter";
 import Google from "next-auth/providers/google";
 import Resend from "next-auth/providers/resend";
 import { db } from "@/lib/db";
+import { linkGuestHistory } from "@/lib/accounts";
 
 /**
  * Auth.js setup.
@@ -24,6 +25,13 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     signIn: "/sign-in",
     verifyRequest: "/sign-in/verify",
     error: "/sign-in",
+  },
+  events: {
+    // The email is proven (Google, or the emailed link was opened), so it's
+    // safe to attach guest bookings and trip requests made with that email.
+    async signIn({ user }) {
+      if (user.id && user.email) await linkGuestHistory(user.id, user.email);
+    },
   },
   callbacks: {
     session({ session, user }) {

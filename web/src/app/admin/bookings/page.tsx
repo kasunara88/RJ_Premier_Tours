@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
 import { connection } from "next/server";
-import { Check, X } from "lucide-react";
+import { Check, Star, X } from "lucide-react";
+import { canReview } from "@/lib/reviews";
+import { reviewRequestMessage } from "@/lib/booking-messages";
 import { WhatsAppIcon } from "@/components/whatsapp";
 import { db } from "@/lib/db";
 import { releaseExpiredHolds } from "@/lib/bookings";
@@ -13,9 +15,13 @@ import { cancelBookingAction, confirmBookingAction } from "./actions";
 
 export const metadata: Metadata = { title: "Bookings · Admin" };
 
+/** Absolute site address for links sent to guests. Set AUTH_URL to your https domain in production. */
+const SITE = (process.env.AUTH_URL ?? "http://localhost:3000").replace(/\/$/, "");
+
 const TABS: { status: BookingStatus; label: string }[] = [
   { status: "PENDING", label: "Waiting for confirmation" },
   { status: "CONFIRMED", label: "Confirmed" },
+  { status: "COMPLETED", label: "Completed" },
   { status: "EXPIRED", label: "Expired" },
   { status: "CANCELLED", label: "Cancelled" },
 ];
@@ -45,7 +51,11 @@ async function BookingsTable({ searchParams }: { searchParams: PageProps<"/admin
       where: { status },
       orderBy: status === "PENDING" ? { holdExpiresAt: "asc" } : { availability: { startsAt: "asc" } },
       take: 200,
-      include: { tour: { select: { title: true, timezone: true } }, availability: { select: { startsAt: true } } },
+      include: {
+        tour: { select: { title: true, timezone: true, durationMinutes: true } },
+        availability: { select: { startsAt: true } },
+        review: { select: { rating: true } },
+      },
     }),
     db.booking.groupBy({ by: ["status"], _count: true }),
   ]);
@@ -81,6 +91,10 @@ async function BookingsTable({ searchParams }: { searchParams: PageProps<"/admin
               {bookings.map((b) => {
                 const tz = b.tour.timezone;
                 const phone = b.leadPhone.replace(/\D/g, "");
+                const askForReview = canReview({
+                  status: b.status, startsAt: b.availability.startsAt, durationMinutes: b.tour.durationMinutes, hasReview: !!b.review,
+                });
+                const reviewLink = `${SITE}/bookings/${b.reference}?key=${b.accessToken}#review`;
                 return (
                   <tr key={b.id} className="border-b border-brand-50 align-top last:border-0">
                     <td className="p-3 font-mono font-semibold text-brand-700">{b.reference}</td>
@@ -103,7 +117,21 @@ async function BookingsTable({ searchParams }: { searchParams: PageProps<"/admin
                       <td className="p-3 text-ink/70">{b.holdExpiresAt && `${formatDay(b.holdExpiresAt, tz)} ${formatTime(b.holdExpiresAt, tz)}`}</td>
                     )}
                     <td className="p-3">
-                      <div className="flex justify-end gap-2">
+                      <div className="flex flex-wrap justify-end gap-2">
+                        {askForReview && (
+                          <a
+                            href={`https://wa.me/${phone}?text=${encodeURIComponent(reviewRequestMessage(b.leadName, b.tour.title, reviewLink))}`}
+                            target="_blank" rel="noopener noreferrer"
+                            className="flex items-center gap-1 rounded-lg bg-gold-500 px-3 py-1.5 font-medium text-white hover:opacity-90"
+                          >
+                            <Star className="size-4" /> Ask for review
+                          </a>
+                        )}
+                        {b.review && (
+                          <span className="flex items-center gap-1 rounded-lg bg-sand-50 px-3 py-1.5 text-ink/70">
+                            <Star className="size-4 fill-gold-500 text-gold-500" /> Reviewed {b.review.rating}/5
+                          </span>
+                        )}
                         {b.status === "PENDING" && (
                           <form action={confirmBookingAction}>
                             <input type="hidden" name="id" value={b.id} />

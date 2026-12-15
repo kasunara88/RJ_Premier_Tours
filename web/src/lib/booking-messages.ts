@@ -37,3 +37,9 @@ export function bookingWhatsAppMessage(b: {
     (b.pickupLocation ? ` Pickup: ${b.pickupLocation}.` : "")
   );
 }
+
+/** WhatsApp message asking a guest to review a finished tour. */
+export function reviewRequestMessage(leadName: string, tourTitle: string, link: string) {
+  const first = leadName.trim().split(/\s+/)[0];
+  return `Hi ${first}! Thank you for joining "${tourTitle}" with RJ Premier Tours. We'd love to hear how it went: it takes one minute and helps other travellers. ${link}`;
+}

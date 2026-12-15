@@ -214,7 +214,7 @@ export async function getTour(slug: string) {
         where: { published: true },
         orderBy: { createdAt: "desc" },
         take: 6,
-        select: { id: true, rating: true, title: true, body: true, createdAt: true, user: { select: { name: true, country: true } } },
+        select: { id: true, rating: true, title: true, body: true, createdAt: true, authorName: true, country: true },
       },
     },
   });

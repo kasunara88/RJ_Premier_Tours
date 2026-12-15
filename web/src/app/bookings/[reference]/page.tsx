@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
-import { AlertTriangle, BadgeCheck, Bookmark, CalendarDays, CircleX, Clock, Hourglass, MapPin, ShieldCheck, Users } from "lucide-react";
+import { AlertTriangle, ArrowUpRight, BadgeCheck, Bookmark, CalendarDays, CircleX, Clock, Hourglass, LayoutDashboard, MapPin, ShieldCheck, Star, Users } from "lucide-react";
 import { BookingSteps } from "@/components/booking-steps";
 import { CopyButton } from "@/components/copy-button";
 import { TourImage } from "@/components/tour-image";
@@ -14,6 +14,11 @@ import { getBookingForViewer } from "@/lib/bookings";
 import { formatDay, formatDuration, formatPrice, formatTime } from "@/lib/format";
 import { getSession } from "@/lib/session";
 import { whatsappEnabled } from "@/lib/whatsapp";
+import { ReviewForm } from "@/components/review-form";
+import { emailDashboardLink } from "./actions";
+import { maskEmail } from "@/lib/accounts";
+import { canReview, publicFirstName } from "@/lib/reviews";
+import { business, isVisible } from "@/config/business";
 
 export const metadata: Metadata = {
   title: "Your booking",
@@ -75,6 +80,8 @@ async function BookingView({ params, searchParams }: PageProps<"/bookings/[refer
   const active = b.status === "PENDING" || b.status === "CONFIRMED";
   const cancel = active && startsAt > new Date() ? cancellationTerms(startsAt, b.tour.freeCancelHours, tz) : null;
   const step = b.status === "PENDING" ? 1 : b.status === "CONFIRMED" || b.status === "COMPLETED" ? 2 : null;
+  const reviewable = canReview({ status: b.status, startsAt, durationMinutes: b.tour.durationMinutes, hasReview: !!b.review });
+  const google = isVisible(business.trust) ? business.trust.google : null;
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-8 sm:px-8 sm:py-12">
@@ -101,6 +108,53 @@ async function BookingView({ params, searchParams }: PageProps<"/bookings/[refer
           </Link>
         )}
       </div>
+
+      {reviewable && (
+        <section id="review" className="mt-8 scroll-mt-24 rounded-card bg-white p-6 shadow-lg ring-2 ring-gold-300/60 sm:p-8">
+          <ReviewForm
+            reference={b.reference}
+            accessKey={typeof key === "string" ? key : undefined}
+            firstName={publicFirstName(b.leadName)}
+            tourTitle={b.tour.title}
+          />
+        </section>
+      )}
+
+      {b.review && (
+        <section id="review" className="mt-8 scroll-mt-24 rounded-card bg-white p-6 shadow-sm ring-1 ring-ink/5 motion-safe:animate-[step-in_0.4s_cubic-bezier(0.22,1,0.36,1)_both] sm:p-8">
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <div>
+              <p className="text-sm font-semibold uppercase tracking-[0.18em] text-gold-700">Your review</p>
+              <h2 className="mt-1 text-2xl font-bold text-brand-900">Thank you, {publicFirstName(b.leadName)}!</h2>
+            </div>
+            <div className="flex gap-0.5" role="img" aria-label={`${b.review.rating} out of 5 stars`}>
+              {[1, 2, 3, 4, 5].map((n) => (
+                <Star key={n} aria-hidden style={{ animationDelay: `${n * 80}ms` }}
+                  className={`size-6 motion-safe:animate-[pop_0.5s_both] ${n <= b.review!.rating ? "fill-gold-500 text-gold-500" : "text-brand-100"}`} />
+              ))}
+            </div>
+          </div>
+          <blockquote className="mt-4 border-l-4 border-gold-300 pl-4">
+            {b.review.title && <p className="font-semibold">{b.review.title}</p>}
+            <p className="mt-1 whitespace-pre-line text-ink/75">{b.review.body}</p>
+          </blockquote>
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+            <p className="text-sm text-ink/55">
+              {b.review.published ? (
+                <>It&apos;s live on the <Link href={`/tours/${b.tour.slug}#reviews`} className="font-semibold text-brand-700 hover:underline">tour page</Link>, helping other travellers.</>
+              ) : (
+                "Our team has read your feedback. Thank you for telling us."
+              )}
+            </p>
+            {google?.url && b.review.rating >= 4 && (
+              <a href={google.url} target="_blank" rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 rounded-full bg-brand-700 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-900">
+                Share it on Google too <ArrowUpRight className="size-4" />
+              </a>
+            )}
+          </div>
+        </section>
+      )}
 
       <section className="mt-8 overflow-hidden rounded-card bg-white shadow-sm ring-1 ring-ink/5">
         <Link href={`/tours/${b.tour.slug}`} className="group relative block aspect-[4/3] overflow-hidden sm:aspect-[21/9]">
@@ -143,6 +197,29 @@ async function BookingView({ params, searchParams }: PageProps<"/bookings/[refer
           {b.specialRequest && <p className="mt-5 rounded-xl bg-sand-50 p-4 text-sm italic text-ink/70">“{b.specialRequest}”</p>}
         </div>
       </section>
+
+      {!session?.user && typeof key === "string" && (
+        <form
+          action={emailDashboardLink}
+          className="mt-6 flex flex-col gap-4 rounded-card bg-brand-900 p-5 text-white sm:flex-row sm:items-center sm:justify-between sm:p-6"
+        >
+          <input type="hidden" name="reference" value={b.reference} />
+          <input type="hidden" name="key" value={key} />
+          <div className="flex items-start gap-3">
+            <LayoutDashboard className="mt-0.5 size-5 shrink-0 text-gold-300" />
+            <div>
+              <p className="font-semibold">All your trips in one place</p>
+              <p className="text-sm text-white/70">
+                We&apos;ll email a sign-in link to {maskEmail(b.leadEmail)}. No password: open it and every booking you made with
+                this email appears in your dashboard.
+              </p>
+            </div>
+          </div>
+          <button className="shrink-0 rounded-full bg-white px-5 py-2.5 font-semibold text-brand-900 transition hover:bg-gold-300">
+            Get my dashboard
+          </button>
+        </form>
+      )}
 
       <div className="mt-6 flex flex-col gap-4 rounded-card bg-white p-5 text-sm shadow-sm ring-1 ring-ink/5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
         <p className="flex items-start gap-2.5 text-ink/70">

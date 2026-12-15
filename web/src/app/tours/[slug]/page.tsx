@@ -16,6 +16,17 @@ import { formatDuration } from "@/lib/format";
 import { getDepartures, getTour, type TourDetail } from "@/lib/tours";
 
 const LANGUAGE_NAMES = new Intl.DisplayNames(["en"], { type: "language" });
+const REVIEW_MONTH = new Intl.DateTimeFormat("en-GB", { month: "long", year: "numeric", timeZone: "Asia/Colombo" });
+
+function Stars({ rating }: { rating: number }) {
+  return (
+    <span className="flex items-center gap-0.5" role="img" aria-label={`${rating} out of 5 stars`}>
+      {Array.from({ length: 5 }, (_, i) => (
+        <Star key={i} aria-hidden className={`size-4 ${i < rating ? "fill-gold-500 text-gold-500" : "text-brand-100"}`} />
+      ))}
+    </span>
+  );
+}
 
 export async function generateMetadata({ params }: PageProps<"/tours/[slug]">): Promise<Metadata> {
   const tour = await getTour((await params).slug);
@@ -113,20 +124,33 @@ async function TourContent({ params }: { params: PageProps<"/tours/[slug]">["par
 
           <Section title="Reviews" id="reviews">
             {tour.reviews.length > 0 ? (
-              <ul className="space-y-4">
-                {tour.reviews.map((r) => (
-                  <li key={r.id} className="rounded-card bg-white p-5 shadow-sm">
-                    <div className="flex items-center gap-1" aria-label={`${r.rating} out of 5 stars`}>
-                      {Array.from({ length: 5 }, (_, i) => (
-                        <Star key={i} className={`size-4 ${i < r.rating ? "fill-gold-500 text-gold-500" : "text-brand-100"}`} />
-                      ))}
-                    </div>
-                    {r.title && <p className="mt-2 font-semibold">{r.title}</p>}
-                    <p className="mt-1 text-ink/80">{r.body}</p>
-                    <p className="mt-3 text-sm text-ink/50">{r.user.name ?? "Verified traveller"}{r.user.country && ` · ${r.user.country}`}</p>
-                  </li>
-                ))}
-              </ul>
+              <>
+                <div className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-1 rounded-card bg-white p-5 shadow-sm">
+                  <span className="text-4xl font-bold text-brand-900">{tour.ratingAvg.toFixed(1)}</span>
+                  <div>
+                    <Stars rating={Math.round(tour.ratingAvg)} />
+                    <p className="text-sm text-ink/60">
+                      {tour.ratingCount} verified review{tour.ratingCount === 1 ? "" : "s"} · only guests who booked can review
+                    </p>
+                  </div>
+                </div>
+                <ul className="space-y-4">
+                  {tour.reviews.map((r) => (
+                    <li key={r.id} className="rounded-card bg-white p-5 shadow-sm">
+                      <div className="flex items-center justify-between gap-3">
+                        <Stars rating={r.rating} />
+                        <span className="text-xs text-ink/45">{REVIEW_MONTH.format(r.createdAt)}</span>
+                      </div>
+                      {r.title && <p className="mt-2 font-semibold">{r.title}</p>}
+                      <p className="mt-1 whitespace-pre-line text-ink/80">{r.body}</p>
+                      <p className="mt-3 flex items-center gap-1.5 text-sm text-ink/55">
+                        <BadgeCheck className="size-4 text-palm-600" /> {r.authorName}
+                        {r.country && ` · ${r.country}`} · verified booking
+                      </p>
+                    </li>
+                  ))}
+                </ul>
+              </>
             ) : (
               <p className="rounded-card bg-white p-5 text-ink/60 shadow-sm">
                 No reviews yet. Only travellers who booked this tour can leave one, so every review is genuine.
@@ -211,7 +235,7 @@ function TourHero({ tour }: { tour: TourDetail }) {
             )}
             {tour.ratingCount > 0 ? (
               <a href="#reviews" className="flex items-center gap-1 hover:text-white">
-                <Star className="size-4 fill-gold-300 text-gold-300" /> {tour.ratingAvg.toFixed(1)} ({tour.ratingCount} reviews)
+                <Star className="size-4 fill-gold-300 text-gold-300" /> {tour.ratingAvg.toFixed(1)} ({tour.ratingCount} review{tour.ratingCount === 1 ? "" : "s"})
               </a>
             ) : (
               <span className="rounded-full bg-white/15 px-2.5 py-0.5 text-xs font-semibold backdrop-blur">New tour</span>
