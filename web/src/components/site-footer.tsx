@@ -5,7 +5,7 @@ import { WhatsAppButton, WhatsAppIcon } from "@/components/whatsapp";
 import { business, isVisible } from "@/config/business";
 import { photos } from "@/config/photos";
 import { whatsappDisplayNumber, whatsappLink } from "@/lib/whatsapp";
-import { CurrencyPicker } from "@/components/currency";
+import { CurrencyPicker } from "@/components/currency-picker";
 
 const explore = [
   { href: "/tours", label: "All tours" },
@@ -136,7 +136,7 @@ export function SiteFooter() {
             )}
             <p>© RJ Premier Tours. Made in Sri Lanka.</p>
           </div>
-          <CurrencyPicker dark />
+          <CurrencyPicker dark placement="up" align="left" />
           {social.length > 0 && (
             <ul className="flex flex-wrap gap-2">
               {social.map(([name, url]) => (

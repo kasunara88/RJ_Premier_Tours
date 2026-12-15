@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { Compass, LayoutDashboard, LogIn, LogOut, Map, Menu, Mountain, Plane, Route, Store, UserRound, Users, X } from "lucide-react";
 import { Logo } from "@/components/logo";
 import { WhatsAppButton } from "@/components/whatsapp";
-import { CurrencyPicker } from "@/components/currency";
+import { CurrencyPicker } from "@/components/currency-picker";
 
 export type HeaderUser = { name: string | null; role: "TOURIST" | "VENDOR" | "ADMIN" } | null;
 
@@ -94,10 +94,7 @@ export function MobileMenu({ user, signOutAction }: { user: HeaderUser; signOutA
               ))}
             </ul>
 
-            <div className="mt-4 flex items-center justify-between rounded-2xl bg-sand-50 px-4 py-2">
-              <span className="shrink-0 whitespace-nowrap text-sm text-ink/60">Show prices in</span>
-              <CurrencyPicker />
-            </div>
+            <CurrencyPicker variant="inline" className="mt-4" />
 
             <div className="my-4 border-t border-ink/5" />
 

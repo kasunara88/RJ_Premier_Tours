@@ -6,16 +6,16 @@
 export const DEFAULT_CURRENCY = "USD";
 
 export const currencies = [
-  { code: "USD", label: "US dollar" },
-  { code: "EUR", label: "Euro" },
-  { code: "GBP", label: "British pound" },
-  { code: "JPY", label: "Japanese yen" },
-  { code: "AUD", label: "Australian dollar" },
-  { code: "CAD", label: "Canadian dollar" },
-  { code: "CHF", label: "Swiss franc" },
-  { code: "CNY", label: "Chinese yuan" },
-  { code: "INR", label: "Indian rupee" },
-  { code: "SGD", label: "Singapore dollar" },
+  { code: "USD", label: "US dollar", symbol: "$" },
+  { code: "EUR", label: "Euro", symbol: "€" },
+  { code: "GBP", label: "British pound", symbol: "£" },
+  { code: "JPY", label: "Japanese yen", symbol: "¥" },
+  { code: "AUD", label: "Australian dollar", symbol: "A$" },
+  { code: "CAD", label: "Canadian dollar", symbol: "C$" },
+  { code: "CHF", label: "Swiss franc", symbol: "Fr" },
+  { code: "CNY", label: "Chinese yuan", symbol: "元" },
+  { code: "INR", label: "Indian rupee", symbol: "₹" },
+  { code: "SGD", label: "Singapore dollar", symbol: "S$" },
 ] as const;
 
 export type CurrencyCode = (typeof currencies)[number]["code"];

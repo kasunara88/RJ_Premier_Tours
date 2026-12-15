@@ -1,9 +1,8 @@
 "use client";
 
 import { createContext, useCallback, useContext, useSyncExternalStore } from "react";
-import { ChevronDown } from "lucide-react";
 import { formatPrice } from "@/lib/format";
-import { currencies, DEFAULT_CURRENCY, fallbackRates, isCurrency, type CurrencyCode, type Rates } from "@/config/currencies";
+import { DEFAULT_CURRENCY, fallbackRates, isCurrency, type CurrencyCode, type Rates } from "@/config/currencies";
 
 /*
  * Display currency. The guest's choice lives in localStorage (and a cookie, for
@@ -88,35 +87,5 @@ export function ChargedIn({ amount, currency = DEFAULT_CURRENCY, className = "" 
       Prices in {chosen} are estimates. You pay in {currency}
       {amount !== undefined && <>: <span className="font-semibold">{formatPrice(amount, currency)}</span></>}.
     </p>
-  );
-}
-
-/** Small currency dropdown (native select: works everywhere, easy on phones). */
-/** `className` sets display too (default "inline-flex"), e.g. "hidden lg:inline-flex". */
-export function CurrencyPicker({ className = "inline-flex", dark = false, compact = false }: {
-  className?: string;
-  dark?: boolean;
-  /** Codes only ("JPY"), for the tight desktop header. */
-  compact?: boolean;
-}) {
-  const chosen = useCurrency();
-  return (
-    <label className={`relative items-center ${className}`}>
-      <span className="sr-only">Show prices in</span>
-      <select
-        value={chosen}
-        onChange={(e) => isCurrency(e.target.value) && setCurrency(e.target.value)}
-        className={`cursor-pointer appearance-none rounded-full py-1.5 pr-7 pl-3 text-sm font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 ${
-          dark ? "bg-white/10 text-white hover:bg-white/15" : "bg-transparent text-ink/75 hover:bg-brand-50 hover:text-brand-700"
-        }`}
-      >
-        {currencies.map((c) => (
-          <option key={c.code} value={c.code} className="text-ink" title={c.label}>
-            {compact ? c.code : `${c.code} · ${c.label}`}
-          </option>
-        ))}
-      </select>
-      <ChevronDown aria-hidden className={`pointer-events-none absolute right-2 size-3.5 ${dark ? "text-white/70" : "text-ink/45"}`} />
-    </label>
   );
 }
