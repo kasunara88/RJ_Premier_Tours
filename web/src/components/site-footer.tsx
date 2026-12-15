@@ -11,9 +11,10 @@ const explore = [
   { href: "/destinations", label: "Destinations" },
   { href: "/experiences", label: "Experiences" },
   { href: "/plan-trip", label: "Plan my trip" },
-  { href: "/destinations/sigiriya", label: "Sigiriya" },
-  { href: "/destinations/kandy", label: "Kandy" },
+  { href: "/transfers", label: "Airport transfers" },
+  { href: "/destinations/yala", label: "Yala" },
   { href: "/destinations/ella", label: "Ella" },
+  { href: "/destinations/udawalawe", label: "Udawalawe" },
 ];
 
 const promises = [

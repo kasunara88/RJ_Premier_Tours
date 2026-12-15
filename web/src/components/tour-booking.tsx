@@ -21,6 +21,8 @@ export type BookingTour = {
   currency: string;
   basePrice: number;
   childPrice: number | null;
+  /** Private tours: [1 guest, 2 guests, ...]. Empty = per person. */
+  groupPrices: number[];
   depositPercent: number | null;
   freeCancelHours: number;
   timezone: string;
@@ -80,6 +82,7 @@ export function TourBooking({ tour, departures, defaults }: Props) {
   const day = days.find((d) => d.key === dayKey) ?? null;
   const departure = departures.find((d) => d.id === departureId) ?? null;
   const guests = adults + children;
+  const isPrivate = tour.groupPrices.length > 0;
   const spotsLeft = departure?.spotsLeft ?? Math.min(tour.maxGroupSize, day?.spots ?? tour.maxGroupSize);
   const tooMany = guests > spotsLeft;
   const adultPrice = departure?.price ?? day?.from ?? tour.basePrice;
@@ -88,6 +91,7 @@ export function TourBooking({ tour, departures, defaults }: Props) {
     children,
     adultPrice,
     childPrice: tour.childPrice,
+    groupPrices: tour.groupPrices,
     extras: tour.extras.filter((e) => extraIds.includes(e.id)),
     depositPercent: tour.depositPercent,
   });
@@ -189,8 +193,9 @@ export function TourBooking({ tour, departures, defaults }: Props) {
       {/* Summary card (beside the tour on desktop, in the page flow on phones) */}
       <div className="rounded-card bg-white p-6 shadow-lg shadow-brand-900/5 ring-1 ring-brand-100/60">
         <p className="text-sm text-ink/60">
-          from <span className="text-3xl font-bold text-brand-900">{price(tour.basePrice)}</span> / person
+          from <span className="text-3xl font-bold text-brand-900">{price(tour.basePrice)}</span> / {isPrivate ? "group" : "person"}
         </p>
+        {isPrivate && <GroupPriceList prices={tour.groupPrices} max={tour.maxGroupSize} price={price} />}
         <p className="mt-4 text-sm font-semibold">Next dates</p>
         <ul className="mt-2 grid grid-cols-4 gap-2">
           {days.slice(0, 4).map((d) => {
@@ -277,7 +282,7 @@ export function TourBooking({ tour, departures, defaults }: Props) {
                   {/* Day strip */}
                   <div role="group" aria-label="Choose a date">
                     <p className="flex items-center gap-2 text-sm font-semibold"><CalendarDays className="size-4 text-brand-500" /> Date</p>
-                    <DayStrip days={days} selected={dayKey} onPick={pickDay} price={price} />
+                    <DayStrip isPrivate={isPrivate} days={days} selected={dayKey} onPick={pickDay} price={price} />
                   </div>
 
                   {/* Times */}
@@ -296,9 +301,13 @@ export function TourBooking({ tour, departures, defaults }: Props) {
                               }`}>
                               {on && <Check className="size-4" />}
                               {formatTime(new Date(d.startsAt), tz)}
-                              <span className={`text-xs font-medium ${d.spotsLeft <= 4 ? (on ? "text-gold-300" : "text-coral-600") : "opacity-60"}`}>
-                                {d.spotsLeft <= 4 ? `${d.spotsLeft} left` : `${d.spotsLeft} spots`}
-                              </span>
+                              {isPrivate ? (
+                                <span className="text-xs font-medium opacity-60">Private</span>
+                              ) : (
+                                <span className={`text-xs font-medium ${d.spotsLeft <= 4 ? (on ? "text-gold-300" : "text-coral-600") : "opacity-60"}`}>
+                                  {d.spotsLeft <= 4 ? `${d.spotsLeft} left` : `${d.spotsLeft} spots`}
+                                </span>
+                              )}
                             </button>
                           );
                         })}
@@ -308,12 +317,16 @@ export function TourBooking({ tour, departures, defaults }: Props) {
 
                   {/* Guests */}
                   <div role="group" aria-label="Guests" className="grid grid-cols-2 gap-3">
-                    <Counter label="Adults" hint={price(adultPrice)} value={adults} min={1} max={Math.max(1, spotsLeft - children)} onChange={setAdults} />
-                    <Counter label="Children" hint={`Age 3–11 · ${price(tour.childPrice ?? adultPrice)}`} value={children} min={0}
+                    <Counter label="Adults" hint={isPrivate ? "Private group" : price(adultPrice)} value={adults} min={1} max={Math.max(1, spotsLeft - children)} onChange={setAdults} />
+                    <Counter label="Children" hint={isPrivate ? "Age 3–11" : `Age 3–11 · ${price(tour.childPrice ?? adultPrice)}`} value={children} min={0}
                       max={Math.max(0, spotsLeft - adults)} onChange={setChildren} />
                   </div>
                   {tooMany && (
-                    <p className="-mt-4 text-sm text-coral-600">Only {spotsLeft} spots left on this departure. Fewer guests, or another date?</p>
+                    <p className="-mt-4 text-sm text-coral-600">
+                      {isPrivate
+                        ? `This private tour takes up to ${spotsLeft} guests. Bigger group? Message us on WhatsApp.`
+                        : `Only ${spotsLeft} spots left on this departure. Fewer guests, or another date?`}
+                    </p>
                   )}
 
                   {/* Extras */}
@@ -451,8 +464,9 @@ export function TourBooking({ tour, departures, defaults }: Props) {
 }
 
 /** Sideways strip of open days, each with its lowest price and a low-seats hint. */
-function DayStrip({ days, selected, onPick, price }: {
+function DayStrip({ days, selected, onPick, price, isPrivate }: {
   days: { key: string; from: number; spots: number }[];
+  isPrivate: boolean;
   selected: string | null;
   onPick: (key: string) => void;
   price: (n: number) => string;
@@ -481,7 +495,7 @@ function DayStrip({ days, selected, onPick, price }: {
               <span className={`text-[11px] font-medium uppercase ${on ? "text-white/70" : "text-ink/50"}`}>{label.weekday}</span>
               <span className="text-xl font-bold leading-tight">{label.day}</span>
               <span className={`text-xs font-medium ${on ? "text-white/85" : "text-ink/60"}`}>{price(d.from)}</span>
-              {d.spots <= 4 && <span className={`mt-0.5 text-[10px] font-semibold ${on ? "text-gold-300" : "text-coral-600"}`}>{d.spots} left</span>}
+              {!isPrivate && d.spots <= 4 && <span className={`mt-0.5 text-[10px] font-semibold ${on ? "text-gold-300" : "text-coral-600"}`}>{d.spots} left</span>}
             </button>
           </div>
         );
@@ -591,4 +605,22 @@ function freeCancelUntil(startsAt: string, hours: number, tz: string) {
   const cancelBy = new Date(new Date(startsAt).getTime() - hours * 3_600_000);
   if (cancelBy.getTime() <= Date.now()) return null;
   return `${formatDay(cancelBy, tz)}, ${formatTime(cancelBy, tz)}`;
+}
+
+/** "1 guest $199 · 2 guests $251 · 3–4 guests $294" for private tours. */
+function GroupPriceList({ prices, max, price }: { prices: number[]; max: number; price: (n: number) => string }) {
+  return (
+    <ul className="mt-2 flex flex-wrap gap-1.5 text-xs" aria-label="Price for your whole group">
+      {prices.map((p, i) => {
+        const n = i + 1;
+        const last = i === prices.length - 1;
+        const label = last && max > n ? (n === 1 ? `1–${max} guests` : `${n}–${max} guests`) : `${n} guest${n === 1 ? "" : "s"}`;
+        return (
+          <li key={n} className="rounded-full bg-sand-50 px-2.5 py-1 text-ink/70 ring-1 ring-brand-100">
+            {label} <span className="font-semibold text-brand-900">{price(p)}</span>
+          </li>
+        );
+      })}
+    </ul>
+  );
 }

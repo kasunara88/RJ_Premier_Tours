@@ -40,6 +40,7 @@ export const destinationPhotos: Record<string, Photo> = {
   kandy: photos.kandy,
   galle: photos.galle,
   yala: photos.leopard,
+  udawalawe: photos.elephant,
   mirissa: photos.beach,
 };
 
@@ -56,4 +57,7 @@ export const tourPhotos: Record<string, Photo> = {
   "sigiriya-rock-sunrise-climb": photos.sigiriya,
   "kandy-temple-and-tea-day-tour": photos.kandy,
   "ella-nine-arch-bridge-and-little-adams-peak": photos.ella,
+  "yala-national-park-private-safari": photos.leopard,
+  "udawalawe-elephant-private-safari": photos.elephant,
+  "ella-private-day-tour-from-hambantota": photos.tea,
 };

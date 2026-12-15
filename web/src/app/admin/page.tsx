@@ -19,6 +19,13 @@ export default function AdminHome() {
         </span>
         <ArrowRight className="size-5 text-brand-500" />
       </Link>
+      <Link href="/admin/transfers" className="mt-4 flex max-w-sm items-center justify-between rounded-card bg-white p-5 shadow-sm hover:bg-sand-50">
+        <span>
+          <span className="block font-semibold">Airport transfers</span>
+          <span className="text-sm text-ink/60">Transfer requests from Mattala and Katunayake</span>
+        </span>
+        <ArrowRight className="size-5 text-brand-500" />
+      </Link>
       <Link href="/admin/reviews" className="mt-4 flex max-w-sm items-center justify-between rounded-card bg-white p-5 shadow-sm hover:bg-sand-50">
         <span>
           <span className="block font-semibold">Reviews</span>

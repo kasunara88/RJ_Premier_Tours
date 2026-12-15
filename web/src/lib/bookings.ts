@@ -86,14 +86,17 @@ export async function createBookingRequest(req: BookingRequest): Promise<Booking
         if (guests > dep.tour.maxGroupSize) throw new Abort({ ok: false, reason: "too_many_guests" });
 
         // Atomic: only succeeds if enough seats are still free right now.
+        // A private (group-priced) departure takes one booking only: it must be completely free.
+        const isPrivate = dep.tour.groupPrices.length > 0;
         const reserved = await tx.$executeRaw`
           UPDATE "TourAvailability"
              SET booked = booked + ${guests}
            WHERE id = ${dep.id} AND "isClosed" = false AND "startsAt" > now()
-             AND capacity - booked >= ${guests}`;
+             AND capacity - booked >= ${guests}
+             AND (${!isPrivate} OR booked = 0)`;
         if (reserved !== 1) {
           const fresh = await tx.tourAvailability.findUnique({ where: { id: dep.id } });
-          throw new Abort({ ok: false, reason: "sold_out", spotsLeft: fresh ? Math.max(0, fresh.capacity - fresh.booked) : 0 });
+          throw new Abort({ ok: false, reason: "sold_out", spotsLeft: !fresh || (isPrivate && fresh.booked > 0) ? 0 : Math.max(0, fresh.capacity - fresh.booked) });
         }
 
         // Price from the database only — never from the browser.
@@ -103,6 +106,7 @@ export async function createBookingRequest(req: BookingRequest): Promise<Booking
           children: req.children,
           adultPrice: (dep.priceOverride ?? dep.tour.basePrice).toNumber(),
           childPrice: dep.tour.childPrice?.toNumber() ?? null,
+          groupPrices: dep.tour.groupPrices.map((p) => p.toNumber()),
           extras: extras.map((e) => ({ name: e.name, price: e.price.toNumber(), perGuest: e.perGuest })),
           depositPercent: dep.tour.depositPercent,
         });

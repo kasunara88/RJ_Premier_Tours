@@ -70,7 +70,9 @@ async function Checkout({ searchParams }: { searchParams: PageProps<"/checkout">
   }
 
   const { tour } = departure;
-  const spotsLeft = departure.capacity - departure.booked;
+  const isPrivate = tour.groupPrices.length > 0;
+  // A private departure is either free (the whole vehicle) or already taken.
+  const spotsLeft = isPrivate && departure.booked > 0 ? 0 : departure.capacity - departure.booked;
   const guests = sel.adults + sel.children;
   if (guests > spotsLeft) {
     return <Problem slug={tour.slug} message={`Only ${spotsLeft} spots are left on that departure. Please adjust your group or pick another date.`} />;
@@ -84,6 +86,7 @@ async function Checkout({ searchParams }: { searchParams: PageProps<"/checkout">
     children: sel.children,
     adultPrice: (departure.priceOverride ?? tour.basePrice).toNumber(),
     childPrice: tour.childPrice?.toNumber() ?? null,
+    groupPrices: tour.groupPrices.map((p) => p.toNumber()),
     extras,
     depositPercent: tour.depositPercent,
   });

@@ -68,7 +68,7 @@ async function TourContent({ params }: { params: PageProps<"/tours/[slug]">["par
         <article className="min-w-0 space-y-10">
           <ul className="grid grid-cols-2 gap-4 rounded-card bg-white p-5 shadow-sm sm:grid-cols-4">
             <Fact icon={Clock} label="Duration" value={formatDuration(tour.durationMinutes)} />
-            <Fact icon={Users} label="Group size" value={`Max ${tour.maxGroupSize}`} />
+            <Fact icon={Users} label="Group size" value={tour.groupPrices.length ? `Private, up to ${tour.maxGroupSize}` : `Max ${tour.maxGroupSize}`} />
             <Fact icon={Globe} label="Languages" value={tour.languages.map((l) => LANGUAGE_NAMES.of(l) ?? l).join(", ")} />
             <Fact icon={ShieldCheck} label="Cancellation" value={`Free up to ${tour.freeCancelHours}h`} />
           </ul>
@@ -196,6 +196,7 @@ async function LiveBooking({ tour }: { tour: TourDetail }) {
         currency: tour.currency,
         basePrice: tour.basePrice,
         childPrice: tour.childPrice,
+        groupPrices: tour.groupPrices,
         depositPercent: tour.depositPercent,
         freeCancelHours: tour.freeCancelHours,
         timezone: tour.timezone,

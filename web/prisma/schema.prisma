@@ -87,6 +87,7 @@ model User {
   reviews           Review[]
   wishlist          WishlistItem[]
   tripRequests      TripRequest[]
+  transferRequests  TransferRequest[]
 }
 
 // ─── Auth.js tables (do not rename fields) ──────────────
@@ -205,8 +206,12 @@ model Tour {
   latitude        Float?
   longitude       Float?
   maxGroupSize    Int        @default(15)
-  basePrice       Decimal    @db.Decimal(10, 2) // per adult, in `currency`
+  basePrice       Decimal    @db.Decimal(10, 2) // per adult, in `currency`; for private tours, the 1-guest group price
   childPrice      Decimal?   @db.Decimal(10, 2)
+  // Private tours priced per group: [price for 1 guest, for 2, for 3, ...]. Bigger groups
+  // (up to maxGroupSize) pay the last price. Empty = priced per person.
+  // A private departure takes one booking only.
+  groupPrices     Decimal[]  @default([]) @db.Decimal(10, 2)
   currency        String     @default("USD") @db.Char(3)
   depositPercent  Int? // null = full payment only
   freeCancelHours Int        @default(24)
@@ -471,5 +476,45 @@ model TripRequest {
   user User? @relation(fields: [userId], references: [id])
 
   @@index([status, createdAt])
+  @@index([leadEmail, createdAt])
+}
+
+// ─── Airport transfers (src/config/transfers.ts has the routes and prices) ───
+
+enum TransferStatus {
+  NEW // just arrived, nobody has replied yet
+  CONFIRMED // driver and time confirmed with the traveller
+  DONE
+  CANCELLED
+}
+
+model TransferRequest {
+  id         String         @id @default(cuid())
+  reference  String         @unique // e.g. TR-7K3D9Q
+  status     TransferStatus @default(NEW)
+  userId     String?
+
+  airport    String // airport slug, e.g. "mattala-airport"
+  direction  String // "from-airport" (arrival) | "to-airport" (departure)
+  place      String // the other end, e.g. "Mirissa"
+  pickupAt   DateTime // date and local time of pickup (or flight landing)
+  flight     String? // flight number, for tracking
+  passengers Int
+  luggage    String?
+  vehicle    String // "car" | "van"
+  price      Decimal        @db.Decimal(10, 2) // quoted when requested, per vehicle
+  currency   String         @default("USD") @db.Char(3)
+  address    String? // hotel / address at the other end
+
+  leadName   String
+  leadEmail  String
+  leadPhone  String
+  notes      String?
+  createdAt  DateTime       @default(now())
+  updatedAt  DateTime       @updatedAt
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([status, pickupAt])
   @@index([leadEmail, createdAt])
 }

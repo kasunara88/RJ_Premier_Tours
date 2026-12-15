@@ -167,6 +167,45 @@ const destinations = [
       "Stilt fishermen along the coast",
     ],
   },
+  {
+    slug: "yala",
+    name: "Yala",
+    country: "LK",
+    region: "South Coast",
+    sortOrder: 5,
+    tagline: "Leopards, elephants and wild coast in the deep south",
+    description:
+      "Yala National Park is Sri Lanka's best-known wildlife park, with one of the highest densities of leopards anywhere in the world. Elephants, sloth bears, spotted deer, crocodiles and hundreds of bird species share its scrub forest, lagoons and rocky outcrops.\n\nSafaris run in the early morning and late afternoon, when the animals are most active. The park is about 50 minutes from Hambantota.",
+    bestTime: "February to June. Part of the park usually closes for a few weeks around September.",
+    gettingThere: "About 50 minutes by road from Hambantota, or 35 minutes from Tissamaharama.",
+    idealStay: "A morning or afternoon safari, from Hambantota or Tissamaharama.",
+    highlights: [
+      "Leopards on the rocks and tracks",
+      "Elephants at the waterholes",
+      "Sloth bears in the dry season",
+      "Crocodiles, deer and wild buffalo",
+      "Painted storks, peacocks and eagles",
+    ],
+  },
+  {
+    slug: "udawalawe",
+    name: "Udawalawe",
+    country: "LK",
+    region: "South Coast",
+    sortOrder: 6,
+    tagline: "The best place in Sri Lanka to see wild elephants",
+    description:
+      "Udawalawe National Park is built around a large reservoir and open grassland, which makes its elephants easy to see: herds with young calves are seen on almost every safari.\n\nCrocodiles, water buffalo, deer, wild boar and many birds live here too. The park is about 50 minutes from Hambantota.",
+    bestTime: "All year. Mornings (8 am to 12 pm) and afternoons (2 pm to 6 pm) are best for animals.",
+    gettingThere: "About 50 minutes by road from Hambantota.",
+    idealStay: "A half-day safari, easy to combine with the south coast.",
+    highlights: [
+      "Herds of wild elephants with calves",
+      "Crocodiles in the reservoir",
+      "Water buffalo, deer and wild boar",
+      "Birds of prey and water birds",
+    ],
+  },
 ];
 
 type SampleTour = {
@@ -176,10 +215,16 @@ type SampleTour = {
   categories: string[];
   summary: string;
   durationMinutes: number;
+  /** Longer text for the tour page; defaults to the summary. */
+  description?: string;
   basePrice: number;
   childPrice?: number;
+  /** Private tours priced per group: [1 guest, 2 guests, ...]. basePrice should equal the first. */
+  groupPrices?: number[];
+  maxGroupSize?: number;
   depositPercent?: number;
-  departureHour: number;
+  /** Local start time(s) in Sri Lanka, e.g. 7 or [5, 13.5] for 5:00 and 13:30. */
+  departureHour: number | number[];
   highlights: string[];
   included: string[];
   excluded: string[];
@@ -304,18 +349,182 @@ const tours: SampleTour[] = [
       ],
     },
   },
+
+  // ─── Private tours from Hambantota (prices 5% below DN Tours, per group) ───
+  {
+    slug: "yala-national-park-private-safari",
+    title: "Yala National Park Private Jeep Safari from Hambantota",
+    destination: "yala",
+    categories: ["nature-wildlife"],
+    summary: "Your own 4x4 jeep through Yala for 4 to 5 hours, looking for leopards, elephants and bears. Park tickets and hotel pickup included.",
+    description:
+      "Yala is where most people see their first wild leopard. On this private safari the jeep is yours alone: your guide reads the tracks, listens for alarm calls and takes you where the animals are, at your pace.\n\nWe collect you from your hotel, guesthouse or Hambantota Port, drive about 50 minutes to the park, and spend 4 to 5 hours on the game drive before bringing you back. The jeep, park entrance tickets and transport are all in the price, which is for your whole group.",
+    durationMinutes: 390,
+    basePrice: 199,
+    groupPrices: [199, 251, 294],
+    maxGroupSize: 4,
+    departureHour: [5, 13],
+    highlights: [
+      "Elephants, sloth bears, leopards and deer",
+      "Crocodiles and many bird species",
+      "4 to 5 hours of wildlife viewing",
+      "A private jeep, just for your group",
+    ],
+    included: [
+      "Private 4x4 safari jeep",
+      "National park entrance tickets",
+      "Pickup and drop-off at your Hambantota hotel or the port",
+      "Private air-conditioned vehicle and guide",
+      "Bottled water and a fresh king coconut",
+    ],
+    excluded: ["Meals and drinks", "Personal expenses"],
+    itinerary: [
+      { title: "Pickup and drive to Yala (54 km)", durationMin: 50 },
+      { title: "Private game drive in the park", durationMin: 270 },
+      { title: "Drive back to your hotel or the port", durationMin: 50 },
+    ],
+    extras: [
+      { name: "Pickup from Mattala Airport (HRI)", price: 23, perGuest: false },
+      { name: "Drop-off at Mattala Airport after the safari", price: 23, perGuest: false },
+    ],
+    goodToKnow: {
+      meetingPoint: "Your hotel or guesthouse in the Hambantota area, or Hambantota Port",
+      pickupInfo: "Free pickup and drop-off at hotels and guesthouses around Hambantota, or Hambantota Port. Coming straight from Mattala Airport? Add airport pickup when you book. We confirm the time on WhatsApp the evening before.",
+      fitnessLevel: "EASY",
+      activityNote: "You stay in the jeep the whole time. The tracks are bumpy in places.",
+      accessibility: "Safari jeeps have a high step. Tell us if anyone needs help getting in.",
+      whatToBring: ["Hat and sunscreen", "Binoculars", "Camera with a zoom lens", "Clothes in neutral colours", "A light jacket for early mornings"],
+      goodToKnow: [
+        "The price is for your whole group (up to 4 guests), not per person.",
+        "Park ticket prices can change with government taxes.",
+        "Part of Yala usually closes for a few weeks around September. We'll tell you if your date is affected.",
+        "Animals are wild, so sightings can't be guaranteed. Mornings and late afternoons are best.",
+      ],
+    },
+  },
+  {
+    slug: "udawalawe-elephant-private-safari",
+    title: "Udawalawe Private Elephant Safari from Hambantota",
+    destination: "udawalawe",
+    categories: ["nature-wildlife"],
+    summary: "A private 3 to 4 hour jeep safari in Sri Lanka's best park for wild elephants. Jeep, park tickets and hotel pickup included.",
+    description:
+      "Udawalawe is famous for its elephants: herds with young calves graze the open grassland and come down to the reservoir to drink, so you can watch them up close. Look out for crocodiles, water buffalo, deer, wild boar and birds of prey too.\n\nWe collect you from your hotel, guesthouse or Hambantota Port, drive about 50 minutes to the park, and spend 3 to 4 hours on a private game drive. Morning (8 am to 12 pm) and afternoon (2 pm to 6 pm) safaris are best for animals. The price is for your whole group.",
+    durationMinutes: 330,
+    basePrice: 199,
+    groupPrices: [199, 251, 294],
+    maxGroupSize: 4,
+    departureHour: [7, 13],
+    highlights: [
+      "Famous for wild elephants",
+      "Crocodiles and many bird species",
+      "Deer and wild boar",
+      "3 to 4 hours of wildlife viewing",
+    ],
+    included: [
+      "Private 4x4 safari jeep",
+      "National park entrance tickets",
+      "Pickup and drop-off at your Hambantota hotel or the port",
+      "Private air-conditioned vehicle and guide",
+      "Bottled water and a fresh king coconut",
+    ],
+    excluded: ["Meals and drinks", "Personal expenses"],
+    itinerary: [
+      { title: "Pickup and drive to Udawalawe (58 km)", durationMin: 50 },
+      { title: "Private game drive in the park", durationMin: 210 },
+      { title: "Drive back to your hotel or the port", durationMin: 50 },
+    ],
+    extras: [
+      { name: "Pickup from Mattala Airport (HRI)", price: 23, perGuest: false },
+      { name: "Drop-off at Mattala Airport after the safari", price: 23, perGuest: false },
+    ],
+    goodToKnow: {
+      meetingPoint: "Your hotel or guesthouse in the Hambantota area, or Hambantota Port",
+      pickupInfo: "Free pickup and drop-off at hotels and guesthouses around Hambantota, or Hambantota Port. Coming straight from Mattala Airport? Add airport pickup when you book. We confirm the time on WhatsApp the evening before.",
+      fitnessLevel: "EASY",
+      activityNote: "You stay in the jeep the whole time. The tracks are bumpy in places.",
+      accessibility: "Safari jeeps have a high step. Tell us if anyone needs help getting in.",
+      whatToBring: ["Hat and sunscreen", "Binoculars", "Camera with a zoom lens", "Clothes in neutral colours"],
+      goodToKnow: [
+        "The price is for your whole group (up to 4 guests), not per person.",
+        "Park ticket prices can change with government taxes.",
+        "Please don't feed the elephants, even if they come close to the jeep.",
+      ],
+    },
+  },
+  {
+    slug: "ella-private-day-tour-from-hambantota",
+    title: "Ella Private Day Tour from Hambantota",
+    destination: "ella",
+    categories: ["adventure", "nature-wildlife"],
+    summary: "A full day in Ella's cool hills with your own car and guide: pick 4 or 5 sights such as Nine Arches Bridge, Ravana Falls and Little Adam's Peak.",
+    description:
+      "Ella is a small mountain town with a mild climate, tea estates and waterfalls, in country linked to the legend of King Ravana. It's one of the most loved places in Sri Lanka, with good restaurants of every kind.\n\nYou choose 4 or 5 stops for the day from: Ravana Falls, Little Adam's Peak, the Nine Arches Bridge, a train ride, Ravana Cave, a tea factory tour, a temple and a spice garden. We pick you up in Hambantota, drive into the hills and plan the day around what you choose. The price is per vehicle, for up to 4 guests.",
+    durationMinutes: 600,
+    basePrice: 104,
+    groupPrices: [104],
+    maxGroupSize: 4,
+    departureHour: 6,
+    highlights: [
+      "Ravana Falls",
+      "Little Adam's Peak",
+      "Nine Arches Bridge, built in British times",
+      "A train ride through the hills",
+      "Ravana Cave, a temple and a spice garden",
+      "Tea factory tour",
+    ],
+    included: [
+      "Private air-conditioned vehicle (up to 4 guests)",
+      "Professional guide",
+      "Pickup and drop-off at your Hambantota hotel or the port",
+      "Bottled water and a fresh king coconut",
+    ],
+    excluded: [
+      "Train tickets",
+      "Tuk-tuk to the Nine Arches Bridge (about US$7)",
+      "Tea factory tour (about US$10)",
+      "Entrance fees, paid in cash at each place",
+      "Meals and drinks",
+      "Personal expenses",
+    ],
+    itinerary: [
+      { title: "Pickup in Hambantota and drive into the hills", durationMin: 150 },
+      { title: "Your choice of 4 or 5 Ella sights", durationMin: 300 },
+      { title: "Drive back to your hotel or the port", durationMin: 150 },
+    ],
+    extras: [
+      { name: "Pickup from Mattala Airport (HRI)", price: 23, perGuest: false },
+      { name: "Drop-off at Mattala Airport after the tour", price: 23, perGuest: false },
+    ],
+    goodToKnow: {
+      meetingPoint: "Your hotel or guesthouse in the Hambantota area, or Hambantota Port",
+      pickupInfo: "Free pickup and drop-off at hotels and guesthouses around Hambantota, or Hambantota Port. Coming straight from Mattala Airport? Add airport pickup when you book. We confirm the time on WhatsApp the evening before.",
+      fitnessLevel: "MODERATE",
+      activityNote: "Some walking and steps, depending on the sights you choose. Little Adam's Peak is a steady climb.",
+      accessibility: "Several sights have steps and uneven paths. Tell us your needs and we'll plan easier stops.",
+      whatToBring: ["Comfortable walking shoes", "Cash (US$ or rupees) for tickets", "A light jacket: Ella is cooler", "Rain jacket", "Camera"],
+      goodToKnow: [
+        "The price is per vehicle for up to 4 guests, not per person.",
+        "Choose 4 or 5 stops for one day. Your guide helps you plan the order.",
+        "Train tickets, the Nine Arches tuk-tuk and the tea factory tour are paid on the day.",
+        "Ella is about 2.5 hours from Hambantota, so the day starts early.",
+      ],
+    },
+  },
 ];
 
 /** Sri Lanka is UTC+05:30 all year (no daylight saving). */
 const COLOMBO_OFFSET_MIN = 330;
 
 /** Daily departures for the next `days` days, starting tomorrow, at a Colombo local hour. */
-function departures(localHour: number, days = 45) {
+function departures(localHours: number | number[], days = 45) {
   const out: Date[] = [];
   const today = new Date();
   for (let i = 1; i <= days; i++) {
-    const utc = Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate() + i, localHour);
-    out.push(new Date(utc - COLOMBO_OFFSET_MIN * 60_000));
+    for (const h of [localHours].flat()) {
+      const utc = Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate() + i, Math.floor(h), Math.round((h % 1) * 60));
+      out.push(new Date(utc - COLOMBO_OFFSET_MIN * 60_000));
+    }
   }
   return out;
 }
@@ -346,10 +555,12 @@ async function main() {
     const data = {
       title: t.title,
       summary: t.summary,
-      description: t.summary,
+      description: t.description ?? t.summary,
       durationMinutes: t.durationMinutes,
       basePrice: t.basePrice,
       childPrice: t.childPrice,
+      groupPrices: t.groupPrices ?? [],
+      ...(t.maxGroupSize && { maxGroupSize: t.maxGroupSize }),
       currency: "USD",
       depositPercent: t.depositPercent,
       highlights: t.highlights,
@@ -378,7 +589,8 @@ async function main() {
     // Sample departures: replace any that have no bookings yet.
     await db.tourAvailability.deleteMany({ where: { tourId: tour.id, bookings: { none: {} } } });
     await db.tourAvailability.createMany({
-      data: departures(t.departureHour).map((startsAt) => ({ tourId: tour.id, startsAt, capacity: 12 })),
+      // A private tour's departure is one vehicle: capacity = its group size.
+      data: departures(t.departureHour).map((startsAt) => ({ tourId: tour.id, startsAt, capacity: t.groupPrices ? t.maxGroupSize ?? 4 : 12 })),
       skipDuplicates: true,
     });
   }

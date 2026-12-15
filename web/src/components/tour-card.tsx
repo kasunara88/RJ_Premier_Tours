@@ -61,7 +61,7 @@ export function TourCard({ tour, priority }: { tour: TourCardData; priority?: bo
           <p className="text-right leading-tight">
             <span className="block text-xs text-ink/50">from</span>
             <span className="text-xl font-bold text-ink">{formatPrice(tour.basePrice, tour.currency)}</span>
-            <span className="text-xs text-ink/50"> / person</span>
+            <span className="text-xs text-ink/50"> / {tour.groupPrices.length ? "group" : "person"}</span>
           </p>
         </div>
       </div>

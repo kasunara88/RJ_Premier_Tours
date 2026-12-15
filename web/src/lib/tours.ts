@@ -69,6 +69,7 @@ export const cardSelect = {
   summary: true,
   durationMinutes: true,
   basePrice: true,
+  groupPrices: true,
   currency: true,
   isVerified: true,
   freeCancelHours: true,
@@ -85,6 +86,7 @@ export function toCard(t: CardRow) {
   return {
     ...t,
     basePrice: t.basePrice.toNumber(),
+    groupPrices: t.groupPrices.map((p) => p.toNumber()),
     image: t.images[0] ?? null,
     icon: t.categories[0]?.icon ?? null,
   };
@@ -224,6 +226,7 @@ export async function getTour(slug: string) {
     ...t,
     basePrice: t.basePrice.toNumber(),
     childPrice: t.childPrice?.toNumber() ?? null,
+    groupPrices: t.groupPrices.map((p) => p.toNumber()),
     extras: t.extras.map((e) => ({ id: e.id, name: e.name, perGuest: e.perGuest, price: e.price.toNumber() })),
   };
 }
@@ -249,15 +252,19 @@ export async function getDepartures(tourId: string): Promise<Departure[]> {
       startsAt: { gt: now, lt: new Date(now.getTime() + 120 * 86_400_000) },
     },
     orderBy: { startsAt: "asc" },
-    select: { id: true, startsAt: true, capacity: true, booked: true, priceOverride: true, tour: { select: { basePrice: true } } },
+    select: {
+      id: true, startsAt: true, capacity: true, booked: true, priceOverride: true,
+      tour: { select: { basePrice: true, groupPrices: true } },
+    },
   });
 
   return rows
     .map((r) => ({
       id: r.id,
       startsAt: r.startsAt.toISOString(),
-      spotsLeft: Math.max(0, r.capacity - r.booked),
-      price: (r.priceOverride ?? r.tour.basePrice).toNumber(),
+      // A private departure is either free (the whole vehicle) or taken.
+      spotsLeft: r.tour.groupPrices.length && r.booked > 0 ? 0 : Math.max(0, r.capacity - r.booked),
+      price: (r.tour.groupPrices.length ? r.tour.basePrice : (r.priceOverride ?? r.tour.basePrice)).toNumber(),
     }))
     .filter((d) => d.spotsLeft > 0);
 }

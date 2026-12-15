@@ -2,7 +2,7 @@ import "server-only";
 import { db } from "@/lib/db";
 
 /**
- * Attach bookings and trip requests made as a guest to the account with the same
+ * Attach bookings, trip requests and transfer requests made as a guest to the account with the same
  * email. Only call this once the email is verified (after sign-in): matching on a
  * typed-in email alone would let anyone see someone else's trips.
  */
@@ -11,6 +11,7 @@ export async function linkGuestHistory(userId: string, email: string) {
   await db.$transaction([
     db.booking.updateMany({ where: match, data: { userId } }),
     db.tripRequest.updateMany({ where: match, data: { userId } }),
+    db.transferRequest.updateMany({ where: match, data: { userId } }),
   ]);
 }
 
