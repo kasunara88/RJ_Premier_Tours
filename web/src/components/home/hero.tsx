@@ -46,7 +46,7 @@ export function Hero() {
             className="animate-fade-up mt-10 grid max-w-4xl gap-2 rounded-3xl bg-white p-2 text-ink [text-shadow:none] shadow-2xl shadow-brand-950/40 sm:grid-cols-[1.3fr_1fr_0.7fr_auto] sm:rounded-full [animation-delay:240ms]"
           >
             <Field icon={MapPin} label="Where to?">
-              <input name="q" placeholder="Sigiriya, Ella, safari…" className="w-full bg-transparent outline-none placeholder:text-ink/40" />
+              <input name="q" placeholder="Yala, Ella, safari…" className="w-full bg-transparent outline-none placeholder:text-ink/40" />
             </Field>
             <DatePicker name="date" label="When" variant="inline" />
             <GuestStepper name="guests" label="Guests" defaultValue={2} variant="inline" />

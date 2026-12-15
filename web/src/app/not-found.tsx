@@ -35,7 +35,7 @@ export default function NotFound() {
           <label className="flex min-w-0 flex-1 items-center gap-3 pl-4">
             <Search className="size-5 shrink-0 text-brand-500" />
             <span className="sr-only">Search tours</span>
-            <input name="q" placeholder="Search tours: Sigiriya, safari…" className="w-full bg-transparent py-2 outline-none placeholder:text-ink/40" />
+            <input name="q" placeholder="Search tours: Yala, Ella, safari…" className="w-full bg-transparent py-2 outline-none placeholder:text-ink/40" />
           </label>
           <button className="shrink-0 rounded-full bg-coral-500 px-5 py-2.5 font-semibold text-white transition hover:bg-coral-600">Search</button>
         </Form>

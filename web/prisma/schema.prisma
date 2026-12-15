@@ -174,6 +174,7 @@ model Destination {
   highlights   String[] @default([])
   heroKey      String? // R2 object key
   sortOrder    Int      @default(0)
+  isPublished  Boolean  @default(true) // false = page and listings hidden (e.g. no tours there yet)
   tours        Tour[]
 }
 

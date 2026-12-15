@@ -6,7 +6,7 @@ import { IndexHeader, PlaceCard, PlaceJsonLd, pickPhoto } from "@/components/pla
 export const metadata: Metadata = {
   title: "Destinations in Sri Lanka",
   description:
-    "Where to go in Sri Lanka: Sigiriya, Kandy, Ella, Galle and more. Local tips, the best time to visit, and hand-checked tours for each place.",
+    "Where to go in Sri Lanka: Yala, Udawalawe, Ella, Galle and more. Local tips, the best time to visit, and hand-checked tours for each place.",
   alternates: { canonical: "/destinations" },
 };
 

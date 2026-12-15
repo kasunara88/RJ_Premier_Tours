@@ -29,7 +29,7 @@ function toursHref(filters: TourFilters, patch: Partial<Record<keyof TourFilters
 }
 
 export default function ToursPage({ searchParams }: PageProps<"/tours">) {
-  const photo = photos.sigiriya;
+  const photo = photos.leopard;
   return (
     <main className="flex-1 bg-sand-50">
       <section className="relative isolate overflow-hidden bg-brand-950 text-white">

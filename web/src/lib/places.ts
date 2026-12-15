@@ -33,6 +33,7 @@ export async function getDestinations() {
   cacheTag("places", "tours");
 
   const rows = await db.destination.findMany({
+    where: { isPublished: true },
     select: { ...summarySelect, region: true },
     orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
   });
@@ -47,7 +48,7 @@ export async function getDestination(slug: string) {
   cacheTag("places", "tours", `place:destination:${slug}`);
 
   const d = await db.destination.findUnique({
-    where: { slug },
+    where: { slug, isPublished: true },
     include: {
       tours: { where: published, orderBy: [...tourOrder], select: cardSelect },
     },

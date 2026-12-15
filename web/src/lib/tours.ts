@@ -167,7 +167,7 @@ export async function getFilterOptions() {
 
   const [destinations, categories, priceAgg] = await Promise.all([
     db.destination.findMany({
-      where: { tours: { some: { status: "PUBLISHED" } } },
+      where: { isPublished: true, tours: { some: { status: "PUBLISHED" } } },
       select: { slug: true, name: true },
       orderBy: { name: "asc" },
     }),

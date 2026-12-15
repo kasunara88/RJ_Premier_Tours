@@ -89,6 +89,7 @@ const categories = [
 const destinations = [
   {
     slug: "sigiriya",
+    isPublished: false, // hidden for now; set true to show the page again
     name: "Sigiriya",
     country: "LK",
     region: "Cultural Triangle",
@@ -109,6 +110,7 @@ const destinations = [
   },
   {
     slug: "kandy",
+    isPublished: false, // hidden for now; set true to show the page again
     name: "Kandy",
     country: "LK",
     region: "Hill Country",
@@ -231,6 +233,8 @@ type SampleTour = {
   itinerary: { title: string; durationMin?: number }[];
   extras: { name: string; price: number; perGuest: boolean }[];
   goodToKnow: GoodToKnow;
+  /** false = kept as a draft: hidden from the site, easy to bring back. */
+  published?: boolean;
 };
 
 /** The tour page's "Good to know" details. */
@@ -248,6 +252,7 @@ type GoodToKnow = {
 const tours: SampleTour[] = [
   {
     slug: "sigiriya-rock-sunrise-climb",
+    published: false, // hidden for now
     title: "Sigiriya Rock Fortress Sunrise Climb",
     destination: "sigiriya",
     categories: ["culture-heritage", "adventure"],
@@ -283,6 +288,7 @@ const tours: SampleTour[] = [
   },
   {
     slug: "kandy-temple-and-tea-day-tour",
+    published: false, // hidden for now
     title: "Kandy Temple of the Tooth & Tea Country Day Tour",
     destination: "kandy",
     categories: ["culture-heritage"],
@@ -568,7 +574,7 @@ async function main() {
       excluded: t.excluded,
       ...t.goodToKnow,
       isVerified: true,
-      status: "PUBLISHED" as const,
+      status: t.published === false ? ("DRAFT" as const) : ("PUBLISHED" as const),
       vendorId: house.id,
       destinationId: destination.id,
     };
