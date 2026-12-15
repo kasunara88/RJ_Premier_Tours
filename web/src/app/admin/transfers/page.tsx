@@ -7,6 +7,7 @@ import { WhatsAppIcon } from "@/components/whatsapp";
 import { db } from "@/lib/db";
 import { requireRole } from "@/lib/auth-guards";
 import { getAirport } from "@/config/transfers";
+import { transferGuestMessage } from "@/lib/booking-messages";
 import type { TransferStatus } from "@/generated/prisma/enums";
 import { updateTransferStatusAction } from "./actions";
 
@@ -64,7 +65,6 @@ async function TransferList({ searchParams }: { searchParams: PageProps<"/admin/
             const arriving = r.direction === "from-airport";
             const route = arriving ? `${airportName} → ${r.place}` : `${r.place} → ${airportName}`;
             const phone = r.leadPhone.replace(/\D/g, "");
-            const first = r.leadName.trim().split(/\s+/)[0];
             const Icon = arriving ? PlaneLanding : PlaneTakeoff;
             return (
               <li key={r.id} className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-ink/5 transition hover:shadow-md sm:p-6">
@@ -91,7 +91,10 @@ async function TransferList({ searchParams }: { searchParams: PageProps<"/admin/
                 {r.notes && <p className="mt-3 rounded-xl bg-sand-50 p-3 ring-1 ring-sand-100 text-sm whitespace-pre-line italic text-ink/75">“{r.notes}”</p>}
 
                 <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-3 border-t border-ink/5 pt-4 text-sm">
-                  <a href={`https://wa.me/${phone}?text=${encodeURIComponent(`Hi ${first}, this is RJ Premier Tours about your transfer ${r.reference} (${route}, ${when.format(r.pickupAt)}).`)}`}
+                  <a href={`https://wa.me/${phone}?text=${encodeURIComponent(transferGuestMessage({
+                    status: r.status, leadName: r.leadName, reference: r.reference, route, when: when.format(r.pickupAt), arriving,
+                    flight: r.flight, passengers: r.passengers, vehicle: r.vehicle, price: `US$${r.price.toNumber()}`, address: r.address,
+                  }))}`}
                     target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-[#128C7E] hover:underline">
                     <WhatsAppIcon className="size-4" /> {r.leadPhone}
                   </a>

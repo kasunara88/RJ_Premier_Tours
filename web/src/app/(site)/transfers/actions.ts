@@ -5,6 +5,7 @@ import { z } from "zod";
 import { db } from "@/lib/db";
 import { Prisma } from "@/generated/prisma/client";
 import { getSession } from "@/lib/session";
+import { siteLink } from "@/lib/site-url";
 import { getAirport, transferPrice, transferRules, vehicleFor } from "@/config/transfers";
 
 const REF_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // no 0/O/1/I mix-ups
@@ -115,13 +116,18 @@ export async function requestTransfer(_prev: TransferState, formData: FormData):
   const trip = fromAirport ? `${airport.shortName} (${airport.code}) → ${route.to}` : `${route.to} → ${airport.shortName} (${airport.code})`;
   const summary = `${trip} · ${when.format(pickupAt)} · ${d.passengers} passenger${d.passengers === 1 ? "" : "s"} · ${vehicle} · US$${price}`;
   const whatsappMessage = [
-    `Hi RJ Premier Tours! I'd like to book an airport transfer (ref ${reference}).`,
-    `Route: ${trip}`,
-    `${fromAirport ? "Landing" : "Pickup"}: ${when.format(pickupAt)}${d.flight ? ` · flight ${d.flight.toUpperCase()}` : ""}`,
-    `Passengers: ${d.passengers} (${vehicle})${d.luggage ? ` · luggage: ${d.luggage}` : ""}`,
-    d.address ? `${fromAirport ? "Drop-off" : "Pickup"} address: ${d.address}` : null,
-    `Price: US$${price} per vehicle`,
-    `Name: ${d.leadName}`,
+    "Hi RJ Premier Tours 👋",
+    "I'd like to book an airport transfer:",
+    "",
+    `🎫 *${reference}*`,
+    `🚘 *${trip}*`,
+    `${fromAirport ? "🛬 Landing" : "🕐 Pickup"}: ${when.format(pickupAt)}${d.flight ? ` · flight ${d.flight.toUpperCase()}` : ""}`,
+    `👥 ${d.passengers} passenger${d.passengers === 1 ? "" : "s"} · ${vehicle}${d.luggage ? ` · 🧳 ${d.luggage}` : ""}`,
+    d.address ? `📍 ${fromAirport ? "Drop-off" : "Pickup"}: ${d.address}` : null,
+    `💵 *US$${price}* per vehicle`,
+    `🙋 ${d.leadName}`,
+    "",
+    siteLink(`/transfers/${airport.slug}`),
   ]
     .filter(Boolean)
     .join("\n");

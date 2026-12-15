@@ -2,6 +2,7 @@
 
 import { z } from "zod";
 import { db } from "@/lib/db";
+import { siteLink } from "@/lib/site-url";
 import { createBookingRequest } from "@/lib/bookings";
 import { bookingFailureMessage, bookingWhatsAppMessage, describeGuests } from "@/lib/booking-messages";
 import { formatDay, formatPrice, formatTime } from "@/lib/format";
@@ -63,8 +64,8 @@ export async function requestBooking(input: SheetBookingInput): Promise<SheetBoo
   const b = await db.booking.findUniqueOrThrow({
     where: { reference: result.reference },
     select: {
-      adults: true, children: true, total: true, currency: true, leadName: true, holdExpiresAt: true,
-      tour: { select: { title: true, timezone: true } },
+      adults: true, children: true, total: true, currency: true, leadName: true, holdExpiresAt: true, pickupLocation: true,
+      tour: { select: { title: true, timezone: true, slug: true } },
       availability: { select: { startsAt: true } },
     },
   });
@@ -79,10 +80,12 @@ export async function requestBooking(input: SheetBookingInput): Promise<SheetBoo
     whatsappMessage: bookingWhatsAppMessage({
       reference: result.reference,
       tourTitle: b.tour.title,
-      when: `${formatDay(startsAt, tz)} at ${formatTime(startsAt, tz)}`,
+      when: `${formatDay(startsAt, tz)} · ${formatTime(startsAt, tz)}`,
       guests: describeGuests(b.adults, b.children),
       total: formatPrice(b.total.toNumber(), b.currency),
       leadName: b.leadName,
+      pickupLocation: b.pickupLocation,
+      tourUrl: siteLink(`/tours/${b.tour.slug}`),
     }),
   };
 }

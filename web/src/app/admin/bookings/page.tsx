@@ -4,7 +4,8 @@ import { connection } from "next/server";
 import { CalendarCheck, CalendarDays, Check, Clock, Star, X } from "lucide-react";
 import { Badge, EmptyState, PageHeader, PanelSkeleton, StatusTabs } from "@/components/admin/ui";
 import { canReview } from "@/lib/reviews";
-import { guestMessage, reviewRequestMessage } from "@/lib/booking-messages";
+import { describeGuests, guestMessage, reviewRequestMessage } from "@/lib/booking-messages";
+import { SITE_URL } from "@/lib/site-url";
 import { WhatsAppIcon } from "@/components/whatsapp";
 import { db } from "@/lib/db";
 import { releaseExpiredHolds } from "@/lib/bookings";
@@ -15,8 +16,6 @@ import { cancelBookingAction, confirmBookingAction } from "./actions";
 
 export const metadata: Metadata = { title: "Bookings · Admin" };
 
-/** Absolute site address for links sent to guests. Set AUTH_URL to your https domain in production. */
-const SITE = (process.env.AUTH_URL ?? "http://localhost:3000").replace(/\/$/, "");
 
 const TABS: { status: BookingStatus; label: string }[] = [
   { status: "PENDING", label: "Waiting for confirmation" },
@@ -82,7 +81,7 @@ async function BookingsTable({ searchParams }: { searchParams: PageProps<"/admin
                 const askForReview = canReview({
                   status: b.status, startsAt: b.availability.startsAt, durationMinutes: b.tour.durationMinutes, hasReview: !!b.review,
                 });
-                const bookingLink = `${SITE}/bookings/${b.reference}?key=${b.accessToken}`;
+                const bookingLink = `${SITE_URL}/bookings/${b.reference}?key=${b.accessToken}`;
                 const reviewLink = `${bookingLink}#review`;
                 return (
                   <li key={b.id} className="grid gap-3 px-5 py-4 text-sm transition hover:bg-ink/[0.015] lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1.2fr)_110px_minmax(0,1fr)] lg:items-start lg:gap-4">
@@ -99,7 +98,12 @@ async function BookingsTable({ searchParams }: { searchParams: PageProps<"/admin
                     <div className="min-w-0">
                       <p className="font-medium text-ink">{b.leadName}</p>
                       <p className="text-ink/55">{b.adults + b.children} guest{b.adults + b.children === 1 ? "" : "s"}{b.leadCountry && ` · ${b.leadCountry}`}</p>
-                      <a href={`https://wa.me/${phone}?text=${encodeURIComponent(guestMessage(b.leadName, b.reference, bookingLink))}`}
+                      <a href={`https://wa.me/${phone}?text=${encodeURIComponent(guestMessage({
+                        status: b.status, leadName: b.leadName, reference: b.reference, tourTitle: b.tour.title,
+                        when: `${formatDay(b.availability.startsAt, tz)} · ${formatTime(b.availability.startsAt, tz)}`,
+                        guests: describeGuests(b.adults, b.children), total: formatPrice(b.total.toNumber(), b.currency),
+                        pickupLocation: b.pickupLocation, bookingLink,
+                      }))}`}
                         target="_blank" rel="noopener noreferrer" className="mt-1 inline-flex items-center gap-1 font-medium text-[#128C7E] hover:underline">
                         <WhatsAppIcon className="size-4" /> {b.leadPhone}
                       </a>

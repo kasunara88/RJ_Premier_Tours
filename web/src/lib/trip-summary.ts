@@ -55,16 +55,18 @@ export const describeInterests = (t: TripSummaryInput) => t.interests.map((i) =>
 /** The ready-written WhatsApp message a traveller can send after the form. */
 export function tripWhatsAppMessage(t: TripSummaryInput & { reference: string; name: string }) {
   const lines = [
-    `Hi RJ Premier Tours! I just sent a trip request (${t.reference}).`,
+    "Hi RJ Premier Tours 👋",
+    "I just sent a trip request:",
     "",
-    `When: ${describeWhen(t)}`,
-    `Who: ${describeWho(t)}`,
-    `Where: ${describeWhere(t) || "Open to ideas"}`,
+    `🎫 *${t.reference}*`,
+    `📅 ${describeWhen(t)}`,
+    `👥 ${describeWho(t)}`,
+    `📍 ${describeWhere(t) || "Open to ideas"}`,
   ];
   const interests = describeInterests(t);
-  if (interests) lines.push(`Interests: ${interests}`);
-  lines.push(`Hotels: ${labelOf(hotelLevels, t.hotelLevel)} · Pace: ${labelOf(tripPaces, t.pace)}`);
-  if (t.budget) lines.push(`Budget per person: ${labelOf(tripBudgets, t.budget)}`);
-  lines.push("", `Thanks, ${t.name.split(" ")[0]}`);
+  if (interests) lines.push(`✨ ${interests}`);
+  lines.push(`🏨 ${labelOf(hotelLevels, t.hotelLevel)} · 🚶 ${labelOf(tripPaces, t.pace)}`);
+  if (t.budget) lines.push(`💵 Budget per person: ${labelOf(tripBudgets, t.budget)}`);
+  lines.push("", `Thanks, ${t.name.split(" ")[0]} 🙏`);
   return lines.join("\n");
 }
