@@ -2,7 +2,7 @@
 
 import { useActionState, useId, useState } from "react";
 import { AlertCircle, Eye, EyeOff, KeyRound, Loader2 } from "lucide-react";
-import { signInWithPassword, type PasswordSignInState } from "@/app/sign-in/actions";
+import { signInWithPassword, type PasswordSignInState } from "@/app/(site)/sign-in/actions";
 
 /** Email + password sign-in for the RJ team. Tucked away so customers aren't offered a password. */
 export function TeamSignIn({ callbackUrl, open }: { callbackUrl?: string; open: boolean }) {

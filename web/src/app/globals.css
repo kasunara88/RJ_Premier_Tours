@@ -179,3 +179,9 @@
   from { transform: scaleY(0); }
   to { transform: scaleY(1); }
 }
+
+/* Admin: the gold bar beside the active sidebar link */
+@keyframes grow-y {
+  from { transform: scaleY(0); }
+  to { transform: scaleY(1); }
+}

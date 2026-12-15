@@ -3,7 +3,7 @@
 import { useId, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Loader2, Star } from "lucide-react";
-import { submitReview } from "@/app/bookings/[reference]/actions";
+import { submitReview } from "@/app/(site)/bookings/[reference]/actions";
 
 const LABELS = ["", "Disappointing", "Could be better", "Good", "Great", "Amazing!"];
 

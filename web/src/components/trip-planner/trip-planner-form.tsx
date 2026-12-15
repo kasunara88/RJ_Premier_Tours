@@ -13,7 +13,7 @@ import { WhatsAppIcon } from "@/components/whatsapp";
 import { whatsappLink } from "@/lib/whatsapp";
 import { hotelLevels, labelOf, tripBudgets, tripInterests, tripPaces, tripPlaces, tripPlanner } from "@/config/trip-planner";
 import { describeInterests, describeWhen, describeWhere, describeWho, nightsBetween, type TripSummaryInput } from "@/lib/trip-summary";
-import { submitTripRequest, type TripState } from "@/app/plan-trip/actions";
+import { submitTripRequest, type TripState } from "@/app/(site)/plan-trip/actions";
 
 const STEPS = [
   { title: "When", heading: "When would you like to travel?", icon: CalendarDays },

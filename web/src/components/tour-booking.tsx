@@ -6,7 +6,7 @@ import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import {
   AlertCircle, ArrowLeft, ArrowRight, CalendarDays, Check, Clock, Loader2, Minus, Plus, ShieldCheck, Sparkles, X,
 } from "lucide-react";
-import { requestBooking, type SheetBookingResult } from "@/app/tours/[slug]/actions";
+import { requestBooking, type SheetBookingResult } from "@/app/(site)/tours/[slug]/actions";
 import { CopyButton } from "@/components/copy-button";
 import { WhatsAppButton } from "@/components/whatsapp";
 import { formatDay, formatPrice, formatTime, localDateKey } from "@/lib/format";

@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
 import { connection } from "next/server";
-import { Eye, EyeOff, Star } from "lucide-react";
+import { Eye, EyeOff, MessageSquareQuote, Star } from "lucide-react";
+import { Badge, EmptyState, PageHeader, PanelSkeleton } from "@/components/admin/ui";
 import { db } from "@/lib/db";
 import { requireRole } from "@/lib/auth-guards";
 import { formatDay } from "@/lib/format";
@@ -13,12 +14,11 @@ export const metadata: Metadata = { title: "Reviews · Admin" };
 export default function AdminReviewsPage() {
   return (
     <>
-      <h1 className="font-display text-3xl text-brand-700">Reviews</h1>
-      <p className="mt-2 max-w-2xl text-ink/65">
-        Every review comes from a real booking. Hide one only if it&apos;s abusive, shares private details or isn&apos;t about the tour:
-        hiding honest criticism costs more trust than it saves.
-      </p>
-      <Suspense fallback={<div className="mt-6 h-64 animate-pulse rounded-card bg-white" />}>
+      <PageHeader
+        title="Reviews"
+        description="Every review comes from a real booking. Hide one only if it's abusive, shares private details or isn't about the tour: hiding honest criticism costs more trust than it saves."
+      />
+      <Suspense fallback={<PanelSkeleton />}>
         <ReviewList />
       </Suspense>
     </>
@@ -41,17 +41,17 @@ async function ReviewList() {
 
   if (reviews.length === 0) {
     return (
-      <p className="mt-6 rounded-card bg-white p-8 text-center text-ink/60 shadow-sm">
-        No reviews yet. Use &ldquo;Ask for review&rdquo; on finished bookings in{" "}
+      <EmptyState icon={MessageSquareQuote} title="No reviews yet" text={<>
+        Use &ldquo;Ask for review&rdquo; on finished bookings in{" "}
         <Link href="/admin/bookings?status=CONFIRMED" className="font-semibold text-brand-700 hover:underline">Bookings</Link>.
-      </p>
+      </>} />
     );
   }
 
   return (
-    <ul className="mt-6 space-y-4">
+    <ul className="mt-6 grid gap-4 lg:grid-cols-2">
       {reviews.map((r) => (
-        <li key={r.id} className={`rounded-card bg-white p-5 shadow-sm ${r.published ? "" : "opacity-60 ring-2 ring-coral-500/30"}`}>
+        <li key={r.id} className={`rounded-2xl bg-white p-5 shadow-sm ring-1 transition hover:shadow-md ${r.published ? "ring-ink/5" : "opacity-70 ring-2 ring-coral-500/30"}`}>
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <span className="flex gap-0.5" role="img" aria-label={`${r.rating} out of 5 stars`}>
@@ -80,7 +80,7 @@ async function ReviewList() {
           </div>
           {r.title && <p className="mt-3 font-semibold">{r.title}</p>}
           <p className="mt-1 whitespace-pre-line text-ink/80">{r.body}</p>
-          {!r.published && <p className="mt-2 text-sm font-medium text-coral-600">Hidden from the tour page</p>}
+          {!r.published && <p className="mt-3"><Badge tone="coral"><EyeOff className="size-3" /> Hidden from the tour page</Badge></p>}
         </li>
       ))}
     </ul>

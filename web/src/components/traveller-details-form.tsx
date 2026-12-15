@@ -2,7 +2,7 @@
 
 import { useActionState } from "react";
 import { AlertCircle, Loader2 } from "lucide-react";
-import { submitDetails, type DetailsState } from "@/app/checkout/actions";
+import { submitDetails, type DetailsState } from "@/app/(site)/checkout/actions";
 
 type Props = {
   selection: { departure: string; adults: number; children: number; extras: string[] };

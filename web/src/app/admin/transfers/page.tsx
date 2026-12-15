@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import Link from "next/link";
 import { connection } from "next/server";
-import { Mail, PlaneLanding, PlaneTakeoff } from "lucide-react";
+import { CarFront, Mail, PlaneLanding, PlaneTakeoff } from "lucide-react";
+import { Badge, EmptyState, PageHeader, PanelSkeleton, StatusTabs } from "@/components/admin/ui";
 import { WhatsAppIcon } from "@/components/whatsapp";
 import { db } from "@/lib/db";
 import { requireRole } from "@/lib/auth-guards";
@@ -26,9 +26,8 @@ const when = new Intl.DateTimeFormat("en-GB", {
 export default function AdminTransfersPage({ searchParams }: PageProps<"/admin/transfers">) {
   return (
     <>
-      <h1 className="font-display text-3xl text-brand-700">Airport transfers</h1>
-      <p className="mt-1 text-ink/60">Requests from the transfer pages. Soonest pickup first. Times are Sri Lanka time.</p>
-      <Suspense fallback={<div className="mt-6 h-64 animate-pulse rounded-card bg-white" />}>
+      <PageHeader title="Airport transfers" description="Requests from the transfer pages. Soonest pickup first, in Sri Lanka time." />
+      <Suspense fallback={<PanelSkeleton />}>
         <TransferList searchParams={searchParams} />
       </Suspense>
     </>
@@ -53,17 +52,10 @@ async function TransferList({ searchParams }: { searchParams: PageProps<"/admin/
 
   return (
     <>
-      <nav className="mt-6 flex flex-wrap gap-2" aria-label="Transfer status">
-        {TABS.map((t) => (
-          <Link key={t.status} href={`/admin/transfers?status=${t.status}`} aria-current={t.status === status ? "page" : undefined}
-            className={`rounded-full px-4 py-1.5 text-sm ${t.status === status ? "bg-brand-700 text-white" : "bg-white ring-1 ring-brand-100 hover:bg-brand-50"}`}>
-            {t.label} <span className="opacity-70">({countOf(t.status)})</span>
-          </Link>
-        ))}
-      </nav>
+      <StatusTabs label="Transfer status" tabs={TABS} current={status} countOf={countOf} href={(st) => `/admin/transfers?status=${st}`} />
 
       {rows.length === 0 ? (
-        <p className="mt-6 rounded-card bg-white p-8 text-center text-ink/60 shadow-sm">No transfer requests here.</p>
+        <EmptyState icon={CarFront} title="No transfer requests here" text="Requests from the Mattala and Katunayake pages arrive under New." />
       ) : (
         <ul className="mt-6 space-y-4">
           {rows.map((r) => {
@@ -75,18 +67,18 @@ async function TransferList({ searchParams }: { searchParams: PageProps<"/admin/
             const first = r.leadName.trim().split(/\s+/)[0];
             const Icon = arriving ? PlaneLanding : PlaneTakeoff;
             return (
-              <li key={r.id} className="rounded-card bg-white p-5 shadow-sm sm:p-6">
+              <li key={r.id} className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-ink/5 transition hover:shadow-md sm:p-6">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
-                    <p className="font-mono text-sm font-semibold text-brand-700">{r.reference}</p>
-                    <p className="mt-1 flex items-center gap-2 text-lg font-semibold"><Icon className="size-5 text-gold-700" /> {route}</p>
+                    <p className="flex items-center gap-2"><span className="font-mono text-xs font-semibold text-brand-700">{r.reference}</span><Badge tone={arriving ? "brand" : "gold"}>{arriving ? "Arrival" : "Departure"}</Badge></p>
+                    <p className="mt-1 flex items-center gap-2 text-lg font-semibold"><span className="grid size-8 place-items-center rounded-lg bg-gold-300/25"><Icon className="size-4 text-gold-700" /></span> {route}</p>
                     <p className="text-ink/70">
                       {arriving ? "Lands" : "Pickup"} {when.format(r.pickupAt)}
                       {r.flight && <> · flight <span className="font-mono">{r.flight}</span></>}
                     </p>
                   </div>
                   <p className="text-right">
-                    <span className="block text-2xl font-bold text-brand-900">${r.price.toNumber()}</span>
+                    <span className="block text-2xl font-bold tabular-nums text-ink">${r.price.toNumber()}</span>
                     <span className="text-sm text-ink/55">{r.passengers} pax · {r.vehicle}</span>
                   </p>
                 </div>
@@ -96,9 +88,9 @@ async function TransferList({ searchParams }: { searchParams: PageProps<"/admin/
                   {r.address && <p><span className="text-ink/50">{arriving ? "Drop-off" : "Pickup"}:</span> {r.address}</p>}
                   {r.luggage && <p><span className="text-ink/50">Luggage:</span> {r.luggage}</p>}
                 </div>
-                {r.notes && <p className="mt-3 rounded-xl bg-sand-50 p-3 text-sm whitespace-pre-line italic text-ink/75">“{r.notes}”</p>}
+                {r.notes && <p className="mt-3 rounded-xl bg-sand-50 p-3 ring-1 ring-sand-100 text-sm whitespace-pre-line italic text-ink/75">“{r.notes}”</p>}
 
-                <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-3 border-t border-brand-50 pt-4 text-sm">
+                <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-3 border-t border-ink/5 pt-4 text-sm">
                   <a href={`https://wa.me/${phone}?text=${encodeURIComponent(`Hi ${first}, this is RJ Premier Tours about your transfer ${r.reference} (${route}, ${when.format(r.pickupAt)}).`)}`}
                     target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-[#128C7E] hover:underline">
                     <WhatsAppIcon className="size-4" /> {r.leadPhone}
@@ -109,10 +101,10 @@ async function TransferList({ searchParams }: { searchParams: PageProps<"/admin/
                   </a>
                   <form action={updateTransferStatusAction} className="ml-auto flex items-center gap-2">
                     <input type="hidden" name="id" value={r.id} />
-                    <select name="status" defaultValue={r.status} aria-label="Status" className="rounded-lg bg-white px-3 py-2 ring-1 ring-brand-100">
+                    <select name="status" defaultValue={r.status} aria-label="Status" className="rounded-lg bg-white px-3 py-2 ring-1 ring-ink/10 focus:ring-2 focus:ring-brand-500 focus:outline-none">
                       {TABS.map((t) => <option key={t.status} value={t.status}>{t.label}</option>)}
                     </select>
-                    <button className="rounded-lg bg-brand-700 px-4 py-2 font-semibold text-white hover:bg-brand-900">Save</button>
+                    <button className="rounded-lg bg-brand-950 px-4 py-2 shadow-sm font-semibold text-white hover:bg-brand-900">Save</button>
                   </form>
                 </div>
               </li>

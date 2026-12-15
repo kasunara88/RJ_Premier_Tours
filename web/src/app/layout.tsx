@@ -1,10 +1,5 @@
 import type { Metadata } from "next";
 import { Playfair_Display, Plus_Jakarta_Sans } from "next/font/google";
-import { Suspense } from "react";
-import { SiteHeader, SiteHeaderSkeleton } from "@/components/site-header";
-import { FloatingWhatsApp } from "@/components/whatsapp";
-import { SiteFooter } from "@/components/site-footer";
-import { ScrollReveal } from "@/components/scroll-reveal";
 import "./globals.css";
 
 const jakarta = Plus_Jakarta_Sans({ variable: "--font-jakarta", subsets: ["latin"] });
@@ -30,15 +25,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${jakarta.variable} ${playfair.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col font-sans">
-        <Suspense fallback={<SiteHeaderSkeleton />}>
-          <SiteHeader />
-        </Suspense>
-        {children}
-        <SiteFooter />
-        <FloatingWhatsApp />
-        <ScrollReveal />
-      </body>
+      {/* The public site's header and footer live in (site)/layout.tsx; the admin app has its own shell. */}
+      <body className="min-h-full flex flex-col font-sans">{children}</body>
     </html>
   );
 }

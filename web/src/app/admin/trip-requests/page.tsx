@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import Link from "next/link";
 import { connection } from "next/server";
-import { Mail } from "lucide-react";
+import { Mail, Map } from "lucide-react";
+import { EmptyState, PageHeader, PanelSkeleton, StatusTabs } from "@/components/admin/ui";
 import { WhatsAppIcon } from "@/components/whatsapp";
 import { db } from "@/lib/db";
 import { requireRole } from "@/lib/auth-guards";
@@ -29,9 +29,8 @@ const day = (d: Date) => d.toISOString().slice(0, 10);
 export default function AdminTripRequestsPage({ searchParams }: PageProps<"/admin/trip-requests">) {
   return (
     <>
-      <h1 className="font-display text-3xl text-brand-700">Trip requests</h1>
-      <p className="mt-1 text-ink/60">From the &ldquo;Plan my trip&rdquo; form. Newest first.</p>
-      <Suspense fallback={<div className="mt-6 h-64 animate-pulse rounded-card bg-white" />}>
+      <PageHeader title="Trip requests" description="Tailor-made trips from the “Plan my trip” form. Newest first." />
+      <Suspense fallback={<PanelSkeleton />}>
         <RequestList searchParams={searchParams} />
       </Suspense>
     </>
@@ -53,17 +52,10 @@ async function RequestList({ searchParams }: { searchParams: PageProps<"/admin/t
 
   return (
     <>
-      <nav className="mt-6 flex flex-wrap gap-2" aria-label="Request status">
-        {TABS.map((t) => (
-          <Link key={t.status} href={`/admin/trip-requests?status=${t.status}`} aria-current={t.status === status ? "page" : undefined}
-            className={`rounded-full px-4 py-1.5 text-sm ${t.status === status ? "bg-brand-700 text-white" : "bg-white ring-1 ring-brand-100 hover:bg-brand-50"}`}>
-            {t.label} <span className="opacity-70">({countOf(t.status)})</span>
-          </Link>
-        ))}
-      </nav>
+      <StatusTabs label="Request status" tabs={TABS} current={status} countOf={countOf} href={(st) => `/admin/trip-requests?status=${st}`} />
 
       {requests.length === 0 ? (
-        <p className="mt-6 rounded-card bg-white p-8 text-center text-ink/60 shadow-sm">No trip requests here.</p>
+        <EmptyState icon={Map} title="No trip requests here" text="Requests from the Plan my trip form arrive under New." />
       ) : (
         <ul className="mt-6 space-y-4">
           {requests.map((r) => {
@@ -85,10 +77,10 @@ async function RequestList({ searchParams }: { searchParams: PageProps<"/admin/t
             ].filter(([, v]) => v);
 
             return (
-              <li key={r.id} className="rounded-card bg-white p-5 shadow-sm sm:p-6">
+              <li key={r.id} className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-ink/5 transition hover:shadow-md sm:p-6">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
-                    <p className="font-mono text-sm font-semibold text-brand-700">{r.reference}</p>
+                    <p className="font-mono text-xs font-semibold text-brand-700">{r.reference}</p>
                     <p className="mt-1 text-lg font-semibold">
                       {r.leadName}
                       {r.leadCountry && <span className="font-normal text-ink/60"> · {r.leadCountry}</span>}
@@ -104,7 +96,7 @@ async function RequestList({ searchParams }: { searchParams: PageProps<"/admin/t
                       </a>
                     </div>
                   </div>
-                  <p className="text-sm text-ink/50">Received {received.format(r.createdAt)}</p>
+                  <p className="rounded-md bg-ink/5 px-2 py-0.5 text-xs text-ink/55">Received {received.format(r.createdAt)}</p>
                 </div>
 
                 <dl className="mt-4 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
@@ -115,22 +107,22 @@ async function RequestList({ searchParams }: { searchParams: PageProps<"/admin/t
                     </div>
                   ))}
                 </dl>
-                {r.notes && <p className="mt-3 rounded-xl bg-sand-50 p-3 text-sm whitespace-pre-line italic text-ink/75">“{r.notes}”</p>}
+                {r.notes && <p className="mt-3 rounded-xl bg-sand-50 p-3 ring-1 ring-sand-100 text-sm whitespace-pre-line italic text-ink/75">“{r.notes}”</p>}
 
-                <form action={updateTripRequestAction} className="mt-4 flex flex-wrap items-end gap-3 border-t border-brand-50 pt-4">
+                <form action={updateTripRequestAction} className="mt-4 flex flex-wrap items-end gap-3 border-t border-ink/5 pt-4">
                   <input type="hidden" name="id" value={r.id} />
                   <label className="text-sm">
                     <span className="block text-ink/60">Status</span>
-                    <select name="status" defaultValue={r.status} className="mt-1 rounded-lg bg-white px-3 py-2 ring-1 ring-brand-100">
+                    <select name="status" defaultValue={r.status} className="mt-1 rounded-lg bg-white px-3 py-2 ring-1 ring-ink/10 focus:ring-2 focus:ring-brand-500 focus:outline-none">
                       {TABS.map((t) => <option key={t.status} value={t.status}>{t.label}</option>)}
                     </select>
                   </label>
                   <label className="min-w-60 flex-1 text-sm">
                     <span className="block text-ink/60">Private notes</span>
                     <input name="adminNotes" defaultValue={r.adminNotes ?? ""} maxLength={4000} placeholder="Only the RJ team sees this"
-                      className="mt-1 w-full rounded-lg px-3 py-2 ring-1 ring-brand-100" />
+                      className="mt-1 w-full rounded-lg px-3 py-2 ring-1 ring-ink/10 focus:ring-2 focus:ring-brand-500 focus:outline-none" />
                   </label>
-                  <button className="rounded-lg bg-brand-700 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-900">Save</button>
+                  <button className="rounded-lg bg-brand-950 px-4 py-2 shadow-sm text-sm font-semibold text-white hover:bg-brand-900">Save</button>
                 </form>
               </li>
             );

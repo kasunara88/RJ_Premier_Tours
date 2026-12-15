@@ -15,7 +15,7 @@ const check = (label: string, ok: boolean, extra = "") => {
 const seats = async (id: string) => (await db.tourAvailability.findUniqueOrThrow({ where: { id } })).booked;
 
 async function main() {
-  const tour = await db.tour.findUniqueOrThrow({ where: { slug: "sigiriya-rock-sunrise-climb" } });
+  const tour = await db.tour.findUniqueOrThrow({ where: { slug: "ella-nine-arch-bridge-and-little-adams-peak" } }); // a published shared-group tour
   const dep = await db.tourAvailability.create({
     data: { tourId: tour.id, startsAt: new Date(Date.now() + 300 * 86_400_000), capacity: 5 },
   });
@@ -67,7 +67,8 @@ async function main() {
 
     // 8. Price comes from the database.
     const priced = await db.booking.findFirstOrThrow({ where: { availabilityId: dep.id, leadEmail: "last@test.invalid" } });
-    check("price is from the database ($65 × 1)", priced.total.toNumber() === 65, `total=${priced.total}`);
+    const expected = tour.basePrice.toNumber();
+    check(`price is from the database ($${expected} × 1)`, priced.total.toNumber() === expected, `total=${priced.total}`);
   } finally {
     await db.bookingExtra.deleteMany({ where: { booking: { availabilityId: dep.id } } });
     const del = await db.booking.deleteMany({ where: { availabilityId: dep.id } });
