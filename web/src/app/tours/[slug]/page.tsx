@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
+import { Suspense, ViewTransition } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
@@ -7,9 +7,11 @@ import {
 } from "lucide-react";
 import { WhatsAppButton } from "@/components/whatsapp";
 import { tourEnquiry, whatsappEnabled } from "@/lib/whatsapp";
-import { BookingPanel } from "@/components/booking-panel";
+import { TourBooking } from "@/components/tour-booking";
+import { getSession } from "@/lib/session";
+import { db } from "@/lib/db";
 import { TourImage } from "@/components/tour-image";
-import { formatDuration, formatPrice } from "@/lib/format";
+import { formatDuration } from "@/lib/format";
 import { getDepartures, getTour, type TourDetail } from "@/lib/tours";
 
 const LANGUAGE_NAMES = new Intl.DisplayNames(["en"], { type: "language" });
@@ -22,6 +24,13 @@ export async function generateMetadata({ params }: PageProps<"/tours/[slug]">): 
     description: tour.summary,
     openGraph: { title: tour.title, description: tour.summary, type: "website" },
   };
+}
+
+/** Pre-build every published tour, so the page (and the photo morph from its card) is ready instantly.
+ *  Tours published later still render on their first visit. */
+export async function generateStaticParams() {
+  const tours = await db.tour.findMany({ where: { status: "PUBLISHED" }, select: { slug: true } });
+  return tours.map((t) => ({ slug: t.slug }));
 }
 
 export default function TourPage({ params }: PageProps<"/tours/[slug]">) {
@@ -41,32 +50,7 @@ async function TourContent({ params }: { params: PageProps<"/tours/[slug]">["par
   return (
     <>
       <TourJsonLd tour={tour} />
-      <div className="mx-auto max-w-6xl px-6 pt-6">
-        <nav aria-label="Breadcrumb" className="flex items-center gap-1 text-sm text-ink/50">
-          <Link href="/tours" className="hover:text-brand-700">Tours</Link>
-          <ChevronRight className="size-4" />
-          <Link href={`/destinations/${tour.destination.slug}`} className="hover:text-brand-700">{tour.destination.name}</Link>
-        </nav>
-
-        <h1 className="font-display mt-3 text-3xl leading-tight text-ink sm:text-4xl">{tour.title}</h1>
-        <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-ink/70">
-          {tour.isVerified && (
-            <span className="flex items-center gap-1 font-semibold text-brand-700">
-              <BadgeCheck className="size-4 text-gold-500" /> RJ Verified
-            </span>
-          )}
-          {tour.ratingCount > 0 ? (
-            <a href="#reviews" className="flex items-center gap-1 hover:text-brand-700">
-              <Star className="size-4 fill-gold-500 text-gold-500" /> {tour.ratingAvg.toFixed(1)} ({tour.ratingCount} reviews)
-            </a>
-          ) : (
-            <span className="text-palm-600">New tour</span>
-          )}
-          <span className="flex items-center gap-1"><MapPin className="size-4" /> {tour.destination.name}</span>
-        </div>
-
-        <Gallery tour={tour} />
-      </div>
+      <TourHero tour={tour} />
 
       <div className="mx-auto grid max-w-6xl gap-10 px-6 py-10 lg:grid-cols-[1fr_380px]">
         <article className="min-w-0 space-y-10">
@@ -164,30 +148,23 @@ async function TourContent({ params }: { params: PageProps<"/tours/[slug]">["par
 
         <aside id="book" aria-label="Book this tour" className="scroll-mt-24 outline-none">
           <div className="lg:sticky lg:top-24">
-            <Suspense fallback={<div className="h-[560px] animate-pulse rounded-card bg-white" />}>
-              <LiveBookingPanel tour={tour} />
+            <Suspense fallback={<div className="h-[380px] animate-pulse rounded-card bg-white" />}>
+              <LiveBooking tour={tour} />
             </Suspense>
           </div>
         </aside>
-      </div>
-
-      {/* Mobile: keep the price and booking button in reach */}
-      <div className="sticky bottom-0 z-10 flex items-center justify-between border-t border-brand-100 bg-white px-6 py-3 lg:hidden">
-        <p className="text-sm text-ink/60">
-          from <span className="text-lg font-semibold text-brand-700">{formatPrice(tour.basePrice, tour.currency)}</span>
-        </p>
-        <a href="#book" className="rounded-lg bg-coral-500 px-5 py-2.5 font-semibold text-white">Check availability</a>
       </div>
     </>
   );
 }
 
 /** Availability is read live on every request; tour content above is cached. */
-async function LiveBookingPanel({ tour }: { tour: TourDetail }) {
-  const departures = await getDepartures(tour.id);
+async function LiveBooking({ tour }: { tour: TourDetail }) {
+  const [departures, session] = await Promise.all([getDepartures(tour.id), getSession()]);
   return (
-    <BookingPanel
+    <TourBooking
       departures={departures}
+      defaults={{ name: session?.user?.name ?? null, email: session?.user?.email ?? null }}
       tour={{
         slug: tour.slug,
         title: tour.title,
@@ -204,34 +181,65 @@ async function LiveBookingPanel({ tour }: { tour: TourDetail }) {
   );
 }
 
-function Gallery({ tour }: { tour: TourDetail }) {
+/** Full-width photo header. The photo slowly drifts, and grows here from the tour card (view transition). */
+function TourHero({ tour }: { tour: TourDetail }) {
   const [main, ...rest] = tour.images;
   const icon = tour.categories[0]?.icon;
-  if (rest.length === 0) {
-    // One photo (or none yet): a single wide banner instead of a half-empty grid.
-    return (
-      <div className="relative mt-6 h-64 overflow-hidden rounded-card sm:h-80">
-        <TourImage image={main ?? null} slug={tour.slug} icon={icon} title={tour.title} priority sizes="(min-width: 1152px) 1152px, 100vw" />
-      </div>
-    );
-  }
   return (
-    <div className="mt-6 grid h-72 gap-2 overflow-hidden rounded-card sm:h-96 sm:grid-cols-4 sm:grid-rows-2">
-      <div className="relative sm:col-span-2 sm:row-span-2">
-        <TourImage image={main ?? null} slug={tour.slug} icon={icon} title={tour.title} priority sizes="(min-width: 640px) 50vw, 100vw" />
-      </div>
-      {rest.slice(0, 4).map((img) => (
-        <div key={img.key} className="relative hidden sm:block">
-          <TourImage image={img} title={tour.title} sizes="25vw" />
+    <>
+      <section className="relative isolate h-[62svh] min-h-[440px] max-h-[640px] overflow-hidden bg-brand-950 text-white">
+        <ViewTransition name={`tour-photo-${tour.slug}`} share="morph" default="none">
+          <div className="absolute inset-0 -z-10">
+            <div className="absolute inset-0 motion-safe:animate-[drift_22s_ease-in-out_infinite_alternate]">
+              <TourImage image={main ?? null} slug={tour.slug} icon={icon} title={tour.title} priority sizes="100vw" />
+            </div>
+          </div>
+        </ViewTransition>
+        <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-brand-950/95 via-brand-950/35 to-brand-950/10" />
+
+        <div className="mx-auto flex h-full max-w-6xl flex-col justify-end px-6 pb-10 [text-shadow:0_2px_18px_rgb(4_33_42/0.55)] motion-safe:animate-fade-up">
+          <nav aria-label="Breadcrumb" className="flex items-center gap-1 text-sm text-white/75">
+            <Link href="/tours" className="hover:text-white">Tours</Link>
+            <ChevronRight className="size-4" />
+            <Link href={`/destinations/${tour.destination.slug}`} className="hover:text-white">{tour.destination.name}</Link>
+          </nav>
+          <h1 className="mt-3 max-w-3xl text-4xl leading-tight sm:text-5xl">{tour.title}</h1>
+          <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-white/85">
+            {tour.isVerified && (
+              <span className="flex items-center gap-1 font-semibold"><BadgeCheck className="size-4 text-gold-300" /> RJ Verified</span>
+            )}
+            {tour.ratingCount > 0 ? (
+              <a href="#reviews" className="flex items-center gap-1 hover:text-white">
+                <Star className="size-4 fill-gold-300 text-gold-300" /> {tour.ratingAvg.toFixed(1)} ({tour.ratingCount} reviews)
+              </a>
+            ) : (
+              <span className="rounded-full bg-white/15 px-2.5 py-0.5 text-xs font-semibold backdrop-blur">New tour</span>
+            )}
+            <span className="flex items-center gap-1"><MapPin className="size-4" /> {tour.destination.name}</span>
+            <span className="flex items-center gap-1"><Clock className="size-4" /> {formatDuration(tour.durationMinutes)}</span>
+          </div>
         </div>
-      ))}
-    </div>
+      </section>
+
+      {rest.length > 0 && (
+        <div className="mx-auto max-w-6xl px-6">
+          <ul className="-mt-6 flex gap-3 overflow-x-auto pb-2 [scrollbar-width:none]">
+            {rest.slice(0, 6).map((img, i) => (
+              <li key={img.key} data-reveal style={{ "--reveal-delay": `${i * 70}ms` } as React.CSSProperties}
+                className="relative h-28 w-44 shrink-0 overflow-hidden rounded-2xl shadow-lg ring-4 ring-sand-50 sm:h-32 sm:w-52">
+                <TourImage image={img} title={tour.title} sizes="208px" />
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </>
   );
 }
 
 function Section({ title, id, children }: { title: string; id?: string; children: React.ReactNode }) {
   return (
-    <section id={id} className="scroll-mt-6">
+    <section id={id} data-reveal className="scroll-mt-24">
       <h2 className="font-display mb-4 text-2xl text-brand-700">{title}</h2>
       {children}
     </section>
@@ -274,10 +282,12 @@ function TourJsonLd({ tour }: { tour: TourDetail }) {
 
 function TourSkeleton() {
   return (
-    <div className="mx-auto max-w-6xl px-6 pt-6">
-      <div className="h-4 w-40 animate-pulse rounded bg-brand-50" />
-      <div className="mt-4 h-10 w-2/3 animate-pulse rounded bg-brand-50" />
-      <div className="mt-6 h-72 animate-pulse rounded-card bg-brand-50 sm:h-96" />
+    <div>
+      <div className="h-[62svh] min-h-[440px] max-h-[640px] animate-pulse bg-brand-900" />
+      <div className="mx-auto mt-10 grid max-w-6xl gap-10 px-6 lg:grid-cols-[1fr_380px]">
+        <div className="h-64 animate-pulse rounded-card bg-white" />
+        <div className="h-[380px] animate-pulse rounded-card bg-white" />
+      </div>
     </div>
   );
 }

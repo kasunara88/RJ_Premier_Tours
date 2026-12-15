@@ -8,6 +8,7 @@ import { BookingSteps } from "@/components/booking-steps";
 import { CopyButton } from "@/components/copy-button";
 import { TourImage } from "@/components/tour-image";
 import { cancellationLine, cancellationTerms } from "@/lib/cancellation";
+import { bookingWhatsAppMessage, describeGuests } from "@/lib/booking-messages";
 import { WhatsAppButton } from "@/components/whatsapp";
 import { getBookingForViewer } from "@/lib/bookings";
 import { formatDay, formatDuration, formatPrice, formatTime } from "@/lib/format";
@@ -46,14 +47,13 @@ async function BookingView({ params, searchParams }: PageProps<"/bookings/[refer
   const tz = b.tour.timezone;
   const startsAt = b.availability.startsAt;
   const when = `${formatDay(startsAt, tz)} at ${formatTime(startsAt, tz)}`;
-  const guests = `${b.adults} adult${b.adults > 1 ? "s" : ""}${b.children ? `, ${b.children} child${b.children > 1 ? "ren" : ""}` : ""}`;
+  const guests = describeGuests(b.adults, b.children);
   const total = formatPrice(b.total, b.currency);
   const holdUntil = b.holdExpiresAt ? `${formatDay(b.holdExpiresAt, tz)}, ${formatTime(b.holdExpiresAt, tz)}` : null;
 
-  const confirmMessage =
-    `Hi RJ Premier Tours! Please confirm my booking ${b.reference}: ` +
-    `"${b.tour.title}", ${when}, ${guests}. Total ${total}. Name: ${b.leadName}.` +
-    (b.pickupLocation ? ` Pickup: ${b.pickupLocation}.` : "");
+  const confirmMessage = bookingWhatsAppMessage({
+    reference: b.reference, tourTitle: b.tour.title, when, guests, total, leadName: b.leadName, pickupLocation: b.pickupLocation,
+  });
 
   const status = {
     PENDING: {

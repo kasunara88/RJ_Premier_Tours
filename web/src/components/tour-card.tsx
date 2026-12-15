@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ViewTransition } from "react";
 import { BadgeCheck, Clock, MapPin, ShieldCheck, Star } from "lucide-react";
 import { formatDuration, formatPrice } from "@/lib/format";
 import type { TourCardData } from "@/lib/tours";
@@ -11,15 +12,20 @@ export function TourCard({ tour, priority }: { tour: TourCardData; priority?: bo
       className="group flex flex-col overflow-hidden rounded-card bg-white shadow-sm ring-1 ring-ink/5 transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-brand-900/10"
     >
       <div className="relative aspect-[4/3] overflow-hidden">
-        <TourImage
-          image={tour.image}
-          slug={tour.slug}
-          icon={tour.icon}
-          title={tour.title}
-          priority={priority}
-          sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-          className="object-cover transition duration-700 group-hover:scale-105"
-        />
+        {/* Same name as the tour page header: the photo grows into it on navigation */}
+        <ViewTransition name={`tour-photo-${tour.slug}`} share="morph" default="none">
+          <div className="absolute inset-0">
+            <TourImage
+              image={tour.image}
+              slug={tour.slug}
+              icon={tour.icon}
+              title={tour.title}
+              priority={priority}
+              sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+              className="object-cover transition duration-700 group-hover:scale-105"
+            />
+          </div>
+        </ViewTransition>
         <div aria-hidden className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/45 to-transparent" />
         {tour.isVerified && (
           <span className="absolute left-3 top-3 flex items-center gap-1 rounded-full bg-white/95 px-2.5 py-1 text-xs font-semibold text-brand-700 shadow-sm backdrop-blur">

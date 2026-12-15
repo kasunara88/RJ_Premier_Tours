@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { createBookingRequest } from "@/lib/bookings";
 import { getSession } from "@/lib/session";
-import { bookingRules } from "@/config/booking";
+import { bookingFailureMessage } from "@/lib/booking-messages";
 
 const detailsSchema = z.object({
   departure: z.string().min(1).max(40),
@@ -32,12 +32,6 @@ export type DetailsState = {
   errors?: Partial<Record<string, string>>;
   message?: string;
   values?: Record<string, string>;
-};
-
-const reasonMessages = {
-  unavailable: "Sorry, this departure is no longer available. Please choose another date.",
-  too_many_guests: "That group is larger than this tour allows. Message us on WhatsApp for a private tour.",
-  too_many_pending: `You already have ${bookingRules.maxPendingPerEmail} booking requests waiting for confirmation. Please confirm those on WhatsApp first.`,
 };
 
 export async function submitDetails(_prev: DetailsState, formData: FormData): Promise<DetailsState> {
@@ -75,15 +69,7 @@ export async function submitDetails(_prev: DetailsState, formData: FormData): Pr
     userId: session?.user?.id,
   });
 
-  if (!result.ok) {
-    const message =
-      result.reason === "sold_out"
-        ? result.spotsLeft
-          ? `Someone just booked before you: only ${result.spotsLeft} spot${result.spotsLeft === 1 ? "" : "s"} left now. Please reduce your group or pick another date.`
-          : "Someone just booked the last seats on this departure. Please pick another date."
-        : reasonMessages[result.reason];
-    return { message, values };
-  }
+  if (!result.ok) return { message: bookingFailureMessage(result), values };
 
   redirect(`/bookings/${result.reference}?key=${result.accessToken}`);
 }

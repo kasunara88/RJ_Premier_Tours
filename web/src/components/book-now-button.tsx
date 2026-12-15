@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import { CalendarCheck } from "lucide-react";
+import { requestOpenBooking } from "@/lib/booking-events";
 
 /**
  * The header's main call to action.
- * On a tour page (which has a #book booking panel) it scrolls to the panel
- * and moves keyboard focus there; everywhere else it opens /tours.
+ * On a tour page it opens the booking sheet (or, if the tour has no open
+ * dates, scrolls to the #book panel); everywhere else it opens /tours.
  * Works without JavaScript as a plain link to /tours.
  */
 export function BookNowButton({ className = "" }: { className?: string }) {
@@ -14,6 +15,7 @@ export function BookNowButton({ className = "" }: { className?: string }) {
     const panel = document.getElementById("book");
     if (!panel) return; // not a tour page: follow the link
     e.preventDefault();
+    if (requestOpenBooking()) return;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     panel.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
     // Move focus to the panel so keyboard and screen-reader users land there too.
