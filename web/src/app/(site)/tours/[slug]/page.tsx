@@ -164,7 +164,7 @@ async function TourContent({ params }: { params: PageProps<"/tours/[slug]">["par
                 <p className="font-display text-xl">Questions before you book?</p>
                 <p className="text-white/75">Chat with a real person on our local team, any time.</p>
               </div>
-              <WhatsAppButton message={tourEnquiry(tour.title)} variant="light" />
+              <WhatsAppButton country={tour.destination.country} message={tourEnquiry(tour.title)} variant="light" />
             </div>
           )}
 
@@ -200,6 +200,7 @@ async function LiveBooking({ tour }: { tour: TourDetail }) {
         depositPercent: tour.depositPercent,
         freeCancelHours: tour.freeCancelHours,
         timezone: tour.timezone,
+        country: tour.destination.country,
         maxGroupSize: tour.maxGroupSize,
         extras: tour.extras,
       }}

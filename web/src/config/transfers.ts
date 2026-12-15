@@ -1,3 +1,5 @@
+import type { CountryCode } from "@/config/countries";
+
 /**
  * Private airport transfers. Prices are per vehicle, in US$, 5% below the
  * DN Tours rates (rounded down to whole dollars). The same price applies in
@@ -9,6 +11,8 @@ export type TransferRoute = { id: string; to: string; km: number; minutes: numbe
 
 export type Airport = {
   slug: string;
+  /** Country the airport is in (see src/config/countries.ts). */
+  country: CountryCode;
   code: string;
   name: string;
   shortName: string;
@@ -40,6 +44,7 @@ const route = (to: string, km: number, minutes: number, price: number): Transfer
 export const airports: Airport[] = [
   {
     slug: "mattala-airport",
+    country: "LK",
     code: "HRI",
     name: "Mattala Rajapaksa International Airport",
     shortName: "Mattala Airport",
@@ -66,6 +71,7 @@ export const airports: Airport[] = [
   },
   {
     slug: "katunayake-airport",
+    country: "LK",
     code: "CMB",
     name: "Bandaranaike International Airport (Katunayake)",
     shortName: "Katunayake Airport",

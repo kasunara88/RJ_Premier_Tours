@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
+import { useMoney } from "@/components/currency";
 
 /**
  * Branded "max price" slider. It is still a real <input type="range"> underneath
@@ -41,7 +42,9 @@ export function PriceSlider({
   }
 
   const isAny = value >= max;
-  const text = isAny ? "Any price" : `Up to ${currencySymbol}${value}`;
+  const money = useMoney();
+  // The filter works in US$ (tour prices); the label shows the guest's currency.
+  const text = isAny ? "Any price" : money.converting() ? `Up to ${money.format(value)}` : `Up to ${currencySymbol}${value}`;
   const fill = ((value - min) / (max - min)) * 100;
 
   return (

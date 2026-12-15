@@ -171,7 +171,7 @@ export async function getBookingForViewer(reference: string, opts: { token?: str
       tour: {
         select: {
           title: true, slug: true, timezone: true, durationMinutes: true, freeCancelHours: true, meetingPoint: true,
-          destination: { select: { name: true } },
+          destination: { select: { name: true, country: true } },
           images: { select: { key: true, alt: true }, orderBy: { position: "asc" }, take: 1 },
         },
       },

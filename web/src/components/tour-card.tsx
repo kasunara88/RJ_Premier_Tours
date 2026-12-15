@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { ViewTransition } from "react";
 import { BadgeCheck, Clock, MapPin, ShieldCheck, Star } from "lucide-react";
-import { formatDuration, formatPrice } from "@/lib/format";
+import { formatDuration } from "@/lib/format";
+import { Money } from "@/components/currency";
 import type { TourCardData } from "@/lib/tours";
 import { TourImage } from "@/components/tour-image";
 
@@ -60,7 +61,7 @@ export function TourCard({ tour, priority }: { tour: TourCardData; priority?: bo
           </p>
           <p className="text-right leading-tight">
             <span className="block text-xs text-ink/50">from</span>
-            <span className="text-xl font-bold text-ink">{formatPrice(tour.basePrice, tour.currency)}</span>
+            <span className="text-xl font-bold text-ink"><Money amount={tour.basePrice} currency={tour.currency} /></span>
             <span className="text-xs text-ink/50"> / {tour.groupPrices.length ? "group" : "person"}</span>
           </p>
         </div>

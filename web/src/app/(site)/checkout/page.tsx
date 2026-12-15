@@ -5,7 +5,7 @@ import { connection } from "next/server";
 import { AlertTriangle, ArrowLeft, CalendarDays, CalendarX, Clock, MapPin, ShieldCheck, Users, Wallet } from "lucide-react";
 import { z } from "zod";
 import { db } from "@/lib/db";
-import { formatDay, formatDuration, formatPrice, formatTime } from "@/lib/format";
+import { formatDay, formatDuration, formatTime } from "@/lib/format";
 import { calculatePrice } from "@/lib/pricing";
 import { tourEnquiry } from "@/lib/whatsapp";
 import { WhatsAppButton } from "@/components/whatsapp";
@@ -16,6 +16,7 @@ import { bookingRules } from "@/config/booking";
 import { BookingSteps } from "@/components/booking-steps";
 import { TourImage } from "@/components/tour-image";
 import { cancellationLine, cancellationTerms } from "@/lib/cancellation";
+import { ChargedIn, Money } from "@/components/currency";
 
 export const metadata: Metadata = { title: "Your booking", robots: { index: false } };
 
@@ -59,7 +60,7 @@ async function Checkout({ searchParams }: { searchParams: PageProps<"/checkout">
       tour: {
         include: {
           extras: true,
-          destination: { select: { name: true } },
+          destination: { select: { name: true, country: true } },
           images: { select: { key: true, alt: true }, orderBy: { position: "asc" }, take: 1 },
         },
       },
@@ -132,6 +133,7 @@ async function Checkout({ searchParams }: { searchParams: PageProps<"/checkout">
             <ArrowLeft className="size-4" /> Change date or guests
           </Link>
           <WhatsAppButton
+            country={tour.destination.country}
             variant="outline"
             label="Question about this booking?"
             className="rounded-full! text-sm"
@@ -151,14 +153,15 @@ async function Checkout({ searchParams }: { searchParams: PageProps<"/checkout">
             {price.lines.map((l) => (
               <div key={l.label} className="flex justify-between gap-4">
                 <dt className="text-ink/65">{l.label}</dt>
-                <dd className="font-medium">{formatPrice(l.amount, tour.currency)}</dd>
+                <dd className="font-medium"><Money amount={l.amount} currency={tour.currency} /></dd>
               </div>
             ))}
           </dl>
           <div className="mt-4 flex items-baseline justify-between border-t border-ink/10 pt-4">
             <span className="font-semibold">Total</span>
-            <span className="text-3xl font-bold text-brand-900">{formatPrice(price.total, tour.currency)}</span>
+            <span className="text-3xl font-bold text-brand-900"><Money amount={price.total} currency={tour.currency} /></span>
           </div>
+          <ChargedIn amount={price.total} currency={tour.currency} className="mt-1 text-right" />
           <p className="mt-1 text-right text-xs text-ink/50">All taxes and fees included</p>
           <div className="mt-5 flex gap-3 rounded-2xl bg-palm-600/10 p-4 text-sm text-palm-600">
             <Wallet className="mt-0.5 size-5 shrink-0" />

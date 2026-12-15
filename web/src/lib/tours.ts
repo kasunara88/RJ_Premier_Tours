@@ -5,6 +5,7 @@ import { z } from "zod";
 import { db } from "@/lib/db";
 import { releaseExpiredHolds } from "@/lib/bookings";
 import type { Prisma } from "@/generated/prisma/client";
+import { DEFAULT_COUNTRY } from "@/config/countries";
 
 /*
  * Data access for tours.
@@ -39,6 +40,7 @@ const optionalText = z
 export const tourFiltersSchema = z.object({
   q: optionalText,
   destination: optionalText,
+  country: z.string().trim().regex(/^[A-Z]{2}$/).optional().catch(undefined),
   category: optionalText,
   duration: z.enum(Object.keys(DURATIONS) as [keyof typeof DURATIONS]).optional().catch(undefined),
   maxPrice: z.coerce.number().positive().max(100_000).optional().catch(undefined),
@@ -75,7 +77,7 @@ export const cardSelect = {
   freeCancelHours: true,
   ratingAvg: true,
   ratingCount: true,
-  destination: { select: { name: true, slug: true } },
+  destination: { select: { name: true, slug: true, country: true } },
   images: { select: { key: true, alt: true }, orderBy: { position: "asc" }, take: 1 },
   categories: { select: { slug: true, icon: true } },
 } satisfies Prisma.TourSelect;
@@ -103,7 +105,7 @@ function dayRange(date: string) {
 export async function listTours(filters: TourFilters) {
   await connection(); // results depend on live availability
   await releaseExpiredHolds();
-  const { q, destination, category, duration, maxPrice, date, guests, sort } = filters;
+  const { q, destination, country, category, duration, maxPrice, date, guests, sort } = filters;
   const durationRange = duration ? DURATIONS[duration] : undefined;
   const minSpots = guests ?? 1;
 
@@ -116,7 +118,9 @@ export async function listTours(filters: TourFilters) {
         { destination: { name: { contains: q, mode: "insensitive" } } },
       ],
     }),
-    ...(destination && { destination: { slug: destination } }),
+    ...((destination || country) && {
+      destination: { ...(destination && { slug: destination }), ...(country && { country }) },
+    }),
     ...(category && { categories: { some: { slug: category } } }),
     ...(maxPrice && { basePrice: { lte: maxPrice } }),
     ...(durationRange && {
@@ -168,7 +172,7 @@ export async function getFilterOptions() {
   const [destinations, categories, priceAgg] = await Promise.all([
     db.destination.findMany({
       where: { isPublished: true, tours: { some: { status: "PUBLISHED" } } },
-      select: { slug: true, name: true },
+      select: { slug: true, name: true, country: true },
       orderBy: { name: "asc" },
     }),
     db.category.findMany({
@@ -179,7 +183,12 @@ export async function getFilterOptions() {
     db.tour.aggregate({ where: { status: "PUBLISHED" }, _max: { basePrice: true } }),
   ]);
 
-  return { destinations, categories, maxPrice: Math.ceil(priceAgg._max.basePrice?.toNumber() ?? 0) };
+  // Countries with at least one published tour, home country first.
+  const countries = [...new Set(destinations.map((d) => d.country))].sort((a, b) =>
+    a === DEFAULT_COUNTRY ? -1 : b === DEFAULT_COUNTRY ? 1 : a.localeCompare(b),
+  );
+
+  return { destinations, categories, countries, maxPrice: Math.ceil(priceAgg._max.basePrice?.toNumber() ?? 0) };
 }
 
 export async function getFeaturedTours(limit = 3) {
@@ -207,7 +216,7 @@ export async function getTour(slug: string) {
     where: { slug, status: "PUBLISHED" },
     include: {
       vendor: { select: { name: true, isHouse: true } },
-      destination: { select: { name: true, slug: true } },
+      destination: { select: { name: true, slug: true, country: true } },
       categories: { select: { name: true, slug: true, icon: true } },
       images: { orderBy: { position: "asc" }, select: { key: true, alt: true } },
       itinerary: { orderBy: { position: "asc" } },

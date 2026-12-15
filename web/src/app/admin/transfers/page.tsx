@@ -7,6 +7,7 @@ import { WhatsAppIcon } from "@/components/whatsapp";
 import { db } from "@/lib/db";
 import { requireRole } from "@/lib/auth-guards";
 import { getAirport } from "@/config/transfers";
+import { getCountry } from "@/config/countries";
 import { transferGuestMessage } from "@/lib/booking-messages";
 import type { TransferStatus } from "@/generated/prisma/enums";
 import { updateTransferStatusAction } from "./actions";
@@ -20,14 +21,14 @@ const TABS: { status: TransferStatus; label: string }[] = [
   { status: "CANCELLED", label: "Cancelled" },
 ];
 
-const when = new Intl.DateTimeFormat("en-GB", {
-  weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Colombo",
-});
+/** Pickup time in the airport's own time zone, e.g. "Wed 16 Dec, 16:20". */
+const whenIn = (timeZone: string) =>
+  new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone });
 
 export default function AdminTransfersPage({ searchParams }: PageProps<"/admin/transfers">) {
   return (
     <>
-      <PageHeader title="Airport transfers" description="Requests from the transfer pages. Soonest pickup first, in Sri Lanka time." />
+      <PageHeader title="Airport transfers" description="Requests from the transfer pages. Soonest pickup first, in each airport's local time." />
       <Suspense fallback={<PanelSkeleton />}>
         <TransferList searchParams={searchParams} />
       </Suspense>
@@ -66,6 +67,7 @@ async function TransferList({ searchParams }: { searchParams: PageProps<"/admin/
             const route = arriving ? `${airportName} → ${r.place}` : `${r.place} → ${airportName}`;
             const phone = r.leadPhone.replace(/\D/g, "");
             const Icon = arriving ? PlaneLanding : PlaneTakeoff;
+            const when = whenIn(getCountry(airport?.country).timeZone);
             return (
               <li key={r.id} className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-ink/5 transition hover:shadow-md sm:p-6">
                 <div className="flex flex-wrap items-start justify-between gap-3">

@@ -8,6 +8,7 @@ import {
   Highlights, IntroWithFacts, PlaceCard, PlaceHero, PlaceJsonLd, PlaceSkeleton, PlaceTours, pickPhoto,
 } from "@/components/places";
 import { PlanYourTrip } from "@/components/home/sections";
+import { getCountry } from "@/config/countries";
 
 export async function generateMetadata({ params }: PageProps<"/destinations/[slug]">): Promise<Metadata> {
   const { slug } = await params;
@@ -15,7 +16,7 @@ export async function generateMetadata({ params }: PageProps<"/destinations/[slu
   if (!d) return { title: "Destination not found" };
   const title = `${d.name} tours & travel guide`;
   const description =
-    paragraphs(d.description)[0]?.slice(0, 155) ?? `Tours and local tips for ${d.name}, Sri Lanka.`;
+    paragraphs(d.description)[0]?.slice(0, 155) ?? `Tours and local tips for ${d.name}, ${getCountry(d.country).name}.`;
   const photo = destinationPhotos[slug];
   return {
     title,
@@ -52,15 +53,15 @@ async function DestinationContent({ params }: { params: PageProps<"/destinations
         crumbs={crumbs}
         data={{
           "@type": "TouristDestination",
-          name: `${d.name}, Sri Lanka`,
+          name: `${d.name}, ${getCountry(d.country).name}`,
           description: paragraphs(d.description)[0],
-          containedInPlace: { "@type": "Country", name: "Sri Lanka" },
+          containedInPlace: { "@type": "Country", name: getCountry(d.country).name },
         }}
       />
       <PlaceHero
         photo={pickPhoto(d.heroKey, d.name, destinationPhotos[d.slug])}
         crumbs={crumbs}
-        eyebrow={d.region ? `${d.region}, Sri Lanka` : "Sri Lanka"}
+        eyebrow={d.region ? `${d.region}, ${getCountry(d.country).name}` : getCountry(d.country).name}
         title={d.name}
         tagline={d.tagline}
       />

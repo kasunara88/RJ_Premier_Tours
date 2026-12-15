@@ -34,7 +34,7 @@ export async function getDestinations() {
 
   const rows = await db.destination.findMany({
     where: { isPublished: true },
-    select: { ...summarySelect, region: true },
+    select: { ...summarySelect, region: true, country: true },
     orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
   });
   return rows.map(({ _count, ...d }) => ({ ...d, tourCount: _count.tours }));

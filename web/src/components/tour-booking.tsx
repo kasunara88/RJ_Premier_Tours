@@ -9,11 +9,13 @@ import {
 import { requestBooking, type SheetBookingResult } from "@/app/(site)/tours/[slug]/actions";
 import { CopyButton } from "@/components/copy-button";
 import { WhatsAppButton } from "@/components/whatsapp";
-import { formatDay, formatPrice, formatTime, localDateKey } from "@/lib/format";
+import { formatDay, formatTime, localDateKey } from "@/lib/format";
+import { ChargedIn, useMoney } from "@/components/currency";
 import { calculatePrice } from "@/lib/pricing";
 import type { Departure } from "@/lib/tours";
 import { tourEnquiry } from "@/lib/whatsapp";
 import { OPEN_BOOKING_EVENT } from "@/lib/booking-events";
+import { timeLabelFor } from "@/config/countries";
 
 export type BookingTour = {
   slug: string;
@@ -26,6 +28,8 @@ export type BookingTour = {
   depositPercent: number | null;
   freeCancelHours: number;
   timezone: string;
+  /** Country code of the tour's place, e.g. "LK" or "JP". */
+  country: string;
   maxGroupSize: number;
   extras: { id: string; name: string; price: number; perGuest: boolean }[];
 };
@@ -96,6 +100,7 @@ export function TourBooking({ tour, departures, defaults }: Props) {
     depositPercent: tour.depositPercent,
   });
   const shownTotal = useCountUp(total);
+  const money = useMoney();
 
   // The sheet can be opened from anywhere on the page (header "Book now").
   useEffect(() => {
@@ -176,14 +181,14 @@ export function TourBooking({ tour, departures, defaults }: Props) {
 
   const when = departure ? `${formatDay(new Date(departure.startsAt), tz)} at ${formatTime(new Date(departure.startsAt), tz)}` : null;
   const freeUntil = departure ? freeCancelUntil(departure.startsAt, tour.freeCancelHours, tz) : null;
-  const price = (n: number) => formatPrice(n, tour.currency);
+  const price = (n: number) => money.format(n, tour.currency);
 
   if (!days.length) {
     return (
       <div className="rounded-card bg-white p-6 shadow-lg ring-1 ring-brand-100/60">
         <p className="text-xl font-bold text-brand-900">No open dates right now</p>
         <p className="mt-2 text-sm text-ink/60">Message us on WhatsApp and we&apos;ll arrange a private date for you.</p>
-        <WhatsAppButton message={tourEnquiry(tour.title)} label="Ask for a date" className="mt-4 w-full rounded-full!" />
+        <WhatsAppButton country={tour.country} message={tourEnquiry(tour.title)} label="Ask for a date" className="mt-4 w-full rounded-full!" />
       </div>
     );
   }
@@ -219,7 +224,7 @@ export function TourBooking({ tour, departures, defaults }: Props) {
         <p className="mt-3 flex items-center justify-center gap-1.5 text-xs text-palm-600">
           <ShieldCheck className="size-4" /> Pay nothing now · free cancellation up to {tour.freeCancelHours}h before
         </p>
-        <WhatsAppButton variant="outline" label="Prefer to chat? Ask on WhatsApp" message={tourEnquiry(tour.title)}
+        <WhatsAppButton country={tour.country} variant="outline" label="Prefer to chat? Ask on WhatsApp" message={tourEnquiry(tour.title)}
           className="mt-4 w-full rounded-full! text-sm" />
       </div>
 
@@ -289,7 +294,7 @@ export function TourBooking({ tour, departures, defaults }: Props) {
                   {day && (
                     <div role="group" aria-label="Choose a start time">
                       <p className="flex items-center gap-2 text-sm font-semibold">
-                        <Clock className="size-4 text-brand-500" /> Start time <span className="font-normal text-ink/50">(Sri Lanka time)</span>
+                        <Clock className="size-4 text-brand-500" /> Start time <span className="font-normal text-ink/50">({timeLabelFor(tz)})</span>
                       </p>
                       <div className="mt-3 flex flex-wrap gap-2">
                         {day.list.map((d) => {
@@ -367,6 +372,7 @@ export function TourBooking({ tour, departures, defaults }: Props) {
                   <p className="mt-1 text-xs text-ink/50">
                     Taxes and fees included.{deposit ? ` Reserve with a ${price(deposit)} deposit, pay the rest on the day.` : " Nothing to pay today."}
                   </p>
+                  <ChargedIn amount={total} currency={tour.currency} className="mt-0.5" />
                 </div>
               </>
             )}
@@ -420,7 +426,7 @@ export function TourBooking({ tour, departures, defaults }: Props) {
                   </button>
                   <p className="mt-2 text-center text-xs leading-relaxed text-ink/55">
                     We hold your seats while we confirm on WhatsApp.{" "}
-                    {freeUntil ? `Free cancellation until ${freeUntil} (Sri Lanka time).` : "This tour starts soon, so free cancellation no longer applies."}
+                    {freeUntil ? `Free cancellation until ${freeUntil} (${timeLabelFor(tz)}).` : "This tour starts soon, so free cancellation no longer applies."}
                   </p>
                 </div>
               </form>
@@ -444,10 +450,10 @@ export function TourBooking({ tour, departures, defaults }: Props) {
                   <CopyButton value={done.reference} label="Copy" />
                 </div>
 
-                <WhatsAppButton message={done.whatsappMessage} label="Confirm on WhatsApp"
+                <WhatsAppButton country={tour.country} message={done.whatsappMessage} label="Confirm on WhatsApp"
                   className="mt-6 w-full rounded-full! py-4! text-lg shadow-lg shadow-[#25D366]/25" />
                 {done.holdUntil && (
-                  <p className="mt-3 text-sm text-ink/55">Seats held until {done.holdUntil} (Sri Lanka time).</p>
+                  <p className="mt-3 text-sm text-ink/55">Seats held until {done.holdUntil} ({timeLabelFor(tz)}).</p>
                 )}
 
                 <div className="mt-6 flex flex-col items-center gap-2">

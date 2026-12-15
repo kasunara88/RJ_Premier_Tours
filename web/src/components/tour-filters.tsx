@@ -86,6 +86,7 @@ export function TourFilterBar({ filters, options }: { filters: TourFilters; opti
   return (
     <Form ref={formRef} action="/tours" onSubmit={(e) => { tidyBeforeSubmit(e.currentTarget); closePanel(); }}>
       {/* Kept as they are while searching from the bar */}
+      {filters.country && <input type="hidden" name="country" value={filters.country} />}
       {filters.destination && <input type="hidden" name="destination" value={filters.destination} />}
       {filters.category && <input type="hidden" name="category" value={filters.category} />}
       {filters.sort !== "recommended" && <input type="hidden" name="sort" value={filters.sort} />}

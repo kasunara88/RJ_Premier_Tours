@@ -19,6 +19,8 @@ import { emailDashboardLink } from "./actions";
 import { maskEmail } from "@/lib/accounts";
 import { canReview, publicFirstName } from "@/lib/reviews";
 import { business, isVisible } from "@/config/business";
+import { ChargedIn, Money } from "@/components/currency";
+import { timeLabelFor } from "@/config/countries";
 
 export const metadata: Metadata = {
   title: "Your booking",
@@ -66,8 +68,8 @@ async function BookingView({ params, searchParams }: PageProps<"/bookings/[refer
       tone: "bg-gold-300/20 text-ink ring-gold-500/30",
       title: "Request received: your seats are held",
       text: whatsappEnabled
-        ? `Send us your booking on WhatsApp to confirm it. We'll hold your seats until ${holdUntil} (Sri Lanka time).`
-        : `We'll contact you on WhatsApp to confirm. Your seats are held until ${holdUntil} (Sri Lanka time).`,
+        ? `Send us your booking on WhatsApp to confirm it. We'll hold your seats until ${holdUntil} (${timeLabelFor(tz)}).`
+        : `We'll contact you on WhatsApp to confirm. Your seats are held until ${holdUntil} (${timeLabelFor(tz)}).`,
     },
     CONFIRMED: { icon: BadgeCheck, tone: "bg-palm-600/10 text-ink ring-palm-600/40", title: "Booking confirmed", text: "You're all set. We'll send your pickup details on WhatsApp before the tour." },
     EXPIRED: { icon: CircleX, tone: "bg-coral-500/10 text-ink ring-coral-500/40", title: "This hold has expired", text: "We didn't confirm this request in time, so the seats were released. You're welcome to book again." },
@@ -99,7 +101,7 @@ async function BookingView({ params, searchParams }: PageProps<"/bookings/[refer
         <p className="flex items-center gap-2.5 text-xl font-bold text-brand-900"><StatusIcon className="size-6 shrink-0" /> {status.title}</p>
         <p className="mt-2 text-ink/75">{status.text}</p>
         {b.status === "PENDING" && (
-          <WhatsAppButton message={confirmMessage} label="Confirm on WhatsApp"
+          <WhatsAppButton country={b.tour.destination.country} message={confirmMessage} label="Confirm on WhatsApp"
             className="mt-5 w-full rounded-full! py-4! text-lg shadow-lg shadow-[#25D366]/25 sm:w-auto sm:px-10!" />
         )}
         {(b.status === "EXPIRED" || b.status === "CANCELLED") && (
@@ -187,11 +189,12 @@ async function BookingView({ params, searchParams }: PageProps<"/bookings/[refer
             <div className="flex justify-between gap-4"><dt className="text-ink/60">WhatsApp</dt><dd className="font-medium">{b.leadPhone}</dd></div>
             <div className="flex justify-between gap-4"><dt className="text-ink/60">Email</dt><dd className="truncate font-medium">{b.leadEmail}</dd></div>
             {b.extras.map((x) => (
-              <div key={x.name} className="flex justify-between gap-4"><dt className="text-ink/60">{x.name} × {x.quantity}</dt><dd className="font-medium">{formatPrice(x.unitPrice * x.quantity, b.currency)}</dd></div>
+              <div key={x.name} className="flex justify-between gap-4"><dt className="text-ink/60">{x.name} × {x.quantity}</dt><dd className="font-medium"><Money amount={x.unitPrice * x.quantity} currency={b.currency} /></dd></div>
             ))}
             <div className="flex items-baseline justify-between gap-4 border-t border-ink/10 pt-4">
-              <dt className="font-semibold">Total</dt><dd className="text-2xl font-bold text-brand-900">{total}</dd>
+              <dt className="font-semibold">Total</dt><dd className="text-2xl font-bold text-brand-900"><Money amount={b.total} currency={b.currency} /></dd>
             </div>
+            <ChargedIn amount={b.total} currency={b.currency} className="text-right" />
             {b.status === "PENDING" && <p className="text-right text-xs text-ink/50">Nothing to pay yet: we arrange payment when we confirm.</p>}
           </dl>
           {b.specialRequest && <p className="mt-5 rounded-xl bg-sand-50 p-4 text-sm italic text-ink/70">“{b.specialRequest}”</p>}
@@ -228,7 +231,7 @@ async function BookingView({ params, searchParams }: PageProps<"/bookings/[refer
             ? <span>This booking is saved in <Link href="/account" className="font-semibold text-brand-700 hover:underline">My account</Link>.</span>
             : <span>Bookmark this page: its link is your private key to this booking. Don&apos;t share it publicly.</span>}
         </p>
-        <WhatsAppButton variant="outline" label="Need help?" className="shrink-0 rounded-full! text-sm"
+        <WhatsAppButton country={b.tour.destination.country} variant="outline" label="Need help?" className="shrink-0 rounded-full! text-sm"
           message={`Hi RJ Premier Tours! I have a question about my booking ${b.reference}.`} />
       </div>
     </div>

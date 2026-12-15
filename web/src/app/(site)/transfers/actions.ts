@@ -7,6 +7,7 @@ import { Prisma } from "@/generated/prisma/client";
 import { getSession } from "@/lib/session";
 import { siteLink } from "@/lib/site-url";
 import { getAirport, transferPrice, transferRules, vehicleFor } from "@/config/transfers";
+import { getCountry } from "@/config/countries";
 
 const REF_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // no 0/O/1/I mix-ups
 const newReference = () => `TR-${Array.from({ length: 6 }, () => REF_ALPHABET[randomInt(REF_ALPHABET.length)]).join("")}`;
@@ -39,9 +40,10 @@ export type TransferState =
   | { status: "error"; errors: Partial<Record<string, string>>; message?: string }
   | { status: "sent"; reference: string; whatsappMessage: string; summary: string };
 
-const when = new Intl.DateTimeFormat("en-GB", {
-  weekday: "short", day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Colombo",
-});
+const whenIn = (timeZone: string) =>
+  new Intl.DateTimeFormat("en-GB", {
+    weekday: "short", day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone,
+  });
 
 export async function requestTransfer(_prev: TransferState, formData: FormData): Promise<TransferState> {
   const raw = Object.fromEntries([...formData.entries()].filter(([, v]) => typeof v === "string") as [string, string][]);
@@ -61,8 +63,10 @@ export async function requestTransfer(_prev: TransferState, formData: FormData):
   const route = airport?.routes.find((r) => r.id === d.route);
   if (!airport || !route) return { status: "error", errors: { route: "Please choose where you're going." } };
 
-  // Sri Lanka time (UTC+05:30, no daylight saving). Must be at least 3 hours ahead.
-  const pickupAt = new Date(`${d.date}T${d.time}:00+05:30`);
+  // Local time at the airport (fixed offset, no daylight saving). Must be at least 3 hours ahead.
+  const country = getCountry(airport.country);
+  const when = whenIn(country.timeZone);
+  const pickupAt = new Date(`${d.date}T${d.time}:00${country.utcOffset}`);
   if (Number.isNaN(pickupAt.getTime()) || pickupAt.getTime() < Date.now() + 3 * 3600_000) {
     return { status: "error", errors: { date: "Please choose a time at least 3 hours from now. Sooner? Message us on WhatsApp." } };
   }

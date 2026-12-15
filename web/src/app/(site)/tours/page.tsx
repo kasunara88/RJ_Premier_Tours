@@ -6,14 +6,25 @@ import { ArrowRight, Check, Compass, Route, X } from "lucide-react";
 import { TourCard, TourCardSkeleton } from "@/components/tour-card";
 import { SortSelect, TourFilterBar } from "@/components/tour-filters";
 import { WhatsAppButton } from "@/components/whatsapp";
+import { Money } from "@/components/currency";
 import { photos } from "@/config/photos";
 import { DURATIONS, SORTS, getFilterOptions, listTours, parseTourFilters, type TourFilters } from "@/lib/tours";
+import { getCountry, joinCountryNames } from "@/config/countries";
 
-export const metadata: Metadata = {
-  title: "Tours & day trips in Sri Lanka",
-  description: "Browse hand-checked Sri Lanka tours with clear prices, free cancellation and live availability.",
-  alternates: { canonical: "/tours" },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const where = joinCountryNames((await getFilterOptions()).countries);
+  return {
+    title: `Tours & day trips in ${where}`,
+    description: `Browse hand-checked ${where} tours with clear prices, free cancellation and live availability.`,
+    alternates: { canonical: "/tours" },
+  };
+}
+
+/** "in Sri Lanka" (or "in Sri Lanka & Japan" once Japan has tours). */
+async function HeadingPlace() {
+  const { countries } = await getFilterOptions();
+  return <>in {joinCountryNames(countries)}</>;
+}
 
 const durationLabels = Object.fromEntries(Object.entries(DURATIONS).map(([k, v]) => [k, v.label]));
 
@@ -38,7 +49,7 @@ export default function ToursPage({ searchParams }: PageProps<"/tours">) {
         <div className="mx-auto max-w-7xl px-4 pt-12 pb-24 [text-shadow:0_2px_18px_rgb(4_33_42/0.5)] sm:px-8 sm:pt-16 sm:pb-28">
           <p className="text-sm font-semibold uppercase tracking-[0.18em] text-gold-300">Hand-checked · clear prices</p>
           <h1 className="mt-3 max-w-3xl text-4xl sm:text-6xl">
-            Tours &amp; day trips <span className="font-serif font-medium italic text-gold-300">in Sri Lanka</span>
+            Tours &amp; day trips <span className="font-serif font-medium italic text-gold-300"><HeadingPlace /></span>
           </h1>
           <p className="mt-4 max-w-xl text-lg text-white/80">
             Every tour is checked by our team. The price you see is the price you pay.
@@ -70,12 +81,28 @@ async function ToursResults({ searchParams }: { searchParams: PageProps<"/tours"
       {/* Quick picks: places and kinds of trip */}
       <nav aria-label="Quick filters" className="-mx-4 mt-5 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:px-0">
         <ul className="flex w-max items-center gap-2 pb-1 sm:w-auto sm:flex-wrap">
+          {options.countries.length > 1 && (
+            <>
+              {options.countries.map((code) => {
+                const c = getCountry(code);
+                const on = filters.country === code;
+                return (
+                  <li key={code}>
+                    <Chip href={toursHref(filters, { country: on ? undefined : code, destination: undefined })} active={on} tone="country">
+                      <span aria-hidden>{c.flag}</span> {c.name}
+                    </Chip>
+                  </li>
+                );
+              })}
+              <li aria-hidden className="mx-1 h-6 w-px bg-ink/10" />
+            </>
+          )}
           <li>
             <Chip href={toursHref(filters, { destination: undefined, category: undefined })} active={!filters.destination && !filters.category}>
               All tours
             </Chip>
           </li>
-          {options.destinations.map((d) => {
+          {options.destinations.filter((d) => !filters.country || d.country === filters.country).map((d) => {
             const on = filters.destination === d.slug;
             return (
               <li key={d.slug}>
@@ -147,10 +174,13 @@ async function ToursResults({ searchParams }: { searchParams: PageProps<"/tours"
 function Chip({ href, active, tone = "brand", children }: {
   href: string;
   active: boolean;
-  tone?: "brand" | "gold";
+  tone?: "brand" | "gold" | "country";
   children: React.ReactNode;
 }) {
-  const on = tone === "gold" ? "bg-gold-300 text-brand-950 ring-gold-500/50" : "bg-brand-700 text-white ring-brand-700";
+  const on =
+    tone === "gold" ? "bg-gold-300 text-brand-950 ring-gold-500/50"
+    : tone === "country" ? "bg-brand-950 text-white ring-brand-950"
+    : "bg-brand-700 text-white ring-brand-700";
   return (
     <Link href={href} aria-current={active ? "page" : undefined} scroll={false}
       className={`flex items-center gap-1.5 whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold ring-1 transition ${
@@ -163,24 +193,25 @@ function Chip({ href, active, tone = "brand", children }: {
 
 /** Removable chips for filters set from the bar or the panel (places and kinds of trip show as quick picks above). */
 function ActiveFilters({ filters }: { filters: TourFilters }) {
-  const label: Partial<Record<keyof TourFilters, string>> = {
+  const label: Partial<Record<keyof TourFilters, React.ReactNode>> = {
     q: filters.q && `“${filters.q}”`,
+    country: filters.country && getCountry(filters.country).name,
     date: filters.date &&
       new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" }).format(
         new Date(`${filters.date}T00:00:00Z`),
       ),
     guests: filters.guests ? `${filters.guests} guests` : undefined,
     duration: filters.duration && DURATIONS[filters.duration].label,
-    maxPrice: filters.maxPrice ? `Up to $${filters.maxPrice}` : undefined,
+    maxPrice: filters.maxPrice ? <>Up to <Money amount={filters.maxPrice} /></> : undefined,
   };
-  const active = Object.entries(label).filter(([, v]) => v) as [keyof TourFilters, string][];
+  const active = Object.entries(label).filter(([, v]) => v) as [keyof TourFilters, React.ReactNode][];
   if (!active.length) return null;
 
   return (
     <ul className="mt-4 flex flex-wrap items-center gap-2">
       {active.map(([key, text]) => (
         <li key={key}>
-          <Link href={toursHref(filters, { [key]: undefined })} scroll={false} aria-label={`Remove filter ${text}`}
+          <Link href={toursHref(filters, { [key]: undefined })} scroll={false} aria-label={`Remove filter ${typeof text === "string" ? text : key === "maxPrice" ? "max price" : key}`}
             className="flex items-center gap-1 rounded-full bg-brand-50 px-3 py-1 text-sm font-medium text-brand-700 transition hover:bg-brand-100">
             {text} <X className="size-3.5" />
           </Link>

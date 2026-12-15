@@ -6,7 +6,7 @@ import { airports, getAirport, type Airport } from "@/config/transfers";
 import { photos } from "@/config/photos";
 import { PageHero } from "@/components/info-page";
 import { TransferBooking } from "@/components/transfer-booking";
-import { todayInColombo } from "@/lib/trip-requests";
+import { todayIn } from "@/config/countries";
 
 export function generateStaticParams() {
   return airports.map((a) => ({ airport: a.slug }));
@@ -50,5 +50,5 @@ export default async function AirportTransferPage({ params }: PageProps<"/transf
 /** Today's date is per request, so it renders below a Suspense boundary. */
 async function Booking({ airport }: { airport: Airport }) {
   await connection();
-  return <TransferBooking airport={airport} today={todayInColombo()} />;
+  return <TransferBooking airport={airport} today={todayIn(airport.country)} />;
 }

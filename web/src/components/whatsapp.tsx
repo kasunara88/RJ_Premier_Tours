@@ -20,13 +20,16 @@ export function WhatsAppButton({
   label = "WhatsApp us",
   variant = "solid",
   className = "",
+  country,
 }: {
   message?: string;
   label?: string;
   variant?: keyof typeof styles;
   className?: string;
+  /** Country code of the tour/place, so Japan chats go to the Japan number. */
+  country?: string | null;
 }) {
-  const href = whatsappLink(message);
+  const href = whatsappLink(message, country);
   if (!href) return null;
   return (
     <a

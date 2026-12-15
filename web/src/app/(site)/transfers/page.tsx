@@ -4,6 +4,7 @@ import { ArrowRight, BadgeDollarSign, Clock3, Hotel, MapPinned, PlaneLanding, Ra
 import { airports, formatDuration } from "@/config/transfers";
 import { photos } from "@/config/photos";
 import { PageHero } from "@/components/info-page";
+import { Money } from "@/components/currency";
 
 export const metadata: Metadata = {
   title: "Airport transfers",
@@ -50,7 +51,7 @@ export default function TransfersPage() {
                 <div className="relative mt-auto flex items-end justify-between pt-6">
                   <p className="leading-tight">
                     <span className="block text-xs text-ink/50">from</span>
-                    <span className="text-2xl font-bold text-brand-900">${from}</span>
+                    <span className="text-2xl font-bold text-brand-900"><Money amount={from} /></span>
                     <span className="text-xs text-ink/50"> / vehicle</span>
                   </p>
                   <span className="flex items-center gap-1.5 rounded-full bg-coral-500 px-5 py-2.5 text-sm font-semibold text-white transition group-hover:bg-coral-600">

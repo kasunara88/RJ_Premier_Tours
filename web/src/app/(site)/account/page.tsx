@@ -6,11 +6,12 @@ import { ArrowRight, CalendarDays, ChevronRight, Clock, Compass, LogOut, MapPin,
 import { signOut } from "@/auth";
 import { requireUser } from "@/lib/auth-guards";
 import { db } from "@/lib/db";
-import { formatDay, formatPrice, formatTime } from "@/lib/format";
+import { formatDay, formatTime } from "@/lib/format";
 import { describeWhen, describeWhere, describeWho } from "@/lib/trip-summary";
 import { TourImage } from "@/components/tour-image";
 import { photos } from "@/config/photos";
 import type { BookingStatus, TripRequestStatus } from "@/generated/prisma/enums";
+import { Money } from "@/components/currency";
 
 // Waits for the login check before rendering, so private content never flashes.
 export const instant = false;
@@ -199,7 +200,7 @@ function BookingCard({ b }: { b: BookingRow }) {
         <div className="mt-auto flex items-center justify-between pt-4">
           <span className="font-mono text-sm text-ink/50">{b.reference}</span>
           <span className="flex items-center gap-1 text-sm font-semibold text-brand-700">
-            {formatPrice(b.total.toNumber(), b.currency)} <ArrowRight className="size-4 transition group-hover:translate-x-0.5" />
+            <Money amount={b.total.toNumber()} currency={b.currency} /> <ArrowRight className="size-4 transition group-hover:translate-x-0.5" />
           </span>
         </div>
       </div>

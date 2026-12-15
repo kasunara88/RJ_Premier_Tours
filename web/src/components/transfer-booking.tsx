@@ -6,6 +6,8 @@ import { requestTransfer, type TransferState } from "@/app/(site)/transfers/acti
 import { CopyButton } from "@/components/copy-button";
 import { WhatsAppButton } from "@/components/whatsapp";
 import { formatDuration, transferPrice, transferRules, vehicleFor, type Airport } from "@/config/transfers";
+import { ChargedIn, useMoney } from "@/components/currency";
+import { getCountry } from "@/config/countries";
 
 /** Route list + request form for one airport. Choosing a route in the list fills in the form. */
 export function TransferBooking({ airport, today }: { airport: Airport; today: string }) {
@@ -14,6 +16,7 @@ export function TransferBooking({ airport, today }: { airport: Airport; today: s
   const [routeId, setRouteId] = useState("");
   const [passengers, setPassengers] = useState(2);
   const id = useId();
+  const money = useMoney();
 
   const route = airport.routes.find((r) => r.id === routeId) ?? null;
   const vehicle = vehicleFor(passengers);
@@ -38,7 +41,7 @@ export function TransferBooking({ airport, today }: { airport: Airport; today: s
           </div>
           <CopyButton value={state.reference} label="Copy reference" />
         </div>
-        <WhatsAppButton message={state.whatsappMessage} label="Confirm on WhatsApp"
+        <WhatsAppButton country={airport.country} message={state.whatsappMessage} label="Confirm on WhatsApp"
           className="mx-auto mt-6 w-full max-w-sm rounded-full! py-4! text-lg shadow-lg shadow-[#25D366]/25" />
         <p className="mt-3 text-sm text-ink/55">Send it, and we reply with your driver&apos;s name and car. Pay the driver at the end, in cash or by card.</p>
       </section>
@@ -67,7 +70,7 @@ export function TransferBooking({ airport, today }: { airport: Airport; today: s
                     <span className="flex items-center gap-1 text-xs text-ink/55"><Clock className="size-3.5" /> {formatDuration(r.minutes)} · {r.km} km</span>
                   </span>
                   <span className="text-right">
-                    <span className="block text-lg font-bold text-brand-900">${r.price}</span>
+                    <span className="block text-lg font-bold text-brand-900">{money.format(r.price)}</span>
                     <span className="text-xs font-medium text-coral-600 opacity-80 transition group-hover:opacity-100">Choose <ArrowRight className="inline size-3" /></span>
                   </span>
                 </button>
@@ -122,14 +125,14 @@ export function TransferBooking({ airport, today }: { airport: Airport; today: s
               aria-invalid={!!errors.route}
               className={`mt-1.5 w-full rounded-2xl bg-white px-4 py-3 outline-none ring-1 focus:ring-2 ${errors.route ? "ring-coral-500" : "ring-brand-100 focus:ring-brand-500"}`}>
               <option value="">Choose a place…</option>
-              {airport.routes.map((r) => <option key={r.id} value={r.id}>{r.to} (${r.price})</option>)}
+              {airport.routes.map((r) => <option key={r.id} value={r.id}>{r.to} ({money.format(r.price)})</option>)}
             </select>
             {errors.route && <p className="mt-1 text-xs text-coral-600">{errors.route}</p>}
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <Input id={`${id}-date`} name="date" label={arriving ? "Landing date" : "Pickup date"} type="date" min={today} error={errors.date} />
-            <Input id={`${id}-time`} name="time" label={arriving ? "Landing time" : "Pickup time"} type="time" hint="Sri Lanka time" error={errors.time} />
+            <Input id={`${id}-time`} name="time" label={arriving ? "Landing time" : "Pickup time"} type="time" hint={getCountry(airport.country).timeLabel} error={errors.time} />
           </div>
 
           <Input id={`${id}-flight`} name="flight" label="Flight number" optional placeholder="e.g. FZ 567" hint={arriving ? "We track it, so a delay is no problem." : undefined} icon={Plane} />
@@ -164,7 +167,8 @@ export function TransferBooking({ airport, today }: { airport: Airport; today: s
           <div className="flex items-center justify-between gap-4 rounded-2xl bg-brand-900 p-4 text-white">
             <div>
               <p className="text-xs text-white/65">{route ? `${vehicle === "van" ? "Van" : "Car"} · per vehicle` : "Choose a place to see the price"}</p>
-              <p className="text-2xl font-bold tabular-nums">{route ? `US$${transferPrice(route, passengers)}` : "–"}</p>
+              <p className="text-2xl font-bold tabular-nums">{route ? money.format(transferPrice(route, passengers)) : "–"}</p>
+              {route && <ChargedIn amount={transferPrice(route, passengers)} className="text-white/70!" />}
             </div>
             <button type="submit" disabled={pending}
               className="flex items-center gap-2 rounded-full bg-coral-500 px-5 py-3 font-semibold text-white transition hover:bg-coral-600 disabled:opacity-70">

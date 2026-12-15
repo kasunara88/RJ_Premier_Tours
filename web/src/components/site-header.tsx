@@ -5,6 +5,7 @@ import { Logo } from "@/components/logo";
 import { BookNowButton } from "@/components/book-now-button";
 import { MobileMenu, type HeaderUser } from "@/components/mobile-menu";
 import { AccountMenu } from "@/components/account-menu";
+import { CurrencyPicker } from "@/components/currency";
 
 // `wide`: only on wide screens (xl+); below that it's in the footer and the phone menu.
 const NAV = [
@@ -40,6 +41,7 @@ function Shell({ account, menu }: { account: React.ReactNode; menu: React.ReactN
           ))}
         </nav>
         <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+          <CurrencyPicker compact className="hidden lg:inline-flex" />
           <div className="hidden items-center text-sm font-medium whitespace-nowrap lg:flex">{account}</div>
           <BookNowButton />
           {menu}
