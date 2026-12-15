@@ -21,9 +21,11 @@ export const business = {
   trust: {
     published: false,
     /** Registered company, e.g. { name: "RJ Premier Tours (Pvt) Ltd", regNo: "PV 123456" } */
-    company: { name: "RJ Premier Tours (Pvt) Ltd", regNo: "PV 000000" } as { name: string; regNo: string } | null,
+    // Hidden until the company is registered. Then: { name: "RJ Premier Tours (Pvt) Ltd", regNo: "PV 123456" }
+    company: null as { name: string; regNo: string } | null,
     /** Sri Lanka Tourism Development Authority licence number */
-    sltdaLicence: "SLTDA/SQA/TA/0000" as string | null,
+    // Hidden until the licence is issued. Then e.g. "SLTDA/SQA/TA/1234"
+    sltdaLicence: null as string | null,
     /** Real numbers from your public profiles (update them now and then) */
     tripadvisor: { rating: 5.0, count: 0, url: "https://www.tripadvisor.com/" } as ReviewSource | null,
     google: { rating: 5.0, count: 0, url: "https://maps.google.com/" } as ReviewSource | null,
@@ -32,7 +34,8 @@ export const business = {
   guide: {
     published: false,
     name: "Your Name",
-    role: "Founder & SLTDA-licensed National Tourist Guide",
+    // Add "SLTDA-licensed National Tourist Guide" only once you hold the licence.
+    role: "Founder & local tour guide",
     /** Photo: a path in /public (e.g. "/team/guide.jpg") or a full R2 URL. null = initials. */
     photo: null as string | null,
     bio: "Write 2–3 sentences about yourself: where you grew up, why you love showing guests Sri Lanka, and what makes a trip with you different.",
@@ -40,7 +43,8 @@ export const business = {
     yearsExperience: 0,
     guestsHosted: 0, // 0 = hidden
     languages: ["English"],
-    credentials: ["SLTDA National Tourist Guide licence", "First-aid certified"],
+    // Add "SLTDA National Tourist Guide licence" here once you hold it.
+    credentials: ["First-aid certified"],
   },
 
   /** About page story. Write it in your own voice; 2–4 short paragraphs. */
