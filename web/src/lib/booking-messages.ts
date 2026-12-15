@@ -40,6 +40,20 @@ export function bookingWhatsAppMessage(b: {
 
 /** WhatsApp message asking a guest to review a finished tour. */
 export function reviewRequestMessage(leadName: string, tourTitle: string, link: string) {
-  const first = leadName.trim().split(/\s+/)[0];
-  return `Hi ${first}! Thank you for joining "${tourTitle}" with RJ Premier Tours. We'd love to hear how it went: it takes one minute and helps other travellers. ${link}`;
+  return `Hi ${firstName(leadName)}! Thank you for joining "${tourTitle}" with RJ Premier Tours. We'd love to hear how it went: it takes one minute and helps other travellers. ${link}`;
+}
+
+/**
+ * Opening line when the team messages a guest from Admin → Bookings. Includes the
+ * guest's private booking link: it opens their booking without signing in, and
+ * from there "Get my dashboard" gives them every trip in one place.
+ */
+export function guestMessage(leadName: string, reference: string, bookingLink: string) {
+  return `Hi ${firstName(leadName)}, this is RJ Premier Tours about your booking ${reference}. Your booking details are here (please keep this link private): ${bookingLink}`;
+}
+
+/** "sarah jane" → "Sarah". */
+function firstName(fullName: string) {
+  const first = fullName.trim().split(/\s+/)[0] ?? "";
+  return first ? first[0].toUpperCase() + first.slice(1) : "there";
 }

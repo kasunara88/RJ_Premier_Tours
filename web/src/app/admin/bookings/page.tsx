@@ -4,7 +4,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { Check, Star, X } from "lucide-react";
 import { canReview } from "@/lib/reviews";
-import { reviewRequestMessage } from "@/lib/booking-messages";
+import { guestMessage, reviewRequestMessage } from "@/lib/booking-messages";
 import { WhatsAppIcon } from "@/components/whatsapp";
 import { db } from "@/lib/db";
 import { releaseExpiredHolds } from "@/lib/bookings";
@@ -94,7 +94,8 @@ async function BookingsTable({ searchParams }: { searchParams: PageProps<"/admin
                 const askForReview = canReview({
                   status: b.status, startsAt: b.availability.startsAt, durationMinutes: b.tour.durationMinutes, hasReview: !!b.review,
                 });
-                const reviewLink = `${SITE}/bookings/${b.reference}?key=${b.accessToken}#review`;
+                const bookingLink = `${SITE}/bookings/${b.reference}?key=${b.accessToken}`;
+                const reviewLink = `${bookingLink}#review`;
                 return (
                   <tr key={b.id} className="border-b border-brand-50 align-top last:border-0">
                     <td className="p-3 font-mono font-semibold text-brand-700">{b.reference}</td>
@@ -105,7 +106,7 @@ async function BookingsTable({ searchParams }: { searchParams: PageProps<"/admin
                     <td className="p-3">
                       <p className="font-medium">{b.leadName}</p>
                       <p className="text-ink/60">{b.adults + b.children} guests{b.leadCountry && ` · ${b.leadCountry}`}</p>
-                      <a href={`https://wa.me/${phone}?text=${encodeURIComponent(`Hi ${b.leadName.split(" ")[0]}, this is RJ Premier Tours about your booking ${b.reference}.`)}`}
+                      <a href={`https://wa.me/${phone}?text=${encodeURIComponent(guestMessage(b.leadName, b.reference, bookingLink))}`}
                         target="_blank" rel="noopener noreferrer" className="mt-1 inline-flex items-center gap-1 text-[#128C7E] hover:underline">
                         <WhatsAppIcon className="size-4" /> {b.leadPhone}
                       </a>
