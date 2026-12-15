@@ -197,6 +197,7 @@ model Tour {
   durationMinutes Int
   timezone        String     @default("Asia/Colombo") // IANA zone departures are shown in
   meetingPoint    String?
+  pickupInfo      String? // e.g. "Free pickup from hotels in Ella town"
   latitude        Float?
   longitude       Float?
   maxGroupSize    Int        @default(15)
@@ -209,6 +210,15 @@ model Tour {
   included        String[]
   excluded        String[]
   languages       String[]   @default(["en"])
+
+  // "Good to know" on the tour page
+  fitnessLevel    FitnessLevel?
+  activityNote    String? // e.g. "About 4 km on foot, with steep steps"
+  minAge          Int? // null = all ages
+  accessibility   String? // e.g. "Not wheelchair accessible"
+  whatToBring     String[]   @default([])
+  goodToKnow      String[]   @default([]) // dress codes, timings, local tips
+
   isVerified      Boolean    @default(false) // "RJ Verified" badge
   status          TourStatus @default(DRAFT)
   ratingAvg       Float      @default(0)
@@ -229,6 +239,12 @@ model Tour {
 
   @@index([status, destinationId])
   @@index([vendorId])
+}
+
+enum FitnessLevel {
+  EASY
+  MODERATE
+  CHALLENGING
 }
 
 model TourImage {

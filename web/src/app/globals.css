@@ -173,3 +173,9 @@
 .price-range:active::-moz-range-thumb { transform: scale(1.12); }
 .price-range:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 5px rgb(26 106 126 / 0.3); }
 .price-range:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 5px rgb(26 106 126 / 0.3); }
+
+/* Tour page "Good to know": activity-level bars grow in (motion-safe only). */
+@keyframes bar-up {
+  from { transform: scaleY(0); }
+  to { transform: scaleY(1); }
+}

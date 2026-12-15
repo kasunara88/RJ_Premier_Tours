@@ -11,6 +11,7 @@ import { TourBooking } from "@/components/tour-booking";
 import { getSession } from "@/lib/session";
 import { db } from "@/lib/db";
 import { TourImage } from "@/components/tour-image";
+import { GoodToKnow } from "@/components/good-to-know";
 import { formatDuration } from "@/lib/format";
 import { getDepartures, getTour, type TourDetail } from "@/lib/tours";
 
@@ -92,23 +93,23 @@ async function TourContent({ params }: { params: PageProps<"/tours/[slug]">["par
           <Section title="What's included">
             <div className="grid gap-6 sm:grid-cols-2">
               <ul className="space-y-2">
+                <li className="text-xs font-semibold uppercase tracking-wider text-ink/45">Included</li>
                 {tour.included.map((i) => (
                   <li key={i} className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-palm-600" /> {i}</li>
                 ))}
               </ul>
-              <ul className="space-y-2">
+              {tour.excluded.length > 0 && <ul className="space-y-2">
+                <li className="text-xs font-semibold uppercase tracking-wider text-ink/45">Not included</li>
                 {tour.excluded.map((i) => (
                   <li key={i} className="flex gap-2 text-ink/60"><X className="mt-0.5 size-4 shrink-0 text-coral-600" /> {i}</li>
                 ))}
-              </ul>
+              </ul>}
             </div>
           </Section>
 
-          {tour.meetingPoint && (
-            <Section title="Meeting point">
-              <p className="flex gap-2 text-ink/80"><MapPin className="mt-0.5 size-4 shrink-0 text-brand-500" /> {tour.meetingPoint}</p>
-            </Section>
-          )}
+          <Section title="Good to know" id="good-to-know">
+            <GoodToKnow tour={tour} />
+          </Section>
 
           <Section title="Reviews" id="reviews">
             {tour.reviews.length > 0 ? (

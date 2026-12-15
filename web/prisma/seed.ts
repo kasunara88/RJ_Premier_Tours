@@ -185,6 +185,19 @@ type SampleTour = {
   excluded: string[];
   itinerary: { title: string; durationMin?: number }[];
   extras: { name: string; price: number; perGuest: boolean }[];
+  goodToKnow: GoodToKnow;
+};
+
+/** The tour page's "Good to know" details. */
+type GoodToKnow = {
+  meetingPoint: string;
+  pickupInfo?: string;
+  fitnessLevel: "EASY" | "MODERATE" | "CHALLENGING";
+  activityNote: string;
+  minAge?: number;
+  accessibility?: string;
+  whatToBring: string[];
+  goodToKnow: string[];
 };
 
 const tours: SampleTour[] = [
@@ -209,6 +222,19 @@ const tours: SampleTour[] = [
       { title: "Descent via the Lion's Paw", durationMin: 50 },
     ],
     extras: [{ name: "Village breakfast", price: 8, perGuest: true }],
+    goodToKnow: {
+      meetingPoint: "Your hotel in Sigiriya or Dambulla",
+      pickupInfo: "Free pickup from hotels in Sigiriya and Dambulla. We confirm the exact time on WhatsApp the day before.",
+      fitnessLevel: "CHALLENGING",
+      activityNote: "About 1,200 steps to the summit, including steep, narrow metal stairs",
+      accessibility: "Not suitable for wheelchairs or for anyone with a strong fear of heights",
+      whatToBring: ["Shoes with good grip", "Hat and sunscreen", "A light layer for the windy summit", "Cash or card for the entrance ticket"],
+      goodToKnow: [
+        "Foreign visitors buy the Sigiriya entrance ticket at the site. It isn't included in the price.",
+        "Wild hornets sometimes nest on the rock: keep quiet where the signs ask you to.",
+        "We start early to reach the top before the heat and the crowds.",
+      ],
+    },
   },
   {
     slug: "kandy-temple-and-tea-day-tour",
@@ -230,6 +256,19 @@ const tours: SampleTour[] = [
       { title: "Peradeniya Botanical Gardens", durationMin: 120 },
     ],
     extras: [{ name: "Kandyan cultural dance show", price: 12, perGuest: true }],
+    goodToKnow: {
+      meetingPoint: "Your hotel in Kandy",
+      pickupInfo: "Pickup from any hotel in Kandy city. Staying further out? Tell us and we'll quote the extra distance.",
+      fitnessLevel: "EASY",
+      activityNote: "Short walks between stops, about 3 km on foot in total",
+      accessibility: "The temple has steps; the gardens have flat paths. Ask us about wheelchair access before booking.",
+      whatToBring: ["Clothes that cover shoulders and knees", "Socks: temple floors get hot", "Cash for entrance tickets and lunch"],
+      goodToKnow: [
+        "At the Temple of the Tooth, take off shoes and hats, and cover your shoulders and knees.",
+        "Photos aren't allowed in some shrine rooms. Your guide will tell you where.",
+        "The temple is busiest during the morning and evening offering ceremonies (puja).",
+      ],
+    },
   },
   {
     slug: "ella-nine-arch-bridge-and-little-adams-peak",
@@ -250,6 +289,20 @@ const tours: SampleTour[] = [
       { title: "Train crossing & photos", durationMin: 60 },
     ],
     extras: [{ name: "Tuk-tuk return to hotel", price: 5, perGuest: false }],
+    goodToKnow: {
+      meetingPoint: "Ella railway station",
+      pickupInfo: "No hotel pickup. Add a tuk-tuk back to your hotel when you book.",
+      fitnessLevel: "MODERATE",
+      activityNote: "About 6 km on foot, with a steady climb and some steps",
+      minAge: 6,
+      accessibility: "Not wheelchair accessible: uneven paths, steps and railway tracks",
+      whatToBring: ["Walking shoes", "Refillable water bottle", "Rain jacket: the weather changes fast", "Camera for the train"],
+      goodToKnow: [
+        "Train times can change at short notice. Your guide tracks the train so you don't miss the crossing.",
+        "Always step off the tracks when a train is coming.",
+        "Paths can be slippery after rain.",
+      ],
+    },
   },
 ];
 
@@ -302,6 +355,7 @@ async function main() {
       highlights: t.highlights,
       included: t.included,
       excluded: t.excluded,
+      ...t.goodToKnow,
       isVerified: true,
       status: "PUBLISHED" as const,
       vendorId: house.id,
