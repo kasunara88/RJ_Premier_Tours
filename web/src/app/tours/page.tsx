@@ -1,27 +1,47 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import { Suspense } from "react";
 import Link from "next/link";
-import { Compass, X } from "lucide-react";
+import { ArrowRight, Check, Compass, Route, X } from "lucide-react";
 import { TourCard, TourCardSkeleton } from "@/components/tour-card";
-import { SortSelect, TourFiltersForm } from "@/components/tour-filters";
+import { SortSelect, TourFilterBar } from "@/components/tour-filters";
 import { WhatsAppButton } from "@/components/whatsapp";
+import { photos } from "@/config/photos";
 import { DURATIONS, SORTS, getFilterOptions, listTours, parseTourFilters, type TourFilters } from "@/lib/tours";
 
 export const metadata: Metadata = {
-  title: "Tours & experiences",
-  description: "Browse hand-checked tours with transparent prices, free cancellation and live availability.",
+  title: "Tours & day trips in Sri Lanka",
+  description: "Browse hand-checked Sri Lanka tours with clear prices, free cancellation and live availability.",
+  alternates: { canonical: "/tours" },
 };
 
 const durationLabels = Object.fromEntries(Object.entries(DURATIONS).map(([k, v]) => [k, v.label]));
 
+/** Link to /tours with some filters changed (undefined removes one). Sort "recommended" is the default. */
+function toursHref(filters: TourFilters, patch: Partial<Record<keyof TourFilters, string | number | undefined>>) {
+  const merged: Record<string, unknown> = { ...filters, ...patch };
+  const params = new URLSearchParams();
+  for (const [k, v] of Object.entries(merged)) {
+    if (v !== undefined && v !== "" && !(k === "sort" && v === "recommended")) params.set(k, String(v));
+  }
+  const qs = params.toString();
+  return qs ? `/tours?${qs}` : "/tours";
+}
+
 export default function ToursPage({ searchParams }: PageProps<"/tours">) {
+  const photo = photos.sigiriya;
   return (
-    <main className="flex-1">
-      <section className="bg-brand-700 text-white">
-        <div className="mx-auto max-w-6xl px-6 py-12">
-          <h1 className="font-display text-4xl">Tours & experiences</h1>
-          <p className="mt-2 max-w-xl text-white/75">
-            Every tour is hand-checked by our team. The price you see is the price you pay.
+    <main className="flex-1 bg-sand-50">
+      <section className="relative isolate overflow-hidden bg-brand-950 text-white">
+        <Image src={photo.src} alt="" fill priority placeholder="blur" sizes="100vw" className="-z-10 object-cover opacity-45" />
+        <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-r from-brand-950/90 via-brand-950/60 to-brand-950/20" />
+        <div className="mx-auto max-w-7xl px-4 pt-12 pb-24 [text-shadow:0_2px_18px_rgb(4_33_42/0.5)] sm:px-8 sm:pt-16 sm:pb-28">
+          <p className="text-sm font-semibold uppercase tracking-[0.18em] text-gold-300">Hand-checked · clear prices</p>
+          <h1 className="mt-3 max-w-3xl text-4xl sm:text-6xl">
+            Tours &amp; day trips <span className="font-serif font-medium italic text-gold-300">in Sri Lanka</span>
+          </h1>
+          <p className="mt-4 max-w-xl text-lg text-white/80">
+            Every tour is checked by our team. The price you see is the price you pay.
           </p>
         </div>
       </section>
@@ -41,19 +61,41 @@ async function ToursResults({ searchParams }: { searchParams: PageProps<"/tours"
   const tours = await listTours(filters);
 
   return (
-    <div className="mx-auto grid max-w-6xl gap-8 px-6 py-10 lg:grid-cols-[280px_1fr]">
-      <aside>
-        <details className="group rounded-card bg-white p-5 shadow-sm lg:sticky lg:top-6" open>
-          <summary className="cursor-pointer list-none font-display text-xl text-brand-700 lg:pointer-events-none">
-            Filters <span className="text-sm font-sans text-ink/50 lg:hidden">(tap to show/hide)</span>
-          </summary>
-          <div className="mt-5">
-            <TourFiltersForm filters={filters} options={{ ...options, durations: durationLabels, sorts: SORTS }} />
-          </div>
-        </details>
-      </aside>
+    <div className="relative mx-auto -mt-12 max-w-7xl px-4 pb-24 sm:px-8">
+      {/* Stays in view under the header on desktop while scrolling the results */}
+      <div className="z-30 lg:sticky lg:top-[5.25rem]">
+        <TourFilterBar filters={filters} options={{ maxPrice: options.maxPrice, durations: durationLabels }} />
+      </div>
 
-      <section aria-live="polite">
+      {/* Quick picks: places and kinds of trip */}
+      <nav aria-label="Quick filters" className="-mx-4 mt-5 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:px-0">
+        <ul className="flex w-max items-center gap-2 pb-1 sm:w-auto sm:flex-wrap">
+          <li>
+            <Chip href={toursHref(filters, { destination: undefined, category: undefined })} active={!filters.destination && !filters.category}>
+              All tours
+            </Chip>
+          </li>
+          {options.destinations.map((d) => {
+            const on = filters.destination === d.slug;
+            return (
+              <li key={d.slug}>
+                <Chip href={toursHref(filters, { destination: on ? undefined : d.slug })} active={on}>{d.name}</Chip>
+              </li>
+            );
+          })}
+          {options.categories.length > 0 && <li aria-hidden className="mx-1 h-6 w-px bg-ink/10" />}
+          {options.categories.map((c) => {
+            const on = filters.category === c.slug;
+            return (
+              <li key={c.slug}>
+                <Chip href={toursHref(filters, { category: on ? undefined : c.slug })} active={on} tone="gold">{c.name}</Chip>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
+
+      <section aria-live="polite" className="mt-8">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="text-ink/70">
             <span className="font-semibold text-ink">{tours.length}</span> {tours.length === 1 ? "tour" : "tours"} found
@@ -61,27 +103,38 @@ async function ToursResults({ searchParams }: { searchParams: PageProps<"/tours"
           <SortSelect filters={filters} sorts={SORTS} />
         </div>
 
-        <ActiveFilters filters={filters} options={options} />
+        <ActiveFilters filters={filters} />
 
         {tours.length > 0 ? (
-          <div className="mt-6 grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
-            {tours.map((t, i) => (
-              <TourCard key={t.id} tour={t} priority={i < 3} />
-            ))}
-          </div>
+          <>
+            <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {tours.map((t, i) => (
+                <div key={t.id} className="flex [&>a]:flex-1">
+                  <TourCard tour={t} priority={i < 3} />
+                </div>
+              ))}
+            </div>
+            <PlanTripBanner />
+          </>
         ) : (
-          <div className="mt-10 rounded-card bg-white p-10 text-center shadow-sm">
+          <div className="mt-8 rounded-card bg-white p-10 text-center shadow-sm ring-1 ring-ink/5">
             <Compass className="mx-auto size-12 text-brand-100" />
-            <h2 className="font-display mt-4 text-2xl text-brand-700">No tours match those filters</h2>
-            <p className="mt-2 text-ink/60">Try another date, fewer filters, or ask us on WhatsApp for a custom trip.</p>
+            <h2 className="mt-4 text-2xl text-brand-900">No tours match those filters</h2>
+            <p className="mx-auto mt-2 max-w-md text-ink/60">
+              Try another date or fewer filters. Or tell us what you&apos;re after and we&apos;ll plan a private trip for you.
+            </p>
             <div className="mt-6 flex flex-wrap justify-center gap-3">
-              <Link href="/tours" className="inline-block rounded-lg bg-coral-500 px-5 py-2.5 font-semibold text-white hover:bg-coral-600">
+              <Link href="/plan-trip" className="rounded-full bg-coral-500 px-6 py-3 font-semibold text-white transition hover:bg-coral-600">
+                Plan my trip
+              </Link>
+              <Link href="/tours" className="rounded-full px-6 py-3 font-semibold text-brand-700 ring-1 ring-brand-100 transition hover:bg-brand-50">
                 Show all tours
               </Link>
               <WhatsAppButton
                 variant="outline"
-                label="Plan a custom trip"
-                message={`Hi RJ Premier Tours! I couldn't find a tour that fits${filters.date ? ` on ${filters.date}` : ""}${filters.guests ? ` for ${filters.guests} guests` : ""}. Can you plan a custom trip for me?`}
+                label="Ask on WhatsApp"
+                className="rounded-full! px-6! py-3!"
+                message={`Hi RJ Premier Tours! I couldn't find a tour that fits${filters.date ? ` on ${filters.date}` : ""}${filters.guests ? ` for ${filters.guests} guests` : ""}. Can you help?`}
               />
             </div>
           </div>
@@ -91,56 +144,92 @@ async function ToursResults({ searchParams }: { searchParams: PageProps<"/tours"
   );
 }
 
-function ActiveFilters({ filters, options }: {
-  filters: TourFilters;
-  options: Awaited<ReturnType<typeof getFilterOptions>>;
+function Chip({ href, active, tone = "brand", children }: {
+  href: string;
+  active: boolean;
+  tone?: "brand" | "gold";
+  children: React.ReactNode;
 }) {
+  const on = tone === "gold" ? "bg-gold-300 text-brand-950 ring-gold-500/50" : "bg-brand-700 text-white ring-brand-700";
+  return (
+    <Link href={href} aria-current={active ? "page" : undefined} scroll={false}
+      className={`flex items-center gap-1.5 whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold ring-1 transition ${
+        active ? on : "bg-white text-ink/75 ring-ink/10 hover:text-brand-900 hover:ring-brand-500/50"
+      }`}>
+      {active && <Check className="size-4" />} {children}
+    </Link>
+  );
+}
+
+/** Removable chips for filters set from the bar or the panel (places and kinds of trip show as quick picks above). */
+function ActiveFilters({ filters }: { filters: TourFilters }) {
   const label: Partial<Record<keyof TourFilters, string>> = {
     q: filters.q && `“${filters.q}”`,
-    destination: options.destinations.find((d) => d.slug === filters.destination)?.name,
-    category: options.categories.find((c) => c.slug === filters.category)?.name,
-    duration: filters.duration && DURATIONS[filters.duration].label,
-    maxPrice: filters.maxPrice ? `Up to $${filters.maxPrice}` : undefined,
     date: filters.date &&
       new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" }).format(
         new Date(`${filters.date}T00:00:00Z`),
       ),
     guests: filters.guests ? `${filters.guests} guests` : undefined,
+    duration: filters.duration && DURATIONS[filters.duration].label,
+    maxPrice: filters.maxPrice ? `Up to $${filters.maxPrice}` : undefined,
   };
   const active = Object.entries(label).filter(([, v]) => v) as [keyof TourFilters, string][];
   if (!active.length) return null;
 
-  const hrefWithout = (key: keyof TourFilters) => {
-    const params = new URLSearchParams();
-    for (const [k, v] of Object.entries(filters)) {
-      if (k !== key && v !== undefined && !(k === "sort" && v === "recommended")) params.set(k, String(v));
-    }
-    const qs = params.toString();
-    return qs ? `/tours?${qs}` : "/tours";
-  };
-
   return (
-    <ul className="mt-4 flex flex-wrap gap-2">
+    <ul className="mt-4 flex flex-wrap items-center gap-2">
       {active.map(([key, text]) => (
         <li key={key}>
-          <Link
-            href={hrefWithout(key)}
-            className="flex items-center gap-1 rounded-full bg-brand-50 px-3 py-1 text-sm text-brand-700 hover:bg-brand-100"
-            aria-label={`Remove filter ${text}`}
-          >
+          <Link href={toursHref(filters, { [key]: undefined })} scroll={false} aria-label={`Remove filter ${text}`}
+            className="flex items-center gap-1 rounded-full bg-brand-50 px-3 py-1 text-sm font-medium text-brand-700 transition hover:bg-brand-100">
             {text} <X className="size-3.5" />
           </Link>
         </li>
       ))}
+      {active.length > 1 && (
+        <li>
+          <Link href={toursHref(filters, Object.fromEntries(active.map(([k]) => [k, undefined])))} scroll={false}
+            className="px-2 text-sm font-semibold text-ink/55 hover:text-ink">
+            Clear
+          </Link>
+        </li>
+      )}
     </ul>
+  );
+}
+
+function PlanTripBanner() {
+  const photo = photos.tea;
+  return (
+    <div className="relative isolate mt-12 overflow-hidden rounded-card bg-brand-900 text-white">
+      <Image src={photo.src} alt="" fill placeholder="blur" sizes="(min-width: 1280px) 1216px, 100vw" className="-z-10 object-cover opacity-35" />
+      <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-r from-brand-950/90 via-brand-950/70 to-brand-950/30" />
+      <div className="flex flex-col items-start gap-6 p-8 sm:flex-row sm:items-center sm:justify-between sm:p-10">
+        <div className="flex gap-4">
+          <span className="hidden size-12 shrink-0 items-center justify-center rounded-full bg-white/10 text-gold-300 sm:flex"><Route className="size-6" /></span>
+          <div>
+            <p className="text-2xl font-bold">Want more than a day trip?</p>
+            <p className="mt-1 max-w-lg text-white/75">
+              Tell us your dates and what you love. We&apos;ll plan a private multi-day route with a driver-guide and hotels, for free.
+            </p>
+          </div>
+        </div>
+        <Link href="/plan-trip" className="inline-flex shrink-0 items-center gap-2 rounded-full bg-coral-500 px-6 py-3 font-semibold transition hover:bg-coral-600">
+          Plan my trip <ArrowRight className="size-4" />
+        </Link>
+      </div>
+    </div>
   );
 }
 
 function ResultsSkeleton() {
   return (
-    <div className="mx-auto grid max-w-6xl gap-8 px-6 py-10 lg:grid-cols-[280px_1fr]">
-      <div className="hidden h-[520px] animate-pulse rounded-card bg-white lg:block" />
-      <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
+    <div className="relative mx-auto -mt-12 max-w-7xl px-4 pb-24 sm:px-8">
+      <div className="h-[148px] animate-pulse rounded-3xl bg-white shadow-lg lg:h-[68px] lg:rounded-full" />
+      <div className="mt-5 flex gap-2">
+        {Array.from({ length: 5 }, (_, i) => <div key={i} className="h-9 w-24 animate-pulse rounded-full bg-white" />)}
+      </div>
+      <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {Array.from({ length: 6 }, (_, i) => <TourCardSkeleton key={i} />)}
       </div>
     </div>
