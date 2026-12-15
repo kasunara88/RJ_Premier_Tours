@@ -19,3 +19,10 @@ export function tourEnquiry(title: string, details?: { date?: string; guests?: n
   parts.push("Could you help me with this?");
   return parts.join(" ");
 }
+
+/** The WhatsApp number for display, e.g. "+94 70 246 5677". null when not configured. */
+export function whatsappDisplayNumber() {
+  if (!whatsappEnabled) return null;
+  const sl = NUMBER.match(/^94(\d{2})(\d{3})(\d{4})$/);
+  return sl ? `+94 ${sl[1]} ${sl[2]} ${sl[3]}` : `+${NUMBER}`;
+}

@@ -13,7 +13,7 @@ const LINKS = [
   { href: "/destinations", label: "Destinations", icon: Map },
   { href: "/experiences", label: "Experiences", icon: Mountain },
   { href: "/plan-trip", label: "Plan a trip", icon: Route },
-  { href: "/#guide", label: "Your guide", icon: Users },
+  { href: "/about", label: "About us", icon: Users },
 ];
 
 /**

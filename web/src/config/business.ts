@@ -42,7 +42,61 @@ export const business = {
     languages: ["English"],
     credentials: ["SLTDA National Tourist Guide licence", "First-aid certified"],
   },
+
+  /** About page story. Write it in your own voice; 2–4 short paragraphs. */
+  about: {
+    published: false,
+    foundedYear: null as number | null, // e.g. 2018 — shown as "Since 2018"
+    story: [
+      "How RJ Premier Tours started: who you are, where you grew up, and the moment you decided to show travellers Sri Lanka your way.",
+      "What you do differently: the drivers and guides you work with, how you check every tour, and the kind of trip you love planning.",
+    ],
+  },
+
+  /** Contact details for the footer and Contact page. WhatsApp comes from NEXT_PUBLIC_WHATSAPP_NUMBER. */
+  contact: {
+    published: false,
+    email: "hello@example.com" as string | null,
+    /** Shown as written, e.g. "+94 70 246 5677". null = hidden. */
+    phone: null as string | null,
+    address: ["Office address line 1", "City 00000", "Sri Lanka"] as string[] | null,
+    /** Google Maps link to your office. */
+    mapUrl: null as string | null,
+    hours: "Every day, 7:00 am – 10:00 pm (Sri Lanka time)",
+    /** How fast you usually reply on WhatsApp during those hours. */
+    replyWithin: "1 hour",
+    social: {
+      instagram: null as string | null,
+      facebook: null as string | null,
+      tiktok: null as string | null,
+      youtube: null as string | null,
+    },
+  },
+
+  /**
+   * Privacy, Terms and Cancellation pages. These are starting drafts written
+   * for how this site works today: have them checked (ideally by a lawyer)
+   * before setting published: true. Until then they 404 on the live site.
+   */
+  policies: {
+    published: false,
+    lastUpdated: "15 December 2026",
+    /** How guests pay once a booking is confirmed on WhatsApp. */
+    payment:
+      "Once we confirm your booking on WhatsApp, we'll tell you how to pay: by bank transfer, by card through a secure payment link, or in cash on the day.",
+    /** What happens when a guest cancels after the free-cancellation window, or doesn't show up. */
+    lateCancellation:
+      "If you cancel after the free-cancellation time, or don't arrive for the tour, we may charge up to the full tour price, because we have already paid drivers, guides and tickets for you.",
+    /** How and when refunds are paid. */
+    refunds:
+      "Refunds go back to the way you paid, within 7 working days of us agreeing the cancellation. Your bank may take a few more days to show it.",
+  },
 };
+
+/** "within 1 hour" once contact details are confirmed, otherwise a promise we can always keep. */
+export function replyPromise() {
+  return isVisible(business.contact) ? `within ${business.contact.replyWithin}` : "quickly";
+}
 
 /** Should a section render? Drafts appear only during development. */
 export function isVisible(section: { published: boolean }) {
