@@ -8,6 +8,7 @@
 import "dotenv/config";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../src/generated/prisma/client";
+import { getCountry } from "../src/config/countries";
 
 const db = new PrismaClient({
   adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL! }),
@@ -208,6 +209,27 @@ const destinations = [
       "Birds of prey and water birds",
     ],
   },
+  {
+    slug: "kyoto",
+    name: "Kyoto",
+    country: "JP",
+    region: "Kansai",
+    isPublished: false, // hidden until the first Japan tour is ready
+    sortOrder: 20,
+    tagline: "Golden temples, bamboo groves and old lantern-lit streets",
+    description:
+      "Kyoto was Japan's capital for more than a thousand years, and it still has temples, shrines and traditional wooden streets in every part of the city.\n\nThe main sights are spread out, from Arashiyama in the west to Fushimi Inari in the south, so a private car lets you see far more in one day.",
+    bestTime: "Late March to early April for cherry blossom, and mid to late November for autumn colours. Both are very busy, so book early.",
+    gettingThere: "About 15 minutes from Osaka and a little over 2 hours from Tokyo by bullet train.",
+    idealStay: "Two to three days, or one full day by car for the main sights.",
+    highlights: [
+      "Arashiyama and its bamboo grove",
+      "Kinkaku-ji, the Golden Pavilion",
+      "The red gates of Fushimi Inari",
+      "Kiyomizu-dera temple above the city",
+      "Gion, the old geisha district",
+    ],
+  },
 ];
 
 type SampleTour = {
@@ -225,7 +247,7 @@ type SampleTour = {
   groupPrices?: number[];
   maxGroupSize?: number;
   depositPercent?: number;
-  /** Local start time(s) in Sri Lanka, e.g. 7 or [5, 13.5] for 5:00 and 13:30. */
+  /** Start time(s) in the place's own local time, e.g. 7 or [5, 13.5] for 5:00 and 13:30. [] = no dates yet. */
   departureHour: number | number[];
   highlights: string[];
   included: string[];
@@ -517,19 +539,63 @@ const tours: SampleTour[] = [
       ],
     },
   },
+  {
+    // From the Viator listing 5719714P2. DRAFT: still needs the price, group size,
+    // start time, what's included and pickup details before it can be published.
+    slug: "kyoto-private-day-tour-by-car",
+    published: false,
+    title: "Kyoto Private Day Tour by Car",
+    destination: "kyoto",
+    categories: ["culture-heritage"],
+    summary: "See Kyoto's most famous sights in one comfortable day with a private car: Arashiyama, the Golden Pavilion, Nishiki Market, Gion, Kiyomizu-dera and Fushimi Inari.",
+    description:
+      "Kyoto's best-known places are spread across the whole city, and getting between them by bus or train takes time. With a private car you can see six of them in one day, without carrying bags or changing lines.\n\nThe day takes in the bamboo groves of Arashiyama, the Golden Pavilion, the food stalls of Nishiki Market, the old streets of Gion, the hillside temple of Kiyomizu-dera and the thousands of red gates at Fushimi Inari. It's a private tour, so it's only you and your group.",
+    durationMinutes: 510,
+    basePrice: 0, // TODO: real price
+    departureHour: [], // TODO: start time
+    highlights: [
+      "Arashiyama and its bamboo grove",
+      "Kinkaku-ji, the Golden Pavilion",
+      "Nishiki Market, known as Kyoto's kitchen",
+      "The traditional streets of Gion",
+      "Kiyomizu-dera temple",
+      "The red gates of Fushimi Inari Taisha",
+    ],
+    included: [], // TODO
+    excluded: [], // TODO
+    itinerary: [
+      { title: "Arashiyama", durationMin: 90 },
+      { title: "Kinkaku-ji (Golden Pavilion)", durationMin: 60 },
+      { title: "Nishiki Market", durationMin: 60 },
+      { title: "Gion", durationMin: 60 },
+      { title: "Kiyomizu-dera Temple", durationMin: 90 },
+      { title: "Fushimi Inari Taisha Shrine", durationMin: 60 },
+    ],
+    extras: [],
+    goodToKnow: {
+      meetingPoint: "To be confirmed", // TODO
+      fitnessLevel: "MODERATE",
+      activityNote: "Some walking at each stop, with slopes and steps at Kiyomizu-dera and Fushimi Inari.",
+      whatToBring: ["Comfortable walking shoes", "Cash (yen) for snacks and small shops", "Camera"],
+      goodToKnow: ["This is a private tour: only your own group takes part."],
+    },
+  },
 ];
 
-/** Sri Lanka is UTC+05:30 all year (no daylight saving). */
-const COLOMBO_OFFSET_MIN = 330;
+/** "+05:30" → 330. Neither country uses daylight saving. */
+function offsetMinutes(utcOffset: string) {
+  const [h, m] = utcOffset.slice(1).split(":").map(Number);
+  return (utcOffset.startsWith("-") ? -1 : 1) * (h * 60 + m);
+}
 
-/** Daily departures for the next `days` days, starting tomorrow, at a Colombo local hour. */
-function departures(localHours: number | number[], days = 45) {
+/** Daily departures for the next `days` days, starting tomorrow, at local hour(s) in the tour's country. */
+function departures(localHours: number | number[], utcOffset: string, days = 45) {
   const out: Date[] = [];
   const today = new Date();
   for (let i = 1; i <= days; i++) {
     for (const h of [localHours].flat()) {
       const utc = Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate() + i, Math.floor(h), Math.round((h % 1) * 60));
-      out.push(new Date(utc - COLOMBO_OFFSET_MIN * 60_000));
+      out.push(new Date(utc - offsetMinutes(utcOffset) * 60_000));
     }
   }
   return out;
@@ -558,9 +624,12 @@ async function main() {
   });
 
   for (const t of tours) {
+    if (t.published !== false && t.basePrice <= 0) throw new Error(`${t.slug} has no price, so it can't be published.`);
     const destination = await db.destination.findUniqueOrThrow({ where: { slug: t.destination } });
+    const country = getCountry(destination.country);
     const data = {
       title: t.title,
+      timezone: country.timeZone,
       summary: t.summary,
       description: t.description ?? t.summary,
       durationMinutes: t.durationMinutes,
@@ -597,7 +666,7 @@ async function main() {
     await db.tourAvailability.deleteMany({ where: { tourId: tour.id, bookings: { none: {} } } });
     await db.tourAvailability.createMany({
       // A private tour's departure is one vehicle: capacity = its group size.
-      data: departures(t.departureHour).map((startsAt) => ({ tourId: tour.id, startsAt, capacity: t.groupPrices ? t.maxGroupSize ?? 4 : 12 })),
+      data: departures(t.departureHour, country.utcOffset).map((startsAt) => ({ tourId: tour.id, startsAt, capacity: t.groupPrices ? t.maxGroupSize ?? 4 : 12 })),
       skipDuplicates: true,
     });
   }
