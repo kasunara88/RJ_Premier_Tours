@@ -10,6 +10,7 @@ import { hotelLevels, labelOf, tripBudgets, tripPaces } from "@/config/trip-plan
 import { describeInterests, describeWhen, describeWhere, describeWho } from "@/lib/trip-summary";
 import type { TripRequestStatus } from "@/generated/prisma/enums";
 import { tripGuestMessage } from "@/lib/booking-messages";
+import { getCountry } from "@/config/countries";
 import { updateTripRequestAction } from "./actions";
 
 export const metadata: Metadata = { title: "Trip requests · Admin" };
@@ -86,11 +87,11 @@ async function RequestList({ searchParams }: { searchParams: PageProps<"/admin/t
                       {r.leadCountry && <span className="font-normal text-ink/60"> · {r.leadCountry}</span>}
                     </p>
                     <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-sm">
-                      <a href={`https://wa.me/${phone}?text=${encodeURIComponent(tripGuestMessage(r.leadName, r.reference))}`}
+                      <a href={`https://wa.me/${phone}?text=${encodeURIComponent(tripGuestMessage(r.leadName, r.reference, r.country))}`}
                         target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-[#128C7E] hover:underline">
                         <WhatsAppIcon className="size-4" /> {r.leadPhone}
                       </a>
-                      <a href={`mailto:${r.leadEmail}?subject=${encodeURIComponent(`Your Sri Lanka trip (${r.reference})`)}`}
+                      <a href={`mailto:${r.leadEmail}?subject=${encodeURIComponent(`Your ${getCountry(r.country).name} trip (${r.reference})`)}`}
                         className="inline-flex items-center gap-1 text-brand-700 hover:underline">
                         <Mail className="size-4" /> {r.leadEmail}
                       </a>

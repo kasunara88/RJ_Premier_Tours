@@ -6,6 +6,7 @@ import { ArrowRight, Check, Compass, Route, X } from "lucide-react";
 import { TourCard, TourCardSkeleton } from "@/components/tour-card";
 import { SortSelect, TourFilterBar } from "@/components/tour-filters";
 import { WhatsAppButton } from "@/components/whatsapp";
+import { RememberCountry } from "@/components/country";
 import { Money } from "@/components/currency";
 import { photos } from "@/config/photos";
 import { DURATIONS, SORTS, getFilterOptions, listTours, parseTourFilters, type TourFilters } from "@/lib/tours";
@@ -15,7 +16,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const where = joinCountryNames((await getFilterOptions()).countries);
   return {
     title: `Tours & day trips in ${where}`,
-    description: `Browse hand-checked ${where} tours with clear prices, free cancellation and live availability.`,
+    description: `Private tours and day trips in ${where}, with clear prices and a real local person on WhatsApp.`,
     alternates: { canonical: "/tours" },
   };
 }
@@ -47,12 +48,12 @@ export default function ToursPage({ searchParams }: PageProps<"/tours">) {
         <Image src={photo.src} alt="" fill priority placeholder="blur" sizes="100vw" className="-z-10 object-cover opacity-45" />
         <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-r from-brand-950/90 via-brand-950/60 to-brand-950/20" />
         <div className="mx-auto max-w-7xl px-4 pt-12 pb-24 [text-shadow:0_2px_18px_rgb(4_33_42/0.5)] sm:px-8 sm:pt-16 sm:pb-28">
-          <p className="text-sm font-semibold uppercase tracking-[0.18em] text-gold-300">Hand-checked · clear prices</p>
+          <p className="text-sm font-semibold uppercase tracking-[0.18em] text-gold-300">Private · planned by locals</p>
           <h1 className="mt-3 max-w-3xl text-4xl sm:text-6xl">
             Tours &amp; day trips <span className="font-serif font-medium italic text-gold-300"><HeadingPlace /></span>
           </h1>
           <p className="mt-4 max-w-xl text-lg text-white/80">
-            Every tour is checked by our team. The price you see is the price you pay.
+            No hidden fees, and a real person on WhatsApp before, during and after your tour.
           </p>
         </div>
       </section>
@@ -70,9 +71,11 @@ async function ToursResults({ searchParams }: { searchParams: PageProps<"/tours"
   // The slider always sends a value; at (or above) the top price it means "any price".
   const filters = parsed.maxPrice && parsed.maxPrice >= options.maxPrice ? { ...parsed, maxPrice: undefined } : parsed;
   const tours = await listTours(filters);
+  const categories = filters.country ? (options.categoriesByCountry[filters.country] ?? []) : options.categories;
 
   return (
     <div className="relative mx-auto -mt-12 max-w-7xl px-4 pb-24 sm:px-8">
+      <RememberCountry code={filters.country} />
       {/* Stays in view under the header on desktop while scrolling the results */}
       <div className="z-30 lg:sticky lg:top-[5.25rem]">
         <TourFilterBar filters={filters} options={{ maxPrice: options.maxPrice, durations: durationLabels }} />
@@ -110,8 +113,8 @@ async function ToursResults({ searchParams }: { searchParams: PageProps<"/tours"
               </li>
             );
           })}
-          {options.categories.length > 0 && <li aria-hidden className="mx-1 h-6 w-px bg-ink/10" />}
-          {options.categories.map((c) => {
+          {categories.length > 0 && <li aria-hidden className="mx-1 h-6 w-px bg-ink/10" />}
+          {categories.map((c) => {
             const on = filters.category === c.slug;
             return (
               <li key={c.slug}>
@@ -141,7 +144,7 @@ async function ToursResults({ searchParams }: { searchParams: PageProps<"/tours"
                 </div>
               ))}
             </div>
-            <PlanTripBanner />
+            <PlanTripBanner country={filters.country} />
           </>
         ) : (
           <div className="mt-8 rounded-card bg-white p-10 text-center shadow-sm ring-1 ring-ink/5">
@@ -229,7 +232,7 @@ function ActiveFilters({ filters }: { filters: TourFilters }) {
   );
 }
 
-function PlanTripBanner() {
+function PlanTripBanner({ country }: { country?: string }) {
   const photo = photos.tea;
   return (
     <div className="relative isolate mt-12 overflow-hidden rounded-card bg-brand-900 text-white">
@@ -241,11 +244,11 @@ function PlanTripBanner() {
           <div>
             <p className="text-2xl font-bold">Want more than a day trip?</p>
             <p className="mt-1 max-w-lg text-white/75">
-              Tell us your dates and what you love. We&apos;ll plan a private multi-day route with a driver-guide and hotels, for free.
+              Tell us your dates and what you love. We&apos;ll plan a private multi-day trip around you, for free.
             </p>
           </div>
         </div>
-        <Link href="/plan-trip" className="inline-flex shrink-0 items-center gap-2 rounded-full bg-coral-500 px-6 py-3 font-semibold transition hover:bg-coral-600">
+        <Link href={country ? `/plan-trip?country=${country}` : "/plan-trip"} className="inline-flex shrink-0 items-center gap-2 rounded-full bg-coral-500 px-6 py-3 font-semibold transition hover:bg-coral-600">
           Plan my trip <ArrowRight className="size-4" />
         </Link>
       </div>

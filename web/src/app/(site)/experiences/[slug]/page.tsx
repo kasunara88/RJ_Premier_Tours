@@ -13,9 +13,9 @@ export async function generateMetadata({ params }: PageProps<"/experiences/[slug
   const { slug } = await params;
   const e = await getExperience(slug);
   if (!e) return { title: "Experience not found" };
-  const title = `${e.name} tours in Sri Lanka`;
+  const title = `${e.name} tours`;
   const description =
-    paragraphs(e.description)[0]?.slice(0, 155) ?? `${e.name} tours and experiences in Sri Lanka.`;
+    paragraphs(e.description)[0]?.slice(0, 155) ?? `${e.name} tours and experiences.`;
   const photo = experiencePhotos[slug];
   return {
     title,
@@ -50,12 +50,12 @@ async function ExperienceContent({ params }: { params: PageProps<"/experiences/[
     <>
       <PlaceJsonLd
         crumbs={crumbs}
-        data={{ "@type": "CollectionPage", name: `${e.name} tours in Sri Lanka`, description: paragraphs(e.description)[0] }}
+        data={{ "@type": "CollectionPage", name: `${e.name} tours`, description: paragraphs(e.description)[0] }}
       />
       <PlaceHero
         photo={pickPhoto(e.heroKey, e.name, experiencePhotos[e.slug])}
         crumbs={crumbs}
-        eyebrow="Sri Lanka"
+        eyebrow="Experiences"
         title={e.name}
         tagline={e.tagline}
       />

@@ -15,6 +15,8 @@ import safariElephant from "../../public/images/stock/safari-elephant.jpg";
 import mirissaBeach from "../../public/images/stock/mirissa-beach.jpg";
 import stiltFishermen from "../../public/images/stock/stilt-fishermen.jpg";
 import teaCountry from "../../public/images/stock/tea-country.jpg";
+import japanFuji from "../../public/images/art/japan-fuji.jpg";
+import kyotoGates from "../../public/images/art/kyoto-gates.jpg";
 
 export type Photo = { src: StaticImageData; alt: string; credit: string; url: string };
 
@@ -33,6 +35,15 @@ export const photos = {
   tea: { src: teaCountry, alt: "Tea plantations in the hill country", credit: "Jerry Kavan", url: unsplash("i9eaAR4dWi8") },
 } satisfies Record<string, Photo>;
 
+/**
+ * Our own drawings for Japan until real photos arrive (made by scripts/make-japan-art.mjs).
+ * Kept out of `photos` because the footer credits everyone in that list to Unsplash.
+ */
+export const japanArt = {
+  fuji: { src: japanFuji, alt: "Illustration of Mount Fuji at sunset with a pagoda and a red torii gate", credit: "", url: "" },
+  gates: { src: kyotoGates, alt: "Illustration of a path through red torii gates", credit: "", url: "" },
+} satisfies Record<string, Photo>;
+
 /** Photo per destination slug (used until destinations have uploaded hero photos). */
 export const destinationPhotos: Record<string, Photo> = {
   sigiriya: photos.sigiriya,
@@ -42,6 +53,7 @@ export const destinationPhotos: Record<string, Photo> = {
   yala: photos.leopard,
   udawalawe: photos.elephant,
   mirissa: photos.beach,
+  kyoto: japanArt.gates,
 };
 
 /** Photo per experience (tour category) slug. */
@@ -60,4 +72,5 @@ export const tourPhotos: Record<string, Photo> = {
   "yala-national-park-private-safari": photos.leopard,
   "udawalawe-elephant-private-safari": photos.elephant,
   "ella-private-day-tour-from-hambantota": photos.tea,
+  "kyoto-private-day-tour-by-car": japanArt.gates,
 };

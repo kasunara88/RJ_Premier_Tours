@@ -1,8 +1,9 @@
 "use server";
 
 import { z } from "zod";
-import { allTripPlaces, hotelLevels, tripBudgets, tripInterests, tripPaces, tripPlanner } from "@/config/trip-planner";
-import { createTripRequest, todayInColombo } from "@/lib/trip-requests";
+import { hotelLevels, interestsIn, placesIn, tripBudgets, tripPaces, tripPlanner } from "@/config/trip-planner";
+import { todayIn, type CountryCode } from "@/config/countries";
+import { createTripRequest } from "@/lib/trip-requests";
 import { nightsBetween, tripWhatsAppMessage } from "@/lib/trip-summary";
 import { getSession } from "@/lib/session";
 
@@ -11,11 +12,11 @@ const MONTH = /^\d{4}-(0[1-9]|1[0-2])$/;
 const values = <T extends readonly { value: string }[]>(list: T) => list.map((x) => x.value) as [string, ...string[]];
 const optionalText = (max: number) =>
   z.string().trim().max(max).transform((s) => s || null).nullable().default(null);
-const list = (allowed: string[]) =>
-  z.string().default("").transform((s) => [...new Set(s.split("|").filter((x) => allowed.includes(x)))]);
+const list = z.string().default("").transform((s) => [...new Set(s.split("|").filter(Boolean))]);
 
 const schema = z
   .object({
+    country: z.enum(["LK", "JP"]) satisfies z.ZodType<CountryCode>,
     dateMode: z.enum(["exact", "flexible"]),
     startDate: z.string().default(""),
     endDate: z.string().default(""),
@@ -24,9 +25,9 @@ const schema = z
     adults: z.coerce.number().int().min(1).max(50),
     children: z.coerce.number().int().min(0).max(30).catch(0),
     childAges: optionalText(100),
-    places: list(allTripPlaces),
+    places: list,
     suggestPlaces: z.string().optional().transform((v) => v === "on"),
-    interests: list(tripInterests.map((i) => i.value)),
+    interests: list,
     hotelLevel: z.enum(values(hotelLevels), { message: "Please choose a hotel style." }),
     pace: z.enum(values(tripPaces), { message: "Please choose a pace." }),
     budget: z.enum(values(tripBudgets)).nullable().catch(null),
@@ -41,8 +42,14 @@ const schema = z
     notes: optionalText(2000),
     website: z.string().max(0).optional(), // honeypot: real people leave this empty
   })
+  // Keep only choices that exist in the chosen country.
+  .transform((d) => ({
+    ...d,
+    places: d.places.filter((p) => placesIn(d.country).includes(p)),
+    interests: d.interests.filter((v) => interestsIn(d.country).some((i) => i.value === v)),
+  }))
   .superRefine((d, ctx) => {
-    const today = todayInColombo();
+    const today = todayIn(d.country);
     if (d.dateMode === "exact") {
       if (!DAY.test(d.startDate)) ctx.addIssue({ code: "custom", path: ["startDate"], message: "Please choose your arrival date." });
       else if (d.startDate < today) ctx.addIssue({ code: "custom", path: ["startDate"], message: "Arrival can't be in the past." });
@@ -63,7 +70,7 @@ const schema = z
 
 /** Which step of the form each field lives on, so errors open the right step. */
 const STEP_OF: Record<string, number> = {
-  dateMode: 0, startDate: 0, endDate: 0, travelMonth: 0, nights: 0,
+  country: 0, dateMode: 0, startDate: 0, endDate: 0, travelMonth: 0, nights: 0,
   adults: 1, children: 1, childAges: 1,
   places: 2, interests: 2,
   hotelLevel: 3, pace: 3, budget: 3,
@@ -73,7 +80,7 @@ const STEP_OF: Record<string, number> = {
 export type TripState =
   | { status: "idle" }
   | { status: "error"; errors: Partial<Record<string, string>>; message?: string; step: number }
-  | { status: "sent"; reference: string; whatsappMessage: string; email: string };
+  | { status: "sent"; reference: string; whatsappMessage: string; email: string; country: CountryCode };
 
 export async function submitTripRequest(_prev: TripState, formData: FormData): Promise<TripState> {
   const raw = Object.fromEntries([...formData.entries()].filter(([, v]) => typeof v === "string") as [string, string][]);
@@ -92,6 +99,7 @@ export async function submitTripRequest(_prev: TripState, formData: FormData): P
   const d = parsed.data;
   const exact = d.dateMode === "exact";
   const trip = {
+    country: d.country,
     startDate: exact ? d.startDate : null,
     endDate: exact ? d.endDate : null,
     travelMonth: exact ? null : d.travelMonth,
@@ -131,6 +139,7 @@ export async function submitTripRequest(_prev: TripState, formData: FormData): P
     status: "sent",
     reference: result.reference,
     email: d.leadEmail,
+    country: d.country,
     whatsappMessage: tripWhatsAppMessage({ ...trip, reference: result.reference, name: d.leadName }),
   };
 }

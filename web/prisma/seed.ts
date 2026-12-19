@@ -214,7 +214,7 @@ const destinations = [
     name: "Kyoto",
     country: "JP",
     region: "Kansai",
-    isPublished: false, // hidden until the first Japan tour is ready
+    isPublished: true,
     sortOrder: 20,
     tagline: "Golden temples, bamboo groves and old lantern-lit streets",
     description:
@@ -257,6 +257,8 @@ type SampleTour = {
   goodToKnow: GoodToKnow;
   /** false = kept as a draft: hidden from the site, easy to bring back. */
   published?: boolean;
+  /** No price yet: shown as "Price on request", guests ask on WhatsApp. Use with basePrice 0. */
+  onRequest?: boolean;
 };
 
 /** The tour page's "Good to know" details. */
@@ -540,10 +542,10 @@ const tours: SampleTour[] = [
     },
   },
   {
-    // From the Viator listing 5719714P2. DRAFT: still needs the price, group size,
-    // start time, what's included and pickup details before it can be published.
+    // From the Viator listing 5719714P2. Shown as "Price on request" until we have the price,
+    // group size, start time, what's included and pickup details. Then remove `onRequest`.
     slug: "kyoto-private-day-tour-by-car",
-    published: false,
+    onRequest: true,
     title: "Kyoto Private Day Tour by Car",
     destination: "kyoto",
     categories: ["culture-heritage"],
@@ -573,11 +575,11 @@ const tours: SampleTour[] = [
     ],
     extras: [],
     goodToKnow: {
-      meetingPoint: "To be confirmed", // TODO
+      meetingPoint: "", // TODO
       fitnessLevel: "MODERATE",
       activityNote: "Some walking at each stop, with slopes and steps at Kiyomizu-dera and Fushimi Inari.",
       whatToBring: ["Comfortable walking shoes", "Cash (yen) for snacks and small shops", "Camera"],
-      goodToKnow: ["This is a private tour: only your own group takes part."],
+      goodToKnow: ["This is a private tour: only your own group takes part.", "We agree the pickup place and start time with you on WhatsApp."],
     },
   },
 ];
@@ -624,7 +626,7 @@ async function main() {
   });
 
   for (const t of tours) {
-    if (t.published !== false && t.basePrice <= 0) throw new Error(`${t.slug} has no price, so it can't be published.`);
+    if (t.published !== false && !t.onRequest && t.basePrice <= 0) throw new Error(`${t.slug} has no price, so it can't be published.`);
     const destination = await db.destination.findUniqueOrThrow({ where: { slug: t.destination } });
     const country = getCountry(destination.country);
     const data = {
@@ -643,7 +645,7 @@ async function main() {
       included: t.included,
       excluded: t.excluded,
       ...t.goodToKnow,
-      isVerified: true,
+      isVerified: !t.onRequest, // the badge means our team has checked every detail
       status: t.published === false ? ("DRAFT" as const) : ("PUBLISHED" as const),
       vendorId: house.id,
       destinationId: destination.id,

@@ -80,7 +80,7 @@ export async function createBookingRequest(req: BookingRequest): Promise<Booking
           where: { id: req.departureId },
           include: { tour: { include: { extras: true } } },
         });
-        if (!dep || dep.isClosed || dep.startsAt <= new Date() || dep.tour.status !== "PUBLISHED") {
+        if (!dep || dep.isClosed || dep.startsAt <= new Date() || dep.tour.status !== "PUBLISHED" || dep.tour.basePrice.lte(0)) {
           throw new Abort({ ok: false, reason: "unavailable" });
         }
         if (guests > dep.tour.maxGroupSize) throw new Abort({ ok: false, reason: "too_many_guests" });

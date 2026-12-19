@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: "Page not found", robots: { index: fa
 
 const LINKS = [
   { href: "/tours", label: "Browse tours", text: "Day trips, safaris and more", icon: Compass },
-  { href: "/destinations", label: "Destinations", text: "Where to go in Sri Lanka", icon: Map },
+  { href: "/destinations", label: "Destinations", text: "Where to go in Sri Lanka & Japan", icon: Map },
   { href: "/plan-trip", label: "Plan my trip", text: "A free tailor-made itinerary", icon: Route },
 ];
 

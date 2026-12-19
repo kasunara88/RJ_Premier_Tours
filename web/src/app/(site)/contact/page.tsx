@@ -80,7 +80,7 @@ export default function ContactPage() {
         href="/contact"
         eyebrow="Contact us"
         title="Talk to a real person"
-        accent="in Sri Lanka"
+        accent="who lives there"
         intro={`No call centres, no bots. Message our local team and you'll usually hear back ${replyPromise()}.`}
       />
 

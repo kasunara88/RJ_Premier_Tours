@@ -5,7 +5,8 @@ import { z } from "zod";
 import { db } from "@/lib/db";
 import { releaseExpiredHolds } from "@/lib/bookings";
 import type { Prisma } from "@/generated/prisma/client";
-import { DEFAULT_COUNTRY } from "@/config/countries";
+import { countries, DEFAULT_COUNTRY } from "@/config/countries";
+import { isOnRequest } from "@/lib/format";
 
 /*
  * Data access for tours.
@@ -96,9 +97,9 @@ export function toCard(t: CardRow) {
 
 export type TourCardData = ReturnType<typeof toCard>;
 
-/** Start/end of a calendar day in Sri Lanka time, padded so other zones still match. */
-function dayRange(date: string) {
-  const start = new Date(`${date}T00:00:00+05:30`);
+/** Start/end of a calendar day in one country. */
+function dayRange(date: string, utcOffset: string) {
+  const start = new Date(`${date}T00:00:00${utcOffset}`);
   return { gte: start, lt: new Date(start.getTime() + 86_400_000) };
 }
 
@@ -108,6 +109,14 @@ export async function listTours(filters: TourFilters) {
   const { q, destination, country, category, duration, maxPrice, date, guests, sort } = filters;
   const durationRange = duration ? DURATIONS[duration] : undefined;
   const minSpots = guests ?? 1;
+
+  // Open departures: any time from now, or on the chosen day in the tour's own country.
+  const open: Prisma.TourAvailabilityWhereInput = {
+    isClosed: false,
+    ...(date
+      ? { OR: Object.values(countries).map((c) => ({ startsAt: dayRange(date, c.utcOffset), tour: { timezone: c.timeZone } })) }
+      : { startsAt: { gt: new Date() } }),
+  };
 
   const where: Prisma.TourWhereInput = {
     status: "PUBLISHED",
@@ -122,19 +131,15 @@ export async function listTours(filters: TourFilters) {
       destination: { ...(destination && { slug: destination }), ...(country && { country }) },
     }),
     ...(category && { categories: { some: { slug: category } } }),
-    ...(maxPrice && { basePrice: { lte: maxPrice } }),
+    ...(maxPrice && { basePrice: { gt: 0, lte: maxPrice } }),
     ...(durationRange && {
       durationMinutes: {
         ...("min" in durationRange && { gte: durationRange.min }),
         ...("max" in durationRange && { lte: durationRange.max }),
       },
     }),
-    availability: {
-      some: {
-        isClosed: false,
-        startsAt: date ? dayRange(date) : { gt: new Date() },
-      },
-    },
+    // "Price on request" tours have no fixed dates: show them for any day.
+    AND: [{ OR: [{ basePrice: 0 }, { availability: { some: open } }] }],
   };
 
   const orders: Record<TourFilters["sort"], Prisma.TourOrderByWithRelationInput[]> = {
@@ -152,16 +157,18 @@ export async function listTours(filters: TourFilters) {
     select: {
       ...cardSelect,
       availability: {
-        where: { isClosed: false, startsAt: date ? dayRange(date) : { gt: new Date() } },
+        where: open,
         select: { capacity: true, booked: true },
       },
     },
   });
 
   // Keep only tours with enough seats left for the group on a matching departure.
-  return rows
-    .filter((t) => t.availability.some((a) => a.capacity - a.booked >= minSpots))
+  const tours = rows
+    .filter((t) => t.basePrice.isZero() || t.availability.some((a) => a.capacity - a.booked >= minSpots))
     .map((t) => toCard(t));
+  // No price yet can't be "cheapest": those go last when sorting by price.
+  return sort.startsWith("price") ? [...tours.filter((t) => !isOnRequest(t)), ...tours.filter(isOnRequest)] : tours;
 }
 
 export async function getFilterOptions() {
@@ -169,36 +176,52 @@ export async function getFilterOptions() {
   cacheLife("hours");
   cacheTag("tours");
 
-  const [destinations, categories, priceAgg] = await Promise.all([
+  const [placeRows, categoryRows, priceAgg] = await Promise.all([
     db.destination.findMany({
       where: { isPublished: true, tours: { some: { status: "PUBLISHED" } } },
-      select: { slug: true, name: true, country: true },
+      select: { slug: true, name: true, country: true, _count: { select: { tours: { where: { status: "PUBLISHED" } } } } },
       orderBy: { name: "asc" },
     }),
     db.category.findMany({
       where: { tours: { some: { status: "PUBLISHED" } } },
-      select: { slug: true, name: true, icon: true },
+      select: {
+        slug: true, name: true, icon: true,
+        tours: { where: { status: "PUBLISHED" }, select: { destination: { select: { country: true } } } },
+      },
       orderBy: { name: "asc" },
     }),
     db.tour.aggregate({ where: { status: "PUBLISHED" }, _max: { basePrice: true } }),
   ]);
 
+  const destinations = placeRows.map(({ _count, ...d }) => ({ ...d, tourCount: _count.tours }));
+  const categories = categoryRows.map(({ slug, name, icon }) => ({ slug, name, icon }));
+
   // Countries with at least one published tour, home country first.
-  const countries = [...new Set(destinations.map((d) => d.country))].sort((a, b) =>
+  const codes = [...new Set(destinations.map((d) => d.country))].sort((a, b) =>
     a === DEFAULT_COUNTRY ? -1 : b === DEFAULT_COUNTRY ? 1 : a.localeCompare(b),
   );
 
-  return { destinations, categories, countries, maxPrice: Math.ceil(priceAgg._max.basePrice?.toNumber() ?? 0) };
+  /** Number of published tours per country. */
+  const tourCounts: Record<string, number> = {};
+  for (const d of destinations) tourCounts[d.country] = (tourCounts[d.country] ?? 0) + d.tourCount;
+
+  /** Kinds of trip that country really has. */
+  const categoriesByCountry = Object.fromEntries(
+    codes.map((code) => [code, categories.filter((_, i) => categoryRows[i].tours.some((t) => t.destination.country === code))]),
+  );
+
+  return { destinations, categories, categoriesByCountry, tourCounts, countries: codes, maxPrice: Math.ceil(priceAgg._max.basePrice?.toNumber() ?? 0) };
 }
 
-export async function getFeaturedTours(limit = 3) {
+/** Verified and best-rated first. */
+export async function getFeaturedTours(limit = 3, country?: string) {
   "use cache";
   cacheLife("hours");
   cacheTag("tours");
 
   const rows = await db.tour.findMany({
-    where: { status: "PUBLISHED", isVerified: true },
-    orderBy: [{ ratingAvg: "desc" }, { createdAt: "desc" }],
+    where: { status: "PUBLISHED", ...(country && { destination: { country } }) },
+    orderBy: [{ isVerified: "desc" }, { ratingAvg: "desc" }, { createdAt: "desc" }],
     take: limit,
     select: cardSelect,
   });

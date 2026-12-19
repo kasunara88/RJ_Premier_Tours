@@ -12,12 +12,8 @@ function newReference() {
   return `TP-${s}`;
 }
 
-/** Today's date in Sri Lanka as "YYYY-MM-DD". */
-export function todayInColombo() {
-  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Colombo" }).format(new Date());
-}
-
 export type NewTripRequest = {
+  country: string;
   startDate: string | null;
   endDate: string | null;
   travelMonth: string | null;

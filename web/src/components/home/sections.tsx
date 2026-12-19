@@ -3,6 +3,8 @@ import Link from "next/link";
 import { ArrowRight, ArrowUpRight, BadgeCheck, HandCoins, MessageCircle, ShieldCheck } from "lucide-react";
 import { destinationPhotos, experiencePhotos, photos, type Photo } from "@/config/photos";
 import { WhatsAppButton } from "@/components/whatsapp";
+import { countries, isCountryCode } from "@/config/countries";
+import { countryPages } from "@/config/country-pages";
 
 type Named = { slug: string; name: string };
 
@@ -40,7 +42,7 @@ export function SectionHeading({
 }
 
 /** Photo tiles for each destination with tours, in a bento grid. */
-export function Destinations({ destinations }: { destinations: Named[] }) {
+export function Destinations({ destinations, title, text, href }: { destinations: Named[]; title: string; text: string; href: string }) {
   const tiles = destinations
     .map((d) => ({ ...d, photo: destinationPhotos[d.slug] }))
     .filter((d): d is Named & { photo: Photo } => Boolean(d.photo));
@@ -63,9 +65,9 @@ export function Destinations({ destinations }: { destinations: Named[] }) {
         <SectionHeading
           id="destinations-heading"
           eyebrow="Where to go"
-          title="Explore the island"
-          text="Ancient cities, misty tea country and golden coast — all within a few hours of each other."
-          action={{ href: "/destinations", label: "All destinations" }}
+          title={title}
+          text={text}
+          action={{ href, label: "All destinations" }}
         />
         <div className="mt-12 grid auto-rows-[220px] gap-4 sm:grid-cols-4 lg:auto-rows-[250px]">
           {tiles.map((d, i) => (
@@ -159,8 +161,7 @@ const promises = [
 ];
 
 /** Why book with us: photo on one side, promises on the other. */
-export function WhyUs() {
-  const photo = photos.elephant;
+export function WhyUs({ photo = photos.elephant }: { photo?: Photo }) {
   return (
     <section aria-labelledby="why-heading" className="py-24">
       <div className="mx-auto grid max-w-7xl items-center gap-12 px-5 sm:px-8 lg:grid-cols-2 lg:gap-16">
@@ -197,8 +198,9 @@ export function WhyUs() {
 }
 
 /** Closing banner: talk to a person. */
-export function PlanYourTrip() {
-  const photo = photos.tea;
+export function PlanYourTrip({ country: code }: { country?: string }) {
+  const country = isCountryCode(code) ? countries[code] : null;
+  const photo = country ? countryPages[country.code].planPhoto : photos.tea;
   return (
     <section className="px-5 pb-24 sm:px-8">
       <div data-reveal className="relative isolate mx-auto max-w-7xl overflow-hidden rounded-[2rem] bg-brand-900 px-6 py-20 text-center text-white sm:px-12">
@@ -212,10 +214,10 @@ export function PlanYourTrip() {
           Answer a few quick questions and a local planner will send you a free, no-pressure itinerary built around you.
         </p>
         <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
-          <Link href="/plan-trip" className="inline-flex items-center gap-2 rounded-full bg-coral-500 px-7 py-3.5 font-semibold text-white shadow-lg shadow-black/20 transition hover:bg-coral-600">
+          <Link href={country ? `/plan-trip?country=${country.code}` : "/plan-trip"} className="inline-flex items-center gap-2 rounded-full bg-coral-500 px-7 py-3.5 font-semibold text-white shadow-lg shadow-black/20 transition hover:bg-coral-600">
             Plan my trip <ArrowRight className="size-4" />
           </Link>
-          <WhatsAppButton message="Hi RJ Global Travels! I'd like help planning a trip to Sri Lanka." label="Chat on WhatsApp" variant="outline" className="rounded-full! px-6! py-3! text-white! ring-white/40! hover:bg-white/10!" />
+          <WhatsAppButton country={country?.code} message={`Hi RJ Global Travels! I'd like help planning a trip${country ? ` to ${country.name}` : ""}.`} label="Chat on WhatsApp" variant="outline" className="rounded-full! px-6! py-3! text-white! ring-white/40! hover:bg-white/10!" />
         </div>
       </div>
     </section>

@@ -7,12 +7,15 @@ import {
 } from "lucide-react";
 import { WhatsAppButton } from "@/components/whatsapp";
 import { tourEnquiry, whatsappEnabled } from "@/lib/whatsapp";
+import { RememberCountry } from "@/components/country";
+import { TourEnquiry } from "@/components/tour-enquiry";
 import { TourBooking } from "@/components/tour-booking";
 import { getSession } from "@/lib/session";
 import { db } from "@/lib/db";
 import { TourImage } from "@/components/tour-image";
 import { GoodToKnow } from "@/components/good-to-know";
-import { formatDuration } from "@/lib/format";
+import { formatDuration, isOnRequest } from "@/lib/format";
+import { getCountry } from "@/config/countries";
 import { getDepartures, getTour, type TourDetail } from "@/lib/tours";
 
 const LANGUAGE_NAMES = new Intl.DisplayNames(["en"], { type: "language" });
@@ -62,19 +65,22 @@ async function TourContent({ params }: { params: PageProps<"/tours/[slug]">["par
   return (
     <>
       <TourJsonLd tour={tour} />
+      <RememberCountry code={tour.destination.country} />
       <TourHero tour={tour} />
 
       <div className="mx-auto grid max-w-6xl gap-10 px-6 py-10 lg:grid-cols-[1fr_380px]">
         <article className="min-w-0 space-y-10">
           <ul className="grid grid-cols-2 gap-4 rounded-card bg-white p-5 shadow-sm sm:grid-cols-4">
             <Fact icon={Clock} label="Duration" value={formatDuration(tour.durationMinutes)} />
-            <Fact icon={Users} label="Group size" value={tour.groupPrices.length ? `Private, up to ${tour.maxGroupSize}` : `Max ${tour.maxGroupSize}`} />
+            <Fact icon={Users} label="Group size" value={isOnRequest(tour) ? "Private" : tour.groupPrices.length ? `Private, up to ${tour.maxGroupSize}` : `Max ${tour.maxGroupSize}`} />
             <Fact icon={Globe} label="Languages" value={tour.languages.map((l) => LANGUAGE_NAMES.of(l) ?? l).join(", ")} />
-            <Fact icon={ShieldCheck} label="Cancellation" value={`Free up to ${tour.freeCancelHours}h`} />
+            {isOnRequest(tour)
+              ? <Fact icon={MapPin} label="Country" value={getCountry(tour.destination.country).name} />
+              : <Fact icon={ShieldCheck} label="Cancellation" value={`Free up to ${tour.freeCancelHours}h`} />}
           </ul>
 
           <Section title="About this tour">
-            <p className="leading-relaxed text-ink/80">{tour.description}</p>
+            <p className="leading-relaxed whitespace-pre-line text-ink/80">{tour.description}</p>
             {tour.highlights.length > 0 && (
               <ul className="mt-5 grid gap-2 sm:grid-cols-2">
                 {tour.highlights.map((h) => (
@@ -101,7 +107,7 @@ async function TourContent({ params }: { params: PageProps<"/tours/[slug]">["par
             </Section>
           )}
 
-          <Section title="What's included">
+          {tour.included.length > 0 && <Section title="What's included">
             <div className="grid gap-6 sm:grid-cols-2">
               <ul className="space-y-2">
                 <li className="text-xs font-semibold uppercase tracking-wider text-ink/45">Included</li>
@@ -116,7 +122,7 @@ async function TourContent({ params }: { params: PageProps<"/tours/[slug]">["par
                 ))}
               </ul>}
             </div>
-          </Section>
+          </Section>}
 
           <Section title="Good to know" id="good-to-know">
             <GoodToKnow tour={tour} />
@@ -173,9 +179,13 @@ async function TourContent({ params }: { params: PageProps<"/tours/[slug]">["par
 
         <aside id="book" aria-label="Book this tour" className="scroll-mt-24 outline-none">
           <div className="lg:sticky lg:top-24">
-            <Suspense fallback={<div className="h-[380px] animate-pulse rounded-card bg-white" />}>
-              <LiveBooking tour={tour} />
-            </Suspense>
+            {isOnRequest(tour) ? (
+              <TourEnquiry title={tour.title} country={tour.destination.country} />
+            ) : (
+              <Suspense fallback={<div className="h-[380px] animate-pulse rounded-card bg-white" />}>
+                <LiveBooking tour={tour} />
+              </Suspense>
+            )}
           </div>
         </aside>
       </div>
@@ -293,7 +303,7 @@ function TourJsonLd({ tour }: { tour: TourDetail }) {
     name: tour.title,
     description: tour.summary,
     touristType: tour.categories.map((c) => c.name),
-    offers: { "@type": "Offer", price: tour.basePrice, priceCurrency: tour.currency, availability: "https://schema.org/InStock" },
+    ...(!isOnRequest(tour) && { offers: { "@type": "Offer", price: tour.basePrice, priceCurrency: tour.currency, availability: "https://schema.org/InStock" } }),
     provider: { "@type": "Organization", name: tour.vendor.name },
     ...(tour.ratingCount > 0 && {
       aggregateRating: { "@type": "AggregateRating", ratingValue: tour.ratingAvg, reviewCount: tour.ratingCount },

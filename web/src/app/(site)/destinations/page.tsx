@@ -47,7 +47,7 @@ export default async function DestinationsPage() {
         title={`Where to go in ${where}`}
         text={
           codes.length > 1
-            ? "Two countries, one local team. Pick a place to see our local tips and tours."
+            ? "Two countries, with a local team in each. Pick a place to see our local tips and tours."
             : "Ancient cities, misty tea country and a golden coast, all within a few hours of each other. Pick a place to see our local tips and tours."
         }
       />
@@ -57,8 +57,8 @@ export default async function DestinationsPage() {
             const country = getCountry(code);
             const places = destinations.filter((d) => d.country === code);
             return (
-              <section key={code} aria-labelledby={`country-${code}`}>
-                <h2 id={`country-${code}`} className="mx-auto mb-5 flex max-w-7xl items-center gap-3 px-5 text-2xl font-bold text-brand-900 sm:px-8">
+              <section key={code} id={`country-${code}`} aria-labelledby={`country-${code}-heading`} className="scroll-mt-28">
+                <h2 id={`country-${code}-heading`} className="mx-auto mb-5 flex max-w-7xl items-center gap-3 px-5 text-2xl font-bold text-brand-900 sm:px-8">
                   <span aria-hidden>{country.flag}</span> {country.name}
                   <span className="text-sm font-medium text-ink/45">{places.length} {places.length === 1 ? "place" : "places"}</span>
                 </h2>

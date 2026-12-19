@@ -442,6 +442,8 @@ model TripRequest {
   status    TripRequestStatus @default(NEW)
   userId    String? // set when the traveller was signed in
 
+  country String @default("LK") // which country the trip is in: LK | JP
+
   // When: exact dates, or a month and a rough number of nights
   startDate   DateTime? @db.Date
   endDate     DateTime? @db.Date

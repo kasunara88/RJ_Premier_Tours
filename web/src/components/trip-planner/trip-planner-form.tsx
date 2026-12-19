@@ -11,12 +11,13 @@ import { GuestStepper } from "@/components/ui/guest-stepper";
 import { Select, type SelectOption } from "@/components/ui/select";
 import { WhatsAppIcon } from "@/components/whatsapp";
 import { whatsappLink } from "@/lib/whatsapp";
-import { hotelLevels, labelOf, tripBudgets, tripInterests, tripPaces, tripPlaces, tripPlanner } from "@/config/trip-planner";
+import { countries, type CountryCode } from "@/config/countries";
+import { hotelLevels, interestsIn, labelOf, tripBudgets, tripPaces, tripPlaces, tripPlanner } from "@/config/trip-planner";
 import { describeInterests, describeWhen, describeWhere, describeWho, nightsBetween, type TripSummaryInput } from "@/lib/trip-summary";
 import { submitTripRequest, type TripState } from "@/app/(site)/plan-trip/actions";
 
 const STEPS = [
-  { title: "When", heading: "When would you like to travel?", icon: CalendarDays },
+  { title: "When", heading: "Which country, and when?", icon: CalendarDays },
   { title: "Who", heading: "Who's coming?", icon: Users },
   { title: "Where", heading: "Where would you like to go?", icon: MapPin },
   { title: "Style", heading: "How do you like to travel?", icon: BedDouble },
@@ -25,11 +26,12 @@ const STEPS = [
 
 type Props = {
   months: SelectOption[];
+  presetCountry: CountryCode;
   presetPlaces: string[];
   defaults: { name: string; email: string };
 };
 
-export function TripPlannerForm({ months, presetPlaces, defaults }: Props) {
+export function TripPlannerForm({ months, presetCountry, presetPlaces, defaults }: Props) {
   const [state, formAction, pending] = useActionState<TripState, FormData>(submitTripRequest, { status: "idle" });
 
   const [step, setStep] = useState(0);
@@ -45,6 +47,7 @@ export function TripPlannerForm({ months, presetPlaces, defaults }: Props) {
   const [adults, setAdults] = useState(2);
   const [children, setChildren] = useState(0);
   const [childAges, setChildAges] = useState("");
+  const [country, setCountry] = useState<CountryCode>(presetCountry);
   const [places, setPlaces] = useState<string[]>(presetPlaces);
   const [suggestPlaces, setSuggestPlaces] = useState(false);
   const [interests, setInterests] = useState<string[]>([]);
@@ -75,12 +78,21 @@ export function TripPlannerForm({ months, presetPlaces, defaults }: Props) {
   }
 
   const trip: TripSummaryInput = {
+    country,
     startDate: dateMode === "exact" ? startDate : null,
     endDate: dateMode === "exact" ? endDate : null,
     travelMonth: dateMode === "flexible" ? travelMonth : null,
     nights: dateMode === "flexible" ? nights : null,
     adults, children, childAges, places, suggestPlaces, interests, hotelLevel, pace, budget,
   };
+
+  /** Places and some interests belong to one country, so they start again. */
+  function pickCountry(c: CountryCode) {
+    if (c === country) return;
+    setCountry(c);
+    setPlaces([]);
+    setInterests((l) => l.filter((v) => interestsIn(c).some((i) => i.value === v)));
+  }
 
   function clearError(...keys: string[]) {
     if (keys.some((k) => errors[k])) setErrors((e) => Object.fromEntries(Object.entries(e).filter(([k]) => !keys.includes(k))));
@@ -124,7 +136,7 @@ export function TripPlannerForm({ months, presetPlaces, defaults }: Props) {
 
   /* ── Sent! ── */
   if (state.status === "sent") {
-    const wa = whatsappLink(state.whatsappMessage);
+    const wa = whatsappLink(state.whatsappMessage, state.country);
     return (
       <div className="animate-fade-up mx-auto max-w-2xl rounded-card bg-white p-8 text-center shadow-sm ring-1 ring-ink/5 sm:p-12" role="status">
         <span className="mx-auto flex size-16 items-center justify-center rounded-full bg-palm-600/10 text-palm-600">
@@ -211,6 +223,7 @@ export function TripPlannerForm({ months, presetPlaces, defaults }: Props) {
             }
           }}
         >
+          <input type="hidden" name="country" value={country} />
           <input type="hidden" name="dateMode" value={dateMode} />
           <input type="hidden" name="places" value={places.join("|")} />
           <input type="hidden" name="interests" value={interests.join("|")} />
@@ -231,6 +244,16 @@ export function TripPlannerForm({ months, presetPlaces, defaults }: Props) {
               {/* 1 · When */}
               {i === 0 && (
                 <div className="mt-6">
+                  <div role="radiogroup" aria-label="Country" className="mb-6 grid grid-cols-2 gap-3">
+                    {Object.values(countries).map((c) => (
+                      <button key={c.code} type="button" role="radio" aria-checked={country === c.code} onClick={() => pickCountry(c.code)}
+                        className={`flex items-center justify-center gap-2 rounded-2xl px-4 py-3.5 font-semibold transition ${
+                          country === c.code ? "bg-brand-50 text-brand-900 ring-2 ring-brand-700" : "text-ink/70 ring-1 ring-brand-100 hover:ring-brand-500/50"
+                        }`}>
+                        <span aria-hidden>{c.flag}</span> {c.name}
+                      </button>
+                    ))}
+                  </div>
                   <div role="radiogroup" aria-label="Dates" className="inline-flex rounded-full bg-sand-100 p-1">
                     {(["exact", "flexible"] as const).map((m) => (
                       <button key={m} type="button" role="radio" aria-checked={dateMode === m}
@@ -244,7 +267,7 @@ export function TripPlannerForm({ months, presetPlaces, defaults }: Props) {
                   {dateMode === "exact" ? (
                     <div className="mt-6 grid gap-5 sm:grid-cols-2">
                       <div>
-                        <DatePicker name="startDate" label="Arrival in Sri Lanka" placeholder="Choose a date" clearLabel="Clear"
+                        <DatePicker name="startDate" label={`Arrival in ${countries[country].name}`} placeholder="Choose a date" clearLabel="Clear"
                           maxDaysAhead={540} invalid={!!errors.startDate}
                           onValueChange={(v) => {
                             setStartDate(v);
@@ -262,7 +285,7 @@ export function TripPlannerForm({ months, presetPlaces, defaults }: Props) {
                       </div>
                       {startDate && endDate && nightsBetween(startDate, endDate) > 0 && (
                         <p className="flex items-center gap-2 text-sm font-medium text-brand-700 sm:col-span-2">
-                          <Clock className="size-4" /> {nightsBetween(startDate, endDate)} nights in Sri Lanka
+                          <Clock className="size-4" /> {nightsBetween(startDate, endDate)} nights in {countries[country].name}
                         </p>
                       )}
                     </div>
@@ -306,7 +329,7 @@ export function TripPlannerForm({ months, presetPlaces, defaults }: Props) {
                   <div>
                     <p className="text-sm text-ink/60">Tick everywhere you&apos;d like to see. We&apos;ll work out the best route.</p>
                     <div className="mt-4 space-y-4" aria-describedby={errors.places ? "places-error" : undefined}>
-                      {tripPlaces.map((g) => (
+                      {tripPlaces[country].map((g) => (
                         <div key={g.region}>
                           <p className="text-xs font-semibold uppercase tracking-wider text-ink/50">{g.region}</p>
                           <div className="mt-2 flex flex-wrap gap-2">
@@ -332,7 +355,7 @@ export function TripPlannerForm({ months, presetPlaces, defaults }: Props) {
                   <div>
                     <h3 className="text-lg font-semibold text-brand-900">What do you enjoy? <span className="text-sm font-normal text-ink/50">(optional)</span></h3>
                     <div className="mt-3 flex flex-wrap gap-2">
-                      {tripInterests.map((t) => (
+                      {interestsIn(country).map((t) => (
                         <Chip key={t.value} pressed={interests.includes(t.value)} onClick={() => setInterests((l) => toggle(l, t.value))}>
                           <span aria-hidden>{t.emoji}</span> {t.label}
                         </Chip>

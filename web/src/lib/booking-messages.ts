@@ -1,3 +1,4 @@
+import { getCountry } from "@/config/countries";
 import { bookingRules } from "@/config/booking";
 import type { BookingResult } from "@/lib/bookings";
 import type { BookingStatus, TransferStatus } from "@/generated/prisma/enums";
@@ -187,12 +188,12 @@ export function transferGuestMessage(t: {
 }
 
 /** What the team sends a guest from Admin → Trip requests. */
-export function tripGuestMessage(leadName: string, reference: string) {
+export function tripGuestMessage(leadName: string, reference: string, country: string) {
   return lines(
     `Hi ${firstName(leadName)} 👋`,
     `Thank you for your trip request *${reference}*! 🌴`,
     "",
-    "We're putting together your Sri Lanka itinerary now. Is there anything else we should know (must-see places, special occasions, food needs)?",
+    `We're putting together your ${getCountry(country).name} itinerary now. Is there anything else we should know (must-see places, special occasions, food needs)?`,
     "",
     SIGN_OFF,
   );

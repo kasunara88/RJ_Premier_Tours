@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ViewTransition } from "react";
 import { BadgeCheck, Clock, MapPin, ShieldCheck, Star } from "lucide-react";
-import { formatDuration } from "@/lib/format";
+import { formatDuration, isOnRequest } from "@/lib/format";
 import { Money } from "@/components/currency";
 import type { TourCardData } from "@/lib/tours";
 import { TourImage } from "@/components/tour-image";
@@ -57,13 +57,17 @@ export function TourCard({ tour, priority }: { tour: TourCardData; priority?: bo
 
         <div className="mt-auto flex items-end justify-between gap-3 pt-5">
           <p className="flex items-center gap-1 text-xs font-medium text-palm-600">
-            <ShieldCheck className="size-3.5" /> Free cancellation
+            <ShieldCheck className="size-3.5" /> {isOnRequest(tour) ? "Private tour" : "Free cancellation"}
           </p>
+          {isOnRequest(tour) ? (
+            <p className="text-right font-bold text-brand-700">Price on request</p>
+          ) : (
           <p className="text-right leading-tight">
             <span className="block text-xs text-ink/50">from</span>
             <span className="text-xl font-bold text-ink"><Money amount={tour.basePrice} currency={tour.currency} /></span>
             <span className="text-xs text-ink/50"> / {tour.groupPrices.length ? "group" : "person"}</span>
           </p>
+          )}
         </div>
       </div>
     </Link>

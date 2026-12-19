@@ -2,12 +2,14 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Award, Check, Languages, Users } from "lucide-react";
 import { business, isVisible } from "@/config/business";
+import { countries, type CountryCode } from "@/config/countries";
 import { DraftFrame } from "@/components/draft-frame";
 import { WhatsAppButton } from "@/components/whatsapp";
 
 /** A real face behind the brand: the guide's story, credentials and a direct line. */
-export function MeetYourGuide() {
-  const g = business.guide;
+export function MeetYourGuide({ country: code = "LK" }: { country?: CountryCode }) {
+  const country = countries[code];
+  const g = code === "JP" ? business.guideJapan : business.guide;
   if (!isVisible(g)) return null;
 
   const firstName = g.name.split(" ")[0];
@@ -19,7 +21,7 @@ export function MeetYourGuide() {
   ].filter(Boolean) as { icon: typeof Award; value: string; label: string }[];
 
   return (
-    <section id="guide" aria-labelledby="guide-heading" className="scroll-mt-20 bg-white py-24">
+    <section id={`guide-${country.slug}`} aria-labelledby={`guide-heading-${code}`} className="scroll-mt-20 bg-white py-24">
       <div className="mx-auto max-w-6xl px-6">
         <DraftFrame draft={!g.published}>
           <div className="grid items-center gap-12 p-2 lg:grid-cols-[400px_1fr]">
@@ -43,8 +45,8 @@ export function MeetYourGuide() {
 
             {/* Story */}
             <div>
-              <p className="text-sm font-semibold uppercase tracking-wide text-gold-500">Meet your guide</p>
-              <h2 id="guide-heading" className="font-display mt-2 text-4xl text-brand-700">{g.name}</h2>
+              <p className="text-sm font-semibold uppercase tracking-wide text-gold-500">Meet your guide in {country.name}</p>
+              <h2 id={`guide-heading-${code}`} className="font-display mt-2 text-4xl text-brand-700">{g.name}</h2>
               <p className="mt-1 text-ink/60">{g.role}</p>
 
               <p className="mt-6 text-lg leading-relaxed text-ink/80">{g.bio}</p>
@@ -80,9 +82,10 @@ export function MeetYourGuide() {
               <div className="mt-8 flex flex-wrap items-center gap-4">
                 <WhatsAppButton
                   label={`Chat with ${firstName}`}
-                  message={`Hi ${firstName}! I found RJ Global Travels and I'd love your advice on my Sri Lanka trip.`}
+                  message={`Hi ${firstName}! I found RJ Global Travels and I'd love your advice on my ${country.name} trip.`}
+                  country={code}
                 />
-                <Link href="/tours" className="flex items-center gap-1 font-medium text-brand-700 hover:text-brand-500">
+                <Link href={`/tours?country=${code}`} className="flex items-center gap-1 font-medium text-brand-700 hover:text-brand-500">
                   See {firstName}&apos;s tours <ArrowRight className="size-4" />
                 </Link>
               </div>

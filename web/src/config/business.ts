@@ -47,6 +47,20 @@ export const business = {
     credentials: ["First-aid certified"],
   },
 
+  /** Your brother's details, shown on /japan. Same rules as above. */
+  guideJapan: {
+    published: false,
+    name: "Guide in Japan",
+    role: "Tours in Japan",
+    photo: null as string | null,
+    bio: "Write 2–3 sentences: how long you've lived in Japan, what you love showing guests, and what a day with you is like.",
+    quote: "A short personal promise to your guests, in your own words.",
+    yearsExperience: 0,
+    guestsHosted: 0, // 0 = hidden
+    languages: ["English"],
+    credentials: [] as string[],
+  },
+
   /** About page story. Write it in your own voice; 2–4 short paragraphs. */
   about: {
     published: false,

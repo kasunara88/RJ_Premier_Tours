@@ -3,25 +3,24 @@ import { BadgeCheck, Clock, Mail, MapPin, Phone, ShieldCheck, Wallet } from "luc
 import { Logo } from "@/components/logo";
 import { WhatsAppButton, WhatsAppIcon } from "@/components/whatsapp";
 import { business, isVisible } from "@/config/business";
+import { countries } from "@/config/countries";
 import { photos } from "@/config/photos";
 import { whatsappDisplayNumber, whatsappLink } from "@/lib/whatsapp";
 import { CurrencyPicker } from "@/components/currency-picker";
 
 const explore = [
+  ...Object.values(countries).map((c) => ({ href: `/${c.slug}`, label: `${c.name} ${c.flag}` })),
   { href: "/tours", label: "All tours" },
   { href: "/destinations", label: "Destinations" },
   { href: "/experiences", label: "Experiences" },
   { href: "/plan-trip", label: "Plan my trip" },
   { href: "/transfers", label: "Airport transfers" },
-  { href: "/destinations/yala", label: "Yala" },
-  { href: "/destinations/ella", label: "Ella" },
-  { href: "/destinations/udawalawe", label: "Udawalawe" },
 ];
 
 const promises = [
   { icon: Wallet, text: "Pay nothing to reserve" },
-  { icon: ShieldCheck, text: "Free cancellation on every tour" },
-  { icon: BadgeCheck, text: "Every tour checked by our team" },
+  { icon: ShieldCheck, text: "Free cancellation on bookable tours" },
+  { icon: BadgeCheck, text: "Local teams in Sri Lanka and Japan" },
 ];
 
 export function SiteFooter() {
@@ -82,7 +81,7 @@ export function SiteFooter() {
             <Logo className="h-12 w-auto" />
           </span>
           <p className="mt-5">
-            Hand-checked tours across Sri Lanka, with clear prices and a local team on WhatsApp from the moment you book.
+            Private tours in Sri Lanka and Japan, with a real local person on WhatsApp from the moment you ask.
           </p>
 
           <ul className="mt-6 space-y-3 text-sm">
@@ -134,7 +133,7 @@ export function SiteFooter() {
                 <BadgeCheck className="size-3.5 text-gold-300" /> {credits.join(" · ")}
               </p>
             )}
-            <p>© RJ Global Travels. Made in Sri Lanka.</p>
+            <p>© RJ Global Travels. Sri Lanka & Japan.</p>
           </div>
           <CurrencyPicker dark placement="up" align="left" />
           {social.length > 0 && (

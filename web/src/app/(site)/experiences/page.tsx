@@ -4,9 +4,9 @@ import { getExperiences } from "@/lib/places";
 import { IndexHeader, PlaceCard, PlaceJsonLd, pickPhoto } from "@/components/places";
 
 export const metadata: Metadata = {
-  title: "Experiences in Sri Lanka",
+  title: "Experiences in Sri Lanka & Japan",
   description:
-    "Culture and heritage, wildlife safaris, adventure and beaches: find the kind of Sri Lanka trip that suits you, with the best seasons and hand-checked tours.",
+    "Culture and heritage, wildlife safaris, adventure and beaches: find the kind of trip that suits you in Sri Lanka or Japan, with the best seasons and private tours.",
   alternates: { canonical: "/experiences" },
 };
 
@@ -20,7 +20,7 @@ export default async function ExperiencesPage() {
         crumbs={crumbs}
         data={{
           "@type": "ItemList",
-          name: "Experiences in Sri Lanka",
+          name: "Experiences in Sri Lanka & Japan",
           itemListElement: experiences.map((e, i) => ({ "@type": "ListItem", position: i + 1, name: e.name, url: `/experiences/${e.slug}` })),
         }}
       />

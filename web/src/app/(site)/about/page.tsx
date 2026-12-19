@@ -14,7 +14,7 @@ import { getVerifiedTourCount } from "@/lib/tours";
 export const metadata: Metadata = {
   title: "About us",
   description:
-    "Who we are: a local Sri Lankan team that hand-checks every tour, shows clear prices and stays with you on WhatsApp from booking to goodbye.",
+    "Who we are: local teams in Sri Lanka and Japan who plan private tours, show clear prices and stay with you on WhatsApp from booking to goodbye.",
   alternates: { canonical: "/about" },
 };
 
@@ -57,8 +57,8 @@ export default async function AboutPage() {
         crumb="About us"
         href="/about"
         eyebrow={about.foundedYear && isVisible(about) ? `About us · since ${about.foundedYear}` : "About us"}
-        title="Sri Lanka, shown by"
-        accent="the people who live here"
+        title="Sri Lanka & Japan, shown by"
+        accent="people who live there"
         intro="We're a small local team. We list fewer tours than the big booking sites, check every one ourselves, and stay with you on WhatsApp the whole way."
       />
 
@@ -107,11 +107,12 @@ export default async function AboutPage() {
       </section>
 
       <MeetYourGuide />
+      <MeetYourGuide country="JP" />
 
       <section className="mx-auto max-w-6xl px-5 py-20 sm:px-8">
         <div className="flex flex-col items-start justify-between gap-6 rounded-card bg-brand-900 p-8 text-white sm:p-12 lg:flex-row lg:items-center">
           <div>
-            <h2 className="text-3xl sm:text-4xl">Ready to see Sri Lanka with us?</h2>
+            <h2 className="text-3xl sm:text-4xl">Ready to travel with us?</h2>
             <p className="mt-2 text-white/75">Pick a tour, or tell us your dates and we&apos;ll plan the whole trip.</p>
           </div>
           <div className="flex flex-wrap gap-3">

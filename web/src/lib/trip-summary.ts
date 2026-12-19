@@ -1,7 +1,9 @@
+import { getCountry } from "@/config/countries";
 import { hotelLevels, labelOf, tripBudgets, tripInterests, tripPaces } from "@/config/trip-planner";
 
 /** The parts of a trip request needed to describe it (shared by browser and server). */
 export type TripSummaryInput = {
+  country: string;
   startDate?: string | null; // "YYYY-MM-DD"
   endDate?: string | null;
   travelMonth?: string | null; // "YYYY-MM"
@@ -45,9 +47,10 @@ export function describeWho(t: TripSummaryInput) {
 }
 
 export function describeWhere(t: TripSummaryInput) {
+  const country = getCountry(t.country).name;
   const list = t.places.join(", ");
-  if (t.suggestPlaces) return list ? `${list}, plus your suggestions` : "Not sure yet, please suggest";
-  return list;
+  if (t.suggestPlaces) return `${country}: ${list ? `${list}, plus your suggestions` : "not sure yet, please suggest"}`;
+  return list ? `${country}: ${list}` : country;
 }
 
 export const describeInterests = (t: TripSummaryInput) => t.interests.map((i) => labelOf(tripInterests, i)).join(", ");

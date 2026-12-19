@@ -9,6 +9,7 @@ import {
 } from "@/components/places";
 import { PlanYourTrip } from "@/components/home/sections";
 import { getCountry } from "@/config/countries";
+import { RememberCountry } from "@/components/country";
 
 export async function generateMetadata({ params }: PageProps<"/destinations/[slug]">): Promise<Metadata> {
   const { slug } = await params;
@@ -49,6 +50,7 @@ async function DestinationContent({ params }: { params: PageProps<"/destinations
 
   return (
     <>
+      <RememberCountry code={d.country} />
       <PlaceJsonLd
         crumbs={crumbs}
         data={{
@@ -108,7 +110,7 @@ async function DestinationContent({ params }: { params: PageProps<"/destinations
         )}
       </div>
 
-      <PlanYourTrip />
+      <PlanYourTrip country={d.country} />
     </>
   );
 }

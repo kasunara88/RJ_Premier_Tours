@@ -42,21 +42,3 @@ export function WhatsAppButton({
     </a>
   );
 }
-
-/** Round chat button fixed to the corner of every page. */
-export function FloatingWhatsApp() {
-  const href = whatsappLink();
-  if (!href) return null;
-  return (
-    <a
-      href={href}
-      target="_blank"
-      rel="noopener noreferrer"
-      aria-label="Chat with RJ Global Travels on WhatsApp"
-      className="group fixed bottom-24 right-4 z-30 flex items-center gap-2 rounded-full bg-[#25D366] p-3.5 text-white shadow-lg transition hover:bg-[#1ebe5b] lg:bottom-6 lg:right-6"
-    >
-      <WhatsAppIcon className="size-7" />
-      <span className="hidden pr-1 font-semibold lg:group-hover:inline">Chat with us</span>
-    </a>
-  );
-}

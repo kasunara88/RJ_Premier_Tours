@@ -1,3 +1,6 @@
+/** Tours without a price yet are shown as "Price on request": guests ask on WhatsApp instead of booking. */
+export const isOnRequest = (tour: { basePrice: number }) => tour.basePrice <= 0;
+
 export function formatPrice(amount: number, currency: string) {
   return new Intl.NumberFormat("en-US", {
     style: "currency",

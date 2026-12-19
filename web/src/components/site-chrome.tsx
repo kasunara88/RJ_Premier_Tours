@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { SiteHeader, SiteHeaderSkeleton } from "@/components/site-header";
-import { FloatingWhatsApp } from "@/components/whatsapp";
+import { FloatingWhatsApp } from "@/components/country";
 import { SiteFooter } from "@/components/site-footer";
 import { ScrollReveal } from "@/components/scroll-reveal";
 import { CurrencyProvider } from "@/components/currency";

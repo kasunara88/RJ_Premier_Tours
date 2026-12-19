@@ -7,6 +7,8 @@
  *  a value that saved requests already use (rename the label instead).
  */
 
+import type { CountryCode } from "@/config/countries";
+
 export const tripPlanner = {
   /** Shown to travellers after they send the form. Only promise what you can keep. */
   replyWithinHours: 24,
@@ -16,29 +18,45 @@ export const tripPlanner = {
   maxNights: 60,
 };
 
-/** Places to tick. Grouped by region so the list is easy to scan. */
-export const tripPlaces: { region: string; places: string[] }[] = [
-  { region: "Cultural Triangle", places: ["Sigiriya", "Dambulla", "Polonnaruwa", "Anuradhapura"] },
-  { region: "Hill Country", places: ["Kandy", "Nuwara Eliya", "Ella", "Horton Plains"] },
-  { region: "Wildlife", places: ["Yala", "Udawalawe", "Minneriya", "Wilpattu"] },
-  { region: "South & West Coast", places: ["Galle", "Mirissa", "Bentota", "Hiriketiya"] },
-  { region: "East & North", places: ["Trincomalee", "Pasikudah", "Arugam Bay", "Jaffna"] },
-  { region: "City", places: ["Colombo"] },
-];
-export const allTripPlaces = tripPlaces.flatMap((g) => g.places);
+/** Places to tick in each country. Grouped by region so the list is easy to scan. */
+export const tripPlaces: Record<CountryCode, { region: string; places: string[] }[]> = {
+  LK: [
+    { region: "Cultural Triangle", places: ["Sigiriya", "Dambulla", "Polonnaruwa", "Anuradhapura"] },
+    { region: "Hill Country", places: ["Kandy", "Nuwara Eliya", "Ella", "Horton Plains"] },
+    { region: "Wildlife", places: ["Yala", "Udawalawe", "Minneriya", "Wilpattu"] },
+    { region: "South & West Coast", places: ["Galle", "Mirissa", "Bentota", "Hiriketiya"] },
+    { region: "East & North", places: ["Trincomalee", "Pasikudah", "Arugam Bay", "Jaffna"] },
+    { region: "City", places: ["Colombo"] },
+  ],
+  JP: [
+    { region: "Kansai", places: ["Kyoto", "Osaka", "Nara", "Kobe", "Himeji"] },
+    { region: "Tokyo & nearby", places: ["Tokyo", "Mount Fuji", "Hakone", "Nikko", "Kamakura"] },
+    { region: "Japanese Alps", places: ["Kanazawa", "Takayama", "Shirakawa-go"] },
+    { region: "West & North", places: ["Hiroshima", "Miyajima", "Fukuoka", "Sapporo"] },
+  ],
+};
+export const placesIn = (country: CountryCode) => tripPlaces[country].flatMap((g) => g.places);
 
-export const tripInterests = [
-  { value: "culture", label: "Culture & ancient cities", emoji: "🏛️" },
-  { value: "wildlife", label: "Wildlife & safari", emoji: "🐘" },
-  { value: "beaches", label: "Beaches & relaxing", emoji: "🏖️" },
-  { value: "tea-hills", label: "Tea country & hiking", emoji: "🍃" },
+/** `only`: shown for that country. Without it, shown for both. */
+export const tripInterests: readonly { value: string; label: string; emoji: string; only?: CountryCode }[] = [
+  { value: "culture", label: "Culture & history", emoji: "🏛️" },
+  { value: "wildlife", label: "Wildlife & safari", emoji: "🐘", only: "LK" },
+  { value: "beaches", label: "Beaches & relaxing", emoji: "🏖️", only: "LK" },
+  { value: "tea-hills", label: "Tea country & hiking", emoji: "🍃", only: "LK" },
   { value: "trains", label: "Scenic train rides", emoji: "🚂" },
-  { value: "whales", label: "Whale watching", emoji: "🐋" },
-  { value: "adventure", label: "Adventure & surfing", emoji: "🏄" },
-  { value: "food", label: "Food & cooking", emoji: "🍛" },
-  { value: "wellness", label: "Ayurveda & wellness", emoji: "🧘" },
+  { value: "whales", label: "Whale watching", emoji: "🐋", only: "LK" },
+  { value: "adventure", label: "Adventure & surfing", emoji: "🏄", only: "LK" },
+  { value: "food", label: "Food & cooking", emoji: "🍜" },
+  { value: "wellness", label: "Ayurveda & wellness", emoji: "🧘", only: "LK" },
+  { value: "temples", label: "Temples & gardens", emoji: "⛩️", only: "JP" },
+  { value: "seasons", label: "Cherry blossom & autumn colours", emoji: "🌸", only: "JP" },
+  { value: "onsen", label: "Hot springs (onsen)", emoji: "♨️", only: "JP" },
+  { value: "city", label: "City life & shopping", emoji: "🌃", only: "JP" },
+  { value: "anime", label: "Anime & pop culture", emoji: "🎮", only: "JP" },
+  { value: "mountains", label: "Mountains & hiking", emoji: "🗻", only: "JP" },
   { value: "photography", label: "Photography", emoji: "📷" },
-] as const;
+];
+export const interestsIn = (country: CountryCode) => tripInterests.filter((i) => !i.only || i.only === country);
 
 export const hotelLevels = [
   { value: "budget", label: "Budget-friendly", hint: "Clean, comfortable guesthouses" },

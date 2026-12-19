@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { Accessibility, ArrowUpRight, Backpack, Baby, Info, MapPin, ShieldCheck, Footprints } from "lucide-react";
 import type { FitnessLevel } from "@/generated/prisma/enums";
+import { getCountry } from "@/config/countries";
+import { isOnRequest } from "@/lib/format";
 import { business, isVisible } from "@/config/business";
 
 const FITNESS: Record<FitnessLevel, { label: string; bars: number; tone: string; text: string }> = {
@@ -22,7 +24,8 @@ export type GoodToKnowTour = {
   goodToKnow: string[];
   childPrice: number | null;
   freeCancelHours: number;
-  destination: { name: string };
+  destination: { name: string; country: string };
+  basePrice: number;
 };
 
 /** Everything a guest wants to know before booking: effort, ages, where to meet, what to bring. */
@@ -33,7 +36,7 @@ export function GoodToKnow({ tour: t }: { tour: GoodToKnowTour }) {
   const mapQuery =
     tour.latitude != null && tour.longitude != null
       ? `${tour.latitude},${tour.longitude}`
-      : tour.meetingPoint && `${tour.meetingPoint}, ${tour.destination.name}, Sri Lanka`;
+      : tour.meetingPoint && `${tour.meetingPoint}, ${tour.destination.name}, ${getCountry(tour.destination.country).name}`;
   const mapUrl = mapQuery ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapQuery)}` : null;
 
   const hasTiles = fitness || tour.accessibility || tour.minAge != null || tour.childPrice != null;
@@ -138,7 +141,7 @@ export function GoodToKnow({ tour: t }: { tour: GoodToKnowTour }) {
         </div>
       )}
 
-      <p className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-card bg-palm-600/10 px-5 py-3 text-sm text-palm-600">
+      {!isOnRequest(tour) && <p className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-card bg-palm-600/10 px-5 py-3 text-sm text-palm-600">
         <ShieldCheck className="size-4 shrink-0" />
         <span>
           <strong>Free cancellation</strong> up to {tour.freeCancelHours} hours before the start. Pay nothing to reserve.
@@ -148,7 +151,7 @@ export function GoodToKnow({ tour: t }: { tour: GoodToKnowTour }) {
             Cancellation policy
           </Link>
         )}
-      </p>
+      </p>}
     </div>
   );
 }

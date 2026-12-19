@@ -125,7 +125,7 @@ async function Checkout({ searchParams }: { searchParams: PageProps<"/checkout">
         <TravellerDetailsForm
           selection={sel}
           defaults={{ name: user?.name, email: user?.email }}
-          freeCancelUntil={cancel.free ? cancel.until : null}
+          freeCancelUntil={cancel.free ? `${cancel.until} (${cancel.timeLabel})` : null}
         />
 
         <div className="mt-6 flex flex-wrap items-center justify-between gap-4">

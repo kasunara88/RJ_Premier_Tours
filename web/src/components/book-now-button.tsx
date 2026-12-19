@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { CalendarCheck } from "lucide-react";
+import { useNav } from "@/components/country";
 import { requestOpenBooking } from "@/lib/booking-events";
 
 /**
@@ -25,7 +26,7 @@ export function BookNowButton({ className = "" }: { className?: string }) {
 
   return (
     <Link
-      href="/tours"
+      href={useNav()[0].href}
       onClick={onClick}
       aria-label="Book now"
       className={`inline-flex shrink-0 items-center gap-2 rounded-full bg-coral-500 px-4 py-2.5 text-sm font-semibold text-white shadow-sm shadow-coral-600/30 transition hover:bg-coral-600 sm:px-5 ${className}`}

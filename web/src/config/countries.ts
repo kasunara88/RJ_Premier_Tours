@@ -11,6 +11,8 @@ export type CountryCode = "LK" | "JP";
 export type Country = {
   code: CountryCode;
   name: string;
+  /** Its own home page: /sri-lanka, /japan. */
+  slug: string;
   /** IANA time zone tour times are shown in. */
   timeZone: string;
   /** Used in "(Sri Lanka time)" notes. */
@@ -18,11 +20,13 @@ export type Country = {
   /** Fixed UTC offset for times guests type in (no daylight saving in either country). */
   utcOffset: string;
   flag: string;
+  /** Airport transfers offered here (shows "Transfers" in the menu). */
+  hasTransfers: boolean;
 };
 
 export const countries: Record<CountryCode, Country> = {
-  LK: { code: "LK", name: "Sri Lanka", timeZone: "Asia/Colombo", timeLabel: "Sri Lanka time", utcOffset: "+05:30", flag: "🇱🇰" },
-  JP: { code: "JP", name: "Japan", timeZone: "Asia/Tokyo", timeLabel: "Japan time", utcOffset: "+09:00", flag: "🇯🇵" },
+  LK: { code: "LK", name: "Sri Lanka", slug: "sri-lanka", timeZone: "Asia/Colombo", timeLabel: "Sri Lanka time", utcOffset: "+05:30", flag: "🇱🇰", hasTransfers: true },
+  JP: { code: "JP", name: "Japan", slug: "japan", timeZone: "Asia/Tokyo", timeLabel: "Japan time", utcOffset: "+09:00", flag: "🇯🇵", hasTransfers: false },
 };
 
 export const DEFAULT_COUNTRY: CountryCode = "LK";

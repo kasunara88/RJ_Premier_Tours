@@ -2,21 +2,15 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { Compass, LayoutDashboard, LogIn, LogOut, Map, Menu, Mountain, Plane, Route, Store, UserRound, Users, X } from "lucide-react";
+import { Compass, LayoutDashboard, LogIn, LogOut, Map, Menu, Mountain, Plane, Route, Store, UserRound, Users, X, type LucideIcon } from "lucide-react";
 import { Logo } from "@/components/logo";
 import { WhatsAppButton } from "@/components/whatsapp";
+import { CountrySwitch, useNav } from "@/components/country";
 import { CurrencyPicker } from "@/components/currency-picker";
 
 export type HeaderUser = { name: string | null; role: "TOURIST" | "VENDOR" | "ADMIN" } | null;
 
-const LINKS = [
-  { href: "/tours", label: "Tours", icon: Compass },
-  { href: "/destinations", label: "Destinations", icon: Map },
-  { href: "/experiences", label: "Experiences", icon: Mountain },
-  { href: "/transfers", label: "Airport transfers", icon: Plane },
-  { href: "/plan-trip", label: "Plan a trip", icon: Route },
-  { href: "/about", label: "About us", icon: Users },
-];
+const ICONS: Record<string, LucideIcon> = { tours: Compass, destinations: Map, experiences: Mountain, transfers: Plane, plan: Route, about: Users };
 
 /**
  * ☰ menu for phones and tablets: a side sheet built on the native <dialog>
@@ -26,6 +20,7 @@ const LINKS = [
 export function MobileMenu({ user, signOutAction }: { user: HeaderUser; signOutAction?: () => Promise<void> }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
+  const links = useNav();
 
   // Stop the page behind from scrolling while the menu is open.
   useEffect(() => {
@@ -84,14 +79,18 @@ export function MobileMenu({ user, signOutAction }: { user: HeaderUser; signOutA
           </div>
 
           <nav aria-label="Main" className="flex-1 overflow-y-auto p-4">
+            <CountrySwitch variant="menu" onPick={close} className="mb-3" />
             <ul className="space-y-1">
-              {LINKS.map(({ href, label, icon: Icon }) => (
-                <li key={href}>
-                  <Link href={href} onClick={close} className={linkClass}>
-                    <Icon className="size-5 text-brand-500" /> {label}
-                  </Link>
-                </li>
-              ))}
+              {links.map(({ key, href, label }) => {
+                const Icon = ICONS[key];
+                return (
+                  <li key={key}>
+                    <Link href={href} onClick={close} className={linkClass}>
+                      <Icon className="size-5 text-brand-500" /> {label}
+                    </Link>
+                  </li>
+                );
+              })}
             </ul>
 
             <CurrencyPicker variant="inline" className="mt-4" />
@@ -146,7 +145,7 @@ export function MobileMenu({ user, signOutAction }: { user: HeaderUser; signOutA
 
           <div className="space-y-3 border-t border-ink/5 bg-white p-4">
             <Link
-              href="/tours"
+              href={links[0].href}
               onClick={close}
               className="flex w-full items-center justify-center rounded-full bg-coral-500 px-5 py-3.5 font-semibold text-white transition hover:bg-coral-600"
             >
