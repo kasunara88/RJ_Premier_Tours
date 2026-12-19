@@ -15,6 +15,8 @@ import safariElephant from "../../public/images/stock/safari-elephant.jpg";
 import mirissaBeach from "../../public/images/stock/mirissa-beach.jpg";
 import stiltFishermen from "../../public/images/stock/stilt-fishermen.jpg";
 import teaCountry from "../../public/images/stock/tea-country.jpg";
+import arashiyamaRiver from "../../public/images/japan/arashiyama-river.jpg";
+import arashiyamaAutumn from "../../public/images/japan/arashiyama-autumn.jpg";
 import japanFuji from "../../public/images/art/japan-fuji.jpg";
 import kyotoGates from "../../public/images/art/kyoto-gates.jpg";
 
@@ -44,6 +46,12 @@ export const japanArt = {
   gates: { src: kyotoGates, alt: "Illustration of a path through red torii gates", credit: "", url: "" },
 } satisfies Record<string, Photo>;
 
+/** Our own pictures of Japan (stills from the Arashiyama video). */
+export const japanPhotos = {
+  river: { src: arashiyamaRiver, alt: "A boat on the river at Arashiyama, Kyoto, between hills in autumn colours", credit: "", url: "" },
+  autumn: { src: arashiyamaAutumn, alt: "Red maple trees beside the river at Arashiyama, Kyoto", credit: "", url: "" },
+} satisfies Record<string, Photo>;
+
 /** Photo per destination slug (used until destinations have uploaded hero photos). */
 export const destinationPhotos: Record<string, Photo> = {
   sigiriya: photos.sigiriya,
@@ -53,7 +61,7 @@ export const destinationPhotos: Record<string, Photo> = {
   yala: photos.leopard,
   udawalawe: photos.elephant,
   mirissa: photos.beach,
-  kyoto: japanArt.gates,
+  kyoto: japanPhotos.river,
 };
 
 /** Photo per experience (tour category) slug. */
@@ -72,5 +80,5 @@ export const tourPhotos: Record<string, Photo> = {
   "yala-national-park-private-safari": photos.leopard,
   "udawalawe-elephant-private-safari": photos.elephant,
   "ella-private-day-tour-from-hambantota": photos.tea,
-  "kyoto-private-day-tour-by-car": japanArt.gates,
+  "kyoto-private-day-tour-by-car": japanPhotos.autumn,
 };

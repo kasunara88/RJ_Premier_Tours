@@ -72,7 +72,7 @@ function TailorMadeCard({ country, wide }: { country: Country; wide: boolean }) 
       data-reveal
       className={`group relative isolate flex min-h-72 flex-col justify-end overflow-hidden rounded-card bg-brand-900 p-7 text-white sm:p-9 ${wide ? "lg:col-span-2" : ""}`}
     >
-      <Image src={countryPages[country.code].heroPhoto.src} alt="" fill placeholder="blur" sizes="(min-width: 1024px) 66vw, 100vw"
+      <Image src={countryPages[country.code].planPhoto.src} alt="" fill placeholder="blur" sizes="(min-width: 1024px) 66vw, 100vw"
         className="-z-10 object-cover object-[60%_55%] transition duration-700 group-hover:scale-105" />
       <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-brand-950/90 via-brand-950/40 to-transparent" />
       <h3 className="text-2xl sm:text-3xl">Somewhere else in {country.name}?</h3>

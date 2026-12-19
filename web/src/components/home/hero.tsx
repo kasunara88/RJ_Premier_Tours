@@ -7,12 +7,11 @@ import { HeroMediaFooter, HeroMotionProvider, HeroVideo, RouteChip } from "./her
 
 /**
  * Full-bleed country hero with a floating search bar.
- * Sri Lanka plays the airport-to-anywhere journey video over its photo; Japan has no video yet.
+ * Sri Lanka plays the airport-to-anywhere journey video over its photo; Japan plays our own clip of Arashiyama.
  */
 export function Hero({ code }: { code: CountryCode }) {
   const page = countryPages[code];
   const photo = page.heroPhoto;
-  const hasVideo = code === "LK";
   return (
     <section className="relative isolate overflow-hidden bg-brand-950 text-white">
       <HeroMotionProvider>
@@ -25,7 +24,7 @@ export function Hero({ code }: { code: CountryCode }) {
           sizes="100vw"
           className="-z-10 object-cover object-[50%_60%]"
         />
-        {hasVideo && <HeroVideo />}
+        <HeroVideo code={code} />
         {/* Readability: darker on the left/bottom where the text sits */}
         <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-r from-brand-950/90 via-brand-950/60 to-brand-950/15" />
         <div aria-hidden className="absolute inset-x-0 bottom-0 -z-10 h-1/2 bg-gradient-to-t from-brand-950/80 to-transparent" />
@@ -52,10 +51,10 @@ export function Hero({ code }: { code: CountryCode }) {
             <li className="flex items-center gap-2"><MessageCircle className="size-4 text-gold-300" /> Real people on WhatsApp</li>
           </ul>
 
-          {hasVideo && <RouteChip className="animate-fade-up mt-8 w-fit [animation-delay:400ms]" />}
+          {code === "LK" && <RouteChip className="animate-fade-up mt-8 w-fit [animation-delay:400ms]" />}
         </div>
 
-        {hasVideo && <HeroMediaFooter photoCredit={photo.credit} photoUrl={photo.url} />}
+        <HeroMediaFooter code={code} photoCredit={photo.credit} photoUrl={photo.url} />
       </HeroMotionProvider>
     </section>
   );

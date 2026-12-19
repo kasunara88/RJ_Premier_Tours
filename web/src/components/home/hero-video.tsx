@@ -2,6 +2,7 @@
 
 import { createContext, use, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { MapPin, Pause, Play, Plane } from "lucide-react";
+import type { CountryCode } from "@/config/countries";
 
 /**
  * The home hero's "airport to anywhere" journey: a short looping video
@@ -13,10 +14,27 @@ import { MapPin, Pause, Play, Plane } from "lucide-react";
  * screen shape (16:9 for landscape and tablet-or-wider screens, a 9:16 crop for phones).
  */
 
-const VIDEO = {
-  wide: "/videos/hero-journey.mp4",
-  tall: "/videos/hero-journey-mobile.mp4",
-  credit: "https://www.pexels.com/search/videos/sri%20lanka/",
+type HeroClip = {
+  wide: string;
+  tall: string;
+  /** Stock footage: link to its source. */
+  credit?: string;
+  /** Our own footage: said in the corner instead of a credit. */
+  caption?: string;
+};
+
+/** Sri Lanka: the stock journey below. Japan: our own clip of the river at Arashiyama. */
+export const heroClips: Record<CountryCode, HeroClip> = {
+  LK: {
+    wide: "/videos/hero-journey.mp4",
+    tall: "/videos/hero-journey-mobile.mp4",
+    credit: "https://www.pexels.com/search/videos/sri%20lanka/",
+  },
+  JP: {
+    wide: "/videos/japan-arashiyama.mp4",
+    tall: "/videos/japan-arashiyama-mobile.mp4",
+    caption: "Arashiyama, Kyoto · filmed by our team",
+  },
 };
 
 /** Scenes in the video, with the second each one starts. Drive times are from Colombo Airport (CMB). */
@@ -87,11 +105,12 @@ export function HeroMotionProvider({ children }: { children: React.ReactNode }) 
 }
 
 /** The background video layer. Sits between the photo and the dark overlays. */
-export function HeroVideo() {
+export function HeroVideo({ code }: { code: CountryCode }) {
+  const clip = heroClips[code];
   const { source, setScene, paused } = useHeroMotion();
   const ref = useRef<HTMLVideoElement>(null);
   const [ready, setReady] = useState(false);
-  const src = source === "wide" ? VIDEO.wide : source === "tall" ? VIDEO.tall : null;
+  const src = source === "wide" ? clip.wide : source === "tall" ? clip.tall : null;
 
   // Play/pause from the button, and stop while the hero is scrolled out of view.
   useEffect(() => {
@@ -184,15 +203,19 @@ export function RouteChip({ className = "" }: { className?: string }) {
 }
 
 /** Bottom-right corner: who made the footage, and the pause button. */
-export function HeroMediaFooter({ photoCredit, photoUrl }: { photoCredit: string; photoUrl: string }) {
+export function HeroMediaFooter({ code, photoCredit, photoUrl }: { code: CountryCode; photoCredit: string; photoUrl: string }) {
+  const clip = heroClips[code];
   const { source, paused, togglePaused } = useHeroMotion();
-  const moving = source === "wide" || source === "tall" || source === "still";
   const isVideo = source === "wide" || source === "tall";
+  // Without the video, only Sri Lanka still has something moving: the route chip.
+  const moving = isVideo || (source === "still" && code === "LK");
 
   return (
-    <div className="absolute right-4 bottom-12 flex items-center gap-3 sm:right-8">
-      {isVideo ? (
-        <a href={VIDEO.credit} target="_blank" rel="noopener noreferrer" className="text-[11px] text-white/55 hover:text-white">
+    <div className="absolute right-4 bottom-12 flex items-center gap-3 sm:right-8 lg:right-28">
+      {clip.caption ? (
+        <span className="text-[11px] text-white/70">{clip.caption}</span>
+      ) : isVideo ? (
+        <a href={clip.credit} target="_blank" rel="noopener noreferrer" className="text-[11px] text-white/55 hover:text-white">
           Video: Pexels
         </a>
       ) : (

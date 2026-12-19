@@ -1,5 +1,5 @@
 import type { CountryCode } from "@/config/countries";
-import { japanArt, photos, type Photo } from "@/config/photos";
+import { japanArt, japanPhotos, photos, type Photo } from "@/config/photos";
 
 /**
  * ─────────────────────────────────────────────────────────────────────
@@ -55,20 +55,20 @@ export const countryPages: Record<CountryCode, CountryPage> = {
   },
   JP: {
     teaser: "Temples, old streets and city lights",
-    panelPhoto: japanArt.fuji,
-    panelFocus: "74% 60%",
+    panelPhoto: japanPhotos.autumn,
+    panelFocus: "50% 55%",
     badge: "Japan · private day tours by car",
     title: { before: "Japan at your own pace,", accent: "with someone who lives there", after: "to show you around." },
     intro: "Private tours by car, only for you and your group. See more in a day, skip the train changes, and ask our team in Japan anything on WhatsApp.",
     searchHint: "Kyoto, temples…",
     promise: "Only your own group",
-    heroPhoto: japanArt.fuji,
+    heroPhoto: japanPhotos.river,
     placesTitle: "Explore Japan",
     placesText: "Quiet temples, red shrine gates and old wooden streets. We're starting in Kyoto, with more places on the way.",
     toursTitle: "Our Japan tours",
     toursText: "Private days out, planned by our team in Japan.",
     whyPhoto: japanArt.gates,
-    planPhoto: japanArt.gates,
+    planPhoto: japanArt.fuji,
     metaTitle: "Japan private tours by car",
     metaDescription: "Private day tours in Japan by car, starting with Kyoto: Arashiyama, the Golden Pavilion, Gion and Fushimi Inari. Talk to our team in Japan on WhatsApp.",
   },
