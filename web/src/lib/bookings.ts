@@ -1,6 +1,7 @@
 import "server-only";
 import { randomBytes, randomInt } from "node:crypto";
 import { bookingRules } from "@/config/booking";
+import { isDepartureBlocked, loadBlocks } from "@/lib/blocked-dates";
 import { db } from "@/lib/db";
 import { calculatePrice } from "@/lib/pricing";
 import { Prisma } from "@/generated/prisma/client";
@@ -78,7 +79,7 @@ export async function createBookingRequest(req: BookingRequest): Promise<Booking
 
         const dep = await tx.tourAvailability.findUnique({
           where: { id: req.departureId },
-          include: { tour: { include: { extras: true } } },
+          include: { tour: { include: { extras: true, destination: { select: { country: true } } } } },
         });
         if (!dep || dep.isClosed || dep.startsAt <= new Date() || dep.tour.status !== "PUBLISHED" || dep.tour.basePrice.lte(0)) {
           throw new Abort({ ok: false, reason: "unavailable" });
@@ -97,6 +98,11 @@ export async function createBookingRequest(req: BookingRequest): Promise<Booking
         if (reserved !== 1) {
           const fresh = await tx.tourAvailability.findUnique({ where: { id: dep.id } });
           throw new Abort({ ok: false, reason: "sold_out", spotsLeft: !fresh || (isPrivate && fresh.booked > 0) ? 0 : Math.max(0, fresh.capacity - fresh.booked) });
+        }
+
+        // Days blocked by the team (e.g. sold on Viator). Checked after the seats are locked: see blockDates().
+        if (isDepartureBlocked(await loadBlocks(tx), { ...dep.tour, country: dep.tour.destination.country }, dep.startsAt)) {
+          throw new Abort({ ok: false, reason: "unavailable" });
         }
 
         // Price from the database only — never from the browser.

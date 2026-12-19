@@ -3,6 +3,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import { connection } from "next/server";
 import { z } from "zod";
 import { db } from "@/lib/db";
+import { isDayBlocked, isDepartureBlocked, loadBlocks } from "@/lib/blocked-dates";
 import { releaseExpiredHolds } from "@/lib/bookings";
 import type { Prisma } from "@/generated/prisma/client";
 import { countries, DEFAULT_COUNTRY } from "@/config/countries";
@@ -150,22 +151,27 @@ export async function listTours(filters: TourFilters) {
   };
   const orderBy = orders[sort];
 
-  const rows = await db.tour.findMany({
+  const [blocks, rows] = await Promise.all([loadBlocks(), db.tour.findMany({
     where,
     orderBy,
     take: 60,
     select: {
       ...cardSelect,
+      timezone: true,
       availability: {
         where: open,
-        select: { capacity: true, booked: true },
+        select: { startsAt: true, capacity: true, booked: true },
       },
     },
-  });
+  })]);
 
   // Keep only tours with enough seats left for the group on a matching departure.
   const tours = rows
-    .filter((t) => t.basePrice.isZero() || t.availability.some((a) => a.capacity - a.booked >= minSpots))
+    .filter((t) => {
+      const tour = { ...t, country: t.destination.country };
+      if (t.basePrice.isZero()) return !date || !isDayBlocked(blocks, tour, date);
+      return t.availability.some((a) => a.capacity - a.booked >= minSpots && !isDepartureBlocked(blocks, tour, a.startsAt));
+    })
     .map((t) => toCard(t));
   // No price yet can't be "cheapest": those go last when sorting by price.
   return sort.startsWith("price") ? [...tours.filter((t) => !isOnRequest(t)), ...tours.filter(isOnRequest)] : tours;
@@ -277,7 +283,7 @@ export async function getDepartures(tourId: string): Promise<Departure[]> {
   await connection();
   await releaseExpiredHolds();
   const now = new Date();
-  const rows = await db.tourAvailability.findMany({
+  const [blocks, rows] = await Promise.all([loadBlocks(), db.tourAvailability.findMany({
     where: {
       tourId,
       isClosed: false,
@@ -286,11 +292,17 @@ export async function getDepartures(tourId: string): Promise<Departure[]> {
     orderBy: { startsAt: "asc" },
     select: {
       id: true, startsAt: true, capacity: true, booked: true, priceOverride: true,
-      tour: { select: { basePrice: true, groupPrices: true } },
+      tour: {
+        select: {
+          id: true, basePrice: true, groupPrices: true, timezone: true, durationMinutes: true,
+          destination: { select: { country: true } },
+        },
+      },
     },
-  });
+  })]);
 
   return rows
+    .filter((r) => !isDepartureBlocked(blocks, { ...r.tour, country: r.tour.destination.country }, r.startsAt))
     .map((r) => ({
       id: r.id,
       startsAt: r.startsAt.toISOString(),

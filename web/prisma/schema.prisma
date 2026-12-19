@@ -246,6 +246,7 @@ model Tour {
   bookings     Booking[]
   reviews      Review[]
   wishlistedBy WishlistItem[]
+  blockedDates BlockedDate[]
 
   @@index([status, destinationId])
   @@index([vendorId])
@@ -300,6 +301,23 @@ model TourAvailability {
 
   @@unique([tourId, startsAt])
   @@index([startsAt])
+}
+
+// Days nobody can book on our site (sold on Viator, day off, ...). Kept apart from
+// TourAvailability so a block survives when departures are re-created, and also
+// covers tours that have no departures yet. The rule itself is in src/lib/blocked-dates.ts.
+model BlockedDate {
+  id        String   @id @default(cuid())
+  scope     String // what is blocked: "tour:<id>" or "country:<code>" (every tour there)
+  date      DateTime @db.Date // calendar day in the tour's own country
+  tourId    String? // set when scope is one tour
+  reason    String // viator | day-off | other
+  note      String? // private, for the team
+  createdAt DateTime @default(now())
+  tour      Tour?    @relation(fields: [tourId], references: [id], onDelete: Cascade)
+
+  @@unique([scope, date])
+  @@index([date])
 }
 
 // ─── Bookings & payments ────────────────────────────────

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { AlertTriangle, ArrowLeft, CalendarDays, CalendarX, Clock, MapPin, ShieldCheck, Users, Wallet } from "lucide-react";
 import { z } from "zod";
+import { isDepartureBlocked, loadBlocks } from "@/lib/blocked-dates";
 import { db } from "@/lib/db";
 import { formatDay, formatDuration, formatTime } from "@/lib/format";
 import { calculatePrice } from "@/lib/pricing";
@@ -66,7 +67,10 @@ async function Checkout({ searchParams }: { searchParams: PageProps<"/checkout">
       },
     },
   });
-  if (!departure || departure.isClosed || departure.startsAt <= new Date() || departure.tour.status !== "PUBLISHED") {
+  if (
+    !departure || departure.isClosed || departure.startsAt <= new Date() || departure.tour.status !== "PUBLISHED" ||
+    isDepartureBlocked(await loadBlocks(), { ...departure.tour, country: departure.tour.destination.country }, departure.startsAt)
+  ) {
     return <Problem message="That departure is no longer available. Please choose another date." />;
   }
 

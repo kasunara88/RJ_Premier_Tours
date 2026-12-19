@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { connection } from "next/server";
-import { CalendarCheck, CalendarDays, Check, Clock, Star, X } from "lucide-react";
+import { CalendarCheck, CalendarDays, CalendarOff, Check, Clock, Star, X } from "lucide-react";
 import { Badge, EmptyState, PageHeader, PanelSkeleton, StatusTabs } from "@/components/admin/ui";
 import { canReview } from "@/lib/reviews";
 import { describeGuests, guestMessage, reviewRequestMessage } from "@/lib/booking-messages";
 import { SITE_URL } from "@/lib/site-url";
 import { WhatsAppIcon } from "@/components/whatsapp";
+import { isDepartureBlocked, loadBlocks } from "@/lib/blocked-dates";
 import { db } from "@/lib/db";
 import { releaseExpiredHolds } from "@/lib/bookings";
 import { requireRole } from "@/lib/auth-guards";
@@ -45,13 +46,14 @@ async function BookingsTable({ searchParams }: { searchParams: PageProps<"/admin
   const requested = (await searchParams).status;
   const status = TABS.find((t) => t.status === requested)?.status ?? "PENDING";
 
-  const [bookings, counts] = await Promise.all([
+  const [blocks, bookings, counts] = await Promise.all([
+    loadBlocks(),
     db.booking.findMany({
       where: { status },
       orderBy: status === "PENDING" ? { holdExpiresAt: "asc" } : { availability: { startsAt: "asc" } },
       take: 200,
       include: {
-        tour: { select: { title: true, timezone: true, durationMinutes: true } },
+        tour: { select: { id: true, title: true, timezone: true, durationMinutes: true, destination: { select: { country: true } } } },
         availability: { select: { startsAt: true } },
         review: { select: { rating: true } },
       },
@@ -86,10 +88,13 @@ async function BookingsTable({ searchParams }: { searchParams: PageProps<"/admin
                 return (
                   <li key={b.id} className="grid gap-3 px-5 py-4 text-sm transition hover:bg-ink/[0.015] lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1.2fr)_110px_minmax(0,1fr)] lg:items-start lg:gap-4">
                     <div className="min-w-0">
-                      <p className="flex items-center gap-2">
+                      <p className="flex flex-wrap items-center gap-2">
                         <span className="font-mono text-xs font-semibold text-brand-700">{b.reference}</span>
                         {status === "PENDING" && b.holdExpiresAt && (
                           <Badge tone="gold"><Clock className="size-3" /> held to {formatDay(b.holdExpiresAt, tz)} {formatTime(b.holdExpiresAt, tz)}</Badge>
+                        )}
+                        {status === "PENDING" && isDepartureBlocked(blocks, { ...b.tour, country: b.tour.destination.country }, b.availability.startsAt) && (
+                          <Badge tone="coral"><CalendarOff className="size-3" /> You blocked this day</Badge>
                         )}
                       </p>
                       <p className="mt-1 font-semibold text-ink">{b.tour.title}</p>

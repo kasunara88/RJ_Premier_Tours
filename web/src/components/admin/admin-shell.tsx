@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
   CalendarCheck,
+  CalendarOff,
   CarFront,
   ExternalLink,
   LayoutDashboard,
@@ -28,6 +29,7 @@ const NAV: { title: string; items: NavItem[] }[] = [
     title: "Operations",
     items: [
       { href: "/admin/bookings", label: "Bookings", icon: CalendarCheck, count: "bookings" },
+      { href: "/admin/blocked-dates", label: "Block dates", icon: CalendarOff },
       { href: "/admin/transfers", label: "Airport transfers", icon: CarFront, count: "transfers" },
       { href: "/admin/trip-requests", label: "Trip requests", icon: Map, count: "trips" },
     ],
