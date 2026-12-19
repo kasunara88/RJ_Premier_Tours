@@ -21,13 +21,13 @@ function numberFor(country?: string | null) {
   return own && own.length >= 8 ? own : NUMBER;
 }
 
-export function whatsappLink(message = "Hi RJ Premier Tours! I'd like some help planning my trip.", country?: string | null) {
+export function whatsappLink(message = "Hi RJ Global Travels! I'd like some help planning my trip.", country?: string | null) {
   if (!whatsappEnabled) return null;
   return `https://wa.me/${numberFor(country)}?text=${encodeURIComponent(message)}`;
 }
 
 export function tourEnquiry(title: string, details?: { date?: string; guests?: number }) {
-  const parts = [`Hi RJ Premier Tours! I'm interested in "${title}".`];
+  const parts = [`Hi RJ Global Travels! I'm interested in "${title}".`];
   if (details?.date) parts.push(`Date: ${details.date}.`);
   if (details?.guests) parts.push(`Guests: ${details.guests}.`);
   parts.push("Could you help me with this?");

@@ -120,7 +120,7 @@ export async function requestTransfer(_prev: TransferState, formData: FormData):
   const trip = fromAirport ? `${airport.shortName} (${airport.code}) → ${route.to}` : `${route.to} → ${airport.shortName} (${airport.code})`;
   const summary = `${trip} · ${when.format(pickupAt)} · ${d.passengers} passenger${d.passengers === 1 ? "" : "s"} · ${vehicle} · US$${price}`;
   const whatsappMessage = [
-    "Hi RJ Premier Tours 👋",
+    "Hi RJ Global Travels 👋",
     "I'd like to book an airport transfer:",
     "",
     `🎫 *${reference}*`,

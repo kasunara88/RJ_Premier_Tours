@@ -168,14 +168,14 @@ export function WhyUs() {
           <Image src={photo.src} alt={photo.alt} fill placeholder="blur" sizes="(min-width: 1024px) 50vw, 100vw" className="object-cover" />
           <div className="absolute bottom-4 left-4 hidden max-w-xs rounded-2xl bg-white/90 p-4 shadow-lg backdrop-blur sm:block">
             <p className="text-sm font-semibold text-brand-900">“You don&apos;t book with an app. You book with us.”</p>
-            <p className="mt-1 text-xs text-ink/60">The RJ Premier Tours promise</p>
+            <p className="mt-1 text-xs text-ink/60">The RJ Global Travels promise</p>
           </div>
         </div>
 
         <div>
           <SectionHeading
             id="why-heading"
-            eyebrow="Why RJ Premier Tours"
+            eyebrow="Why RJ Global Travels"
             title={<>Booking that feels <span className="font-serif font-medium italic text-coral-500">personal</span></>}
             text="Big booking sites list thousands of tours and leave you on your own. We list fewer, check every one, and stay with you the whole way."
           />
@@ -215,7 +215,7 @@ export function PlanYourTrip() {
           <Link href="/plan-trip" className="inline-flex items-center gap-2 rounded-full bg-coral-500 px-7 py-3.5 font-semibold text-white shadow-lg shadow-black/20 transition hover:bg-coral-600">
             Plan my trip <ArrowRight className="size-4" />
           </Link>
-          <WhatsAppButton message="Hi RJ Premier Tours! I'd like help planning a trip to Sri Lanka." label="Chat on WhatsApp" variant="outline" className="rounded-full! px-6! py-3! text-white! ring-white/40! hover:bg-white/10!" />
+          <WhatsAppButton message="Hi RJ Global Travels! I'd like help planning a trip to Sri Lanka." label="Chat on WhatsApp" variant="outline" className="rounded-full! px-6! py-3! text-white! ring-white/40! hover:bg-white/10!" />
         </div>
       </div>
     </section>

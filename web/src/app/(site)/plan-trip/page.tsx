@@ -13,7 +13,7 @@ import { formatTripMonth } from "@/lib/trip-summary";
 export const metadata: Metadata = {
   title: "Plan my trip: a free tailor-made Sri Lanka itinerary",
   description:
-    "Tell us your dates, who's travelling and what you love. A local RJ Premier Tours planner will send you a free, tailor-made Sri Lanka itinerary and price.",
+    "Tell us your dates, who's travelling and what you love. A local RJ Global Travels planner will send you a free, tailor-made Sri Lanka itinerary and price.",
   alternates: { canonical: "/plan-trip" },
 };
 

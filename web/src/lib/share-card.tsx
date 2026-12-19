@@ -34,7 +34,7 @@ async function photoDataUrl(photo: Photo) {
 
 let logoCache: string | undefined;
 async function logoDataUrl() {
-  logoCache ??= `data:image/png;base64,${(await readFile(publicFile("brand", "rj-premier-tours-logo.png"))).toString("base64")}`;
+  logoCache ??= `data:image/png;base64,${(await readFile(publicFile("brand", "rj-global-travels-logo.png"))).toString("base64")}`;
   return logoCache;
 }
 
@@ -86,7 +86,7 @@ export async function shareCard({
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
             <div style={{ display: "flex", backgroundColor: "white", borderRadius: 22, padding: "14px 22px", boxShadow: "0 10px 30px rgba(0,0,0,0.25)" }}>
               {/* eslint-disable-next-line @next/next/no-img-element -- ImageResponse renders plain img only */}
-              <img src={logo} alt="RJ Premier Tours" width={300} height={86} />
+              <img src={logo} alt="RJ Global Travels" width={300} height={86} />
             </div>
             {badge && (
               <div style={{ display: "flex", backgroundColor: GOLD, color: BRAND_950, fontSize: 26, fontWeight: 700, padding: "10px 24px", borderRadius: 999 }}>

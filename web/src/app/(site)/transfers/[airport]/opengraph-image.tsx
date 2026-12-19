@@ -3,7 +3,7 @@ import { photos } from "@/config/photos";
 import { shareCard, shareCardSize, shareCardType } from "@/lib/share-card";
 
 // Link preview for an airport transfer page.
-export const alt = "RJ Premier Tours airport transfers";
+export const alt = "RJ Global Travels airport transfers";
 export const size = shareCardSize;
 export const contentType = shareCardType;
 

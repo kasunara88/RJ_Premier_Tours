@@ -20,8 +20,8 @@ export type ReviewSource = {
 export const business = {
   trust: {
     published: false,
-    /** Registered company, e.g. { name: "RJ Premier Tours (Pvt) Ltd", regNo: "PV 123456" } */
-    // Hidden until the company is registered. Then: { name: "RJ Premier Tours (Pvt) Ltd", regNo: "PV 123456" }
+    /** Registered company, e.g. { name: "RJ Global Travels (Pvt) Ltd", regNo: "PV 123456" } */
+    // Hidden until the company is registered. Then: { name: "RJ Global Travels (Pvt) Ltd", regNo: "PV 123456" }
     company: null as { name: string; regNo: string } | null,
     /** Sri Lanka Tourism Development Authority licence number */
     // Hidden until the licence is issued. Then e.g. "SLTDA/SQA/TA/1234"
@@ -52,7 +52,7 @@ export const business = {
     published: false,
     foundedYear: null as number | null, // e.g. 2018 — shown as "Since 2018"
     story: [
-      "How RJ Premier Tours started: who you are, where you grew up, and the moment you decided to show travellers Sri Lanka your way.",
+      "How RJ Global Travels started: who you are, where you grew up, and the moment you decided to show travellers Sri Lanka your way.",
       "What you do differently: the drivers and guides you work with, how you check every tour, and the kind of trip you love planning.",
     ],
   },

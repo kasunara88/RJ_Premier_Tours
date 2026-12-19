@@ -28,7 +28,7 @@ export default async function SignInPage({ searchParams }: PageProps<"/sign-in">
   return (
     <main className="flex flex-1 items-center justify-center px-6 py-16">
       <div className="w-full max-w-md rounded-card bg-white p-8 shadow-sm">
-        <h1 className="font-display text-3xl text-brand-700">Welcome to RJ Premier Tours</h1>
+        <h1 className="font-display text-3xl text-brand-700">Welcome to RJ Global Travels</h1>
         <p className="mt-2 text-ink/70">Sign in to manage your bookings and wishlist.</p>
 
         {error && (

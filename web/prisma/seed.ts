@@ -543,12 +543,13 @@ async function main() {
     await db.destination.upsert({ where: { slug: d.slug }, update: d, create: d });
   }
 
-  // RJ Premier Tours is the first (house) vendor; Phase 2 vendors join alongside it.
+  // RJ Global Travels is the first (house) vendor; Phase 2 vendors join alongside it.
   const house = await db.vendor.upsert({
+    // The slug is an internal key from before the rename; changing it would create a second vendor.
     where: { slug: "rj-premier-tours" },
-    update: {},
+    update: { name: "RJ Global Travels" },
     create: {
-      name: "RJ Premier Tours",
+      name: "RJ Global Travels",
       slug: "rj-premier-tours",
       email: "bookings@example.com", // replace with your real bookings address
       isHouse: true,

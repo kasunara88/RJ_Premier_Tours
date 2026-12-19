@@ -29,7 +29,7 @@ export function describeGuests(adults: number, children: number) {
  * our branded share image (see src/lib/share-card.tsx).
  */
 
-const SIGN_OFF = "— *RJ Premier Tours* 🌴";
+const SIGN_OFF = "— *RJ Global Travels* 🌴";
 
 /** Joins message lines, dropping empty optional ones (null / false / undefined). */
 function lines(...rows: (string | null | false | undefined)[]) {
@@ -48,7 +48,7 @@ export function bookingWhatsAppMessage(b: {
   tourUrl?: string;
 }) {
   return lines(
-    "Hi RJ Premier Tours 👋",
+    "Hi RJ Global Travels 👋",
     "I'd like to confirm my booking:",
     "",
     `🎫 *${b.reference}*`,
@@ -121,7 +121,7 @@ export function guestMessage(b: GuestBooking) {
     default:
       return lines(
         `Hi ${name} 👋`,
-        `This is RJ Premier Tours about your booking *${b.reference}* (${b.tourTitle}).`,
+        `This is RJ Global Travels about your booking *${b.reference}* (${b.tourTitle}).`,
         "",
         ...link,
         "",
@@ -173,7 +173,7 @@ export function transferGuestMessage(t: {
       ? ["✅ *Your airport transfer is confirmed!*", "", `Hi ${name}, your driver will be ready for you 🌿`]
       : t.status === "NEW"
         ? ["🙏 *Thank you for your transfer request!*", "", `Hi ${name}, we're arranging your driver now and will confirm here shortly.`]
-        : [`Hi ${name} 👋`, `This is RJ Premier Tours about your transfer *${t.reference}*.`];
+        : [`Hi ${name} 👋`, `This is RJ Global Travels about your transfer *${t.reference}*.`];
   return lines(
     ...intro,
     "",

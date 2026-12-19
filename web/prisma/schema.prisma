@@ -1,6 +1,6 @@
-// RJ Premier Tours — data model
+// RJ Global Travels — data model
 // Vendor-ready from day one: every Tour belongs to a Vendor.
-// In Phase 1, RJ Premier Tours itself is the only vendor (isHouse = true).
+// In Phase 1, RJ Global Travels itself is the only vendor (isHouse = true).
 
 generator client {
   provider = "prisma-client"
@@ -136,7 +136,7 @@ model Vendor {
   logoKey         String? // R2 object key
   email           String
   phone           String?
-  isHouse         Boolean      @default(false) // true = RJ Premier Tours' own listings
+  isHouse         Boolean      @default(false) // true = RJ Global Travels' own listings
   status          VendorStatus @default(PENDING)
   commissionRate  Decimal      @default(0) @db.Decimal(5, 4) // e.g. 0.1500 = 15%
   stripeAccountId String?      @unique // Stripe Connect (Phase 2)

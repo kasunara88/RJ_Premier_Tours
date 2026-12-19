@@ -6,7 +6,7 @@ export function legalContact() {
   const { trust, contact } = business;
   const company = isVisible(trust) && trust.company ? trust.company : null;
   return {
-    name: company ? company.name : "RJ Premier Tours",
+    name: company ? company.name : "RJ Global Travels",
     regNo: company?.regNo ?? null,
     email: isVisible(contact) ? contact.email : null,
     address: isVisible(contact) ? contact.address : null,

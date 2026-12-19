@@ -59,7 +59,7 @@ export function TravellerDetailsForm({ selection, defaults, freeCancelUntil }: P
       <label className="mt-5 flex items-start gap-3 text-sm">
         <input type="checkbox" name="agree" className="mt-0.5 size-4 accent-brand-700" aria-invalid={!!err("agree")} />
         <span>
-          I understand this is a booking request: my seats are held while RJ Premier Tours confirms on WhatsApp.{" "}
+          I understand this is a booking request: my seats are held while RJ Global Travels confirms on WhatsApp.{" "}
           {freeCancelUntil
             ? <>I can cancel for free until {freeCancelUntil} (Sri Lanka time).</>
             : <>This tour starts soon, so free cancellation no longer applies.</>}

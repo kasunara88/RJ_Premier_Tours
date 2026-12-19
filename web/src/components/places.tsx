@@ -212,7 +212,7 @@ export function PlaceTours({
               variant="outline"
               className="rounded-full! px-6! py-3!"
               label="Ask on WhatsApp"
-              message={`Hi RJ Premier Tours! I'd like help planning a trip to ${placeName}.`}
+              message={`Hi RJ Global Travels! I'd like help planning a trip to ${placeName}.`}
             />
           </div>
         </div>

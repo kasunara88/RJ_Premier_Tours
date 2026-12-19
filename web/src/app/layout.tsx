@@ -12,8 +12,8 @@ export const metadata: Metadata = {
   // Absolute base for canonical links and share images. Set AUTH_URL to your https domain in production.
   metadataBase: new URL(process.env.AUTH_URL ?? "http://localhost:3000"),
   title: {
-    default: "RJ Premier Tours — Verified tours, real local support",
-    template: "%s | RJ Premier Tours",
+    default: "RJ Global Travels — Verified tours, real local support",
+    template: "%s | RJ Global Travels",
   },
   description:
     "Book hand-checked tours and experiences with transparent pricing, flexible cancellation and 24/7 local support.",

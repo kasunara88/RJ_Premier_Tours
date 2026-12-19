@@ -80,7 +80,7 @@ export function MeetYourGuide() {
               <div className="mt-8 flex flex-wrap items-center gap-4">
                 <WhatsAppButton
                   label={`Chat with ${firstName}`}
-                  message={`Hi ${firstName}! I found RJ Premier Tours and I'd love your advice on my Sri Lanka trip.`}
+                  message={`Hi ${firstName}! I found RJ Global Travels and I'd love your advice on my Sri Lanka trip.`}
                 />
                 <Link href="/tours" className="flex items-center gap-1 font-medium text-brand-700 hover:text-brand-500">
                   See {firstName}&apos;s tours <ArrowRight className="size-4" />

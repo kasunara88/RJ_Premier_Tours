@@ -151,7 +151,7 @@ export function AdminShell({
           <Menu className="size-5" />
         </button>
         <p className="text-sm text-ink/45">
-          RJ Premier Tours <span className="mx-1.5 text-ink/25">/</span>
+          RJ Global Travels <span className="mx-1.5 text-ink/25">/</span>
           <span className="font-semibold text-ink">{current?.label ?? "Admin"}</span>
         </p>
         <p className="ml-auto hidden text-sm text-ink/45 sm:block">{today}</p>

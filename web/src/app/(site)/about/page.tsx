@@ -69,7 +69,7 @@ export default async function AboutPage() {
           <DraftFrame draft={!about.published}>
             <div className="p-2">
               <p className="text-sm font-semibold uppercase tracking-[0.18em] text-gold-700">Our story</p>
-              <h2 id="story-heading" className="mt-3 text-3xl text-brand-900 sm:text-4xl">How RJ Premier Tours began</h2>
+              <h2 id="story-heading" className="mt-3 text-3xl text-brand-900 sm:text-4xl">How RJ Global Travels began</h2>
               <div className="mt-6 space-y-4 text-lg leading-relaxed text-ink/80">
                 {about.story.map((p) => (
                   <p key={p}>{p}</p>

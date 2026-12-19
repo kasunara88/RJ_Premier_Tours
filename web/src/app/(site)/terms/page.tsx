@@ -8,7 +8,7 @@ import { legalContact } from "@/lib/legal";
 
 export const metadata: Metadata = {
   title: "Terms & conditions",
-  description: "The terms for booking tours with RJ Premier Tours: reservations, prices, payment, changes and responsibilities.",
+  description: "The terms for booking tours with RJ Global Travels: reservations, prices, payment, changes and responsibilities.",
   alternates: { canonical: "/terms" },
 };
 

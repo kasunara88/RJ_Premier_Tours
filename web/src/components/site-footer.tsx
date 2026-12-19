@@ -134,7 +134,7 @@ export function SiteFooter() {
                 <BadgeCheck className="size-3.5 text-gold-300" /> {credits.join(" · ")}
               </p>
             )}
-            <p>© RJ Premier Tours. Made in Sri Lanka.</p>
+            <p>© RJ Global Travels. Made in Sri Lanka.</p>
           </div>
           <CurrencyPicker dark placement="up" align="left" />
           {social.length > 0 && (

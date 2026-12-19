@@ -232,7 +232,7 @@ async function BookingView({ params, searchParams }: PageProps<"/bookings/[refer
             : <span>Bookmark this page: its link is your private key to this booking. Don&apos;t share it publicly.</span>}
         </p>
         <WhatsAppButton country={b.tour.destination.country} variant="outline" label="Need help?" className="shrink-0 rounded-full! text-sm"
-          message={`Hi RJ Premier Tours! I have a question about my booking ${b.reference}.`} />
+          message={`Hi RJ Global Travels! I have a question about my booking ${b.reference}.`} />
       </div>
     </div>
   );

@@ -4,7 +4,7 @@ import { photos, tourPhotos } from "@/config/photos";
 import { shareCard, shareCardSize, shareCardType } from "@/lib/share-card";
 
 // Link preview for a tour (WhatsApp, Facebook…): tour photo, title, duration and price.
-export const alt = "RJ Premier Tours";
+export const alt = "RJ Global Travels";
 export const size = shareCardSize;
 export const contentType = shareCardType;
 

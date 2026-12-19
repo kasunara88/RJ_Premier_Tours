@@ -55,7 +55,7 @@ export const describeInterests = (t: TripSummaryInput) => t.interests.map((i) =>
 /** The ready-written WhatsApp message a traveller can send after the form. */
 export function tripWhatsAppMessage(t: TripSummaryInput & { reference: string; name: string }) {
   const lines = [
-    "Hi RJ Premier Tours 👋",
+    "Hi RJ Global Travels 👋",
     "I just sent a trip request:",
     "",
     `🎫 *${t.reference}*`,

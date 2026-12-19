@@ -161,7 +161,7 @@ async function ToursResults({ searchParams }: { searchParams: PageProps<"/tours"
                 variant="outline"
                 label="Ask on WhatsApp"
                 className="rounded-full! px-6! py-3!"
-                message={`Hi RJ Premier Tours! I couldn't find a tour that fits${filters.date ? ` on ${filters.date}` : ""}${filters.guests ? ` for ${filters.guests} guests` : ""}. Can you help?`}
+                message={`Hi RJ Global Travels! I couldn't find a tour that fits${filters.date ? ` on ${filters.date}` : ""}${filters.guests ? ` for ${filters.guests} guests` : ""}. Can you help?`}
               />
             </div>
           </div>
